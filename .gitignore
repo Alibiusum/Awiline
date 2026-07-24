@@ -1,0 +1,16 @@
+.DS_Store
+
+.awiline-dev/
+
+build/
+dist/
+DerivedData/
+
+*.log
+*.tmp
+
+.env
+.env.*
+
+.vscode/
+.idea/
