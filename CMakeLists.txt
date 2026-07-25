@@ -7,6 +7,8 @@ include(CTest)
 add_library(awiline_core STATIC
     src/core/status.cpp
     src/core/paths.cpp
+    src/core/environment.cpp
+    src/process/process_runner.cpp
 )
 target_include_directories(awiline_core PUBLIC src)
 target_compile_features(awiline_core PUBLIC cxx_std_20)
@@ -30,12 +32,24 @@ add_executable(awiline_unit_tests
     tests/unit/test_main.cpp
     tests/unit/status_test.cpp
     tests/unit/paths_test.cpp
+    tests/unit/environment_test.cpp
+    tests/process/process_runner_test.cpp
 )
 target_link_libraries(awiline_unit_tests PRIVATE awiline_core)
 target_compile_features(awiline_unit_tests PRIVATE cxx_std_20)
+target_include_directories(awiline_unit_tests PRIVATE tests)
+
+add_executable(awiline_process_probe tests/process/process_probe.cpp)
+target_compile_features(awiline_process_probe PRIVATE cxx_std_20)
+
+target_compile_definitions(awiline_unit_tests PRIVATE
+    AWILINE_PROCESS_PROBE_PATH="$<TARGET_FILE:awiline_process_probe>"
+)
+add_dependencies(awiline_unit_tests awiline_process_probe)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(awiline_unit_tests PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(awiline_process_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 add_test(NAME awiline_unit_tests COMMAND awiline_unit_tests)

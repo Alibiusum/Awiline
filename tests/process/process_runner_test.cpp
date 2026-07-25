@@ -1,0 +1,256 @@
+#include "process/process_runner.h"
+#include "support/fake_process_runner.h"
+
+#include <csignal>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <unistd.h>
+#include <vector>
+
+namespace {
+
+using awiline::core::ErrorCode;
+using awiline::process::PosixProcessRunner;
+using awiline::process::ProcessResult;
+using awiline::process::ProcessSpec;
+using awiline::process::ProcessTerminationKind;
+
+void Expect(bool condition, const std::string& description, std::vector<std::string>& failures)
+{
+    if (!condition) {
+        failures.push_back(description);
+    }
+}
+
+std::filesystem::path ProbePath()
+{
+    return std::filesystem::path{AWILINE_PROCESS_PROBE_PATH};
+}
+
+std::filesystem::path TemporaryPath(std::string_view label)
+{
+    return std::filesystem::temp_directory_path()
+        / ("awiline-" + std::string{label} + '-' + std::to_string(getpid()));
+}
+
+void RemoveIfPresent(const std::filesystem::path& path)
+{
+    std::error_code error;
+    std::filesystem::remove(path, error);
+}
+
+std::string ReadFile(const std::filesystem::path& path)
+{
+    std::ifstream input(path, std::ios::binary);
+    return std::string{std::istreambuf_iterator<char>{input}, std::istreambuf_iterator<char>{}};
+}
+
+std::string EncodeArguments(const std::vector<std::string>& arguments)
+{
+    std::string encoded;
+    for (const std::string& argument : arguments) {
+        encoded += "ARG " + std::to_string(argument.size()) + ':' + argument + '\n';
+    }
+    return encoded;
+}
+
+class ScopedParentEnvironment {
+public:
+    ScopedParentEnvironment(std::string key, std::string value)
+        : key_(std::move(key))
+    {
+        if (const char* current = std::getenv(key_.c_str())) {
+            original_ = current;
+        }
+        setenv(key_.c_str(), value.c_str(), 1);
+    }
+
+    ~ScopedParentEnvironment()
+    {
+        if (original_) {
+            setenv(key_.c_str(), original_->c_str(), 1);
+        } else {
+            unsetenv(key_.c_str());
+        }
+    }
+
+private:
+    std::string key_;
+    std::optional<std::string> original_;
+};
+
+void TestSuccessfulAndNonzeroExit(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+
+    ProcessSpec zero_spec{ProbePath(), {"--exit", "0"}, {}};
+    const auto zero_result = runner.Run(zero_spec);
+    Expect(zero_result.ok(), "exit 0 process run succeeds", failures);
+    if (zero_result.ok()) {
+        Expect(zero_result.value().termination == ProcessTerminationKind::Exited,
+               "exit 0 is normal termination", failures);
+        Expect(zero_result.value().exitCode == 0, "exit 0 retains exit code", failures);
+        Expect(zero_result.value().terminationSignal == 0, "exit 0 has no signal", failures);
+    }
+
+    ProcessSpec nonzero_spec{ProbePath(), {"--exit", "37"}, {}};
+    const auto nonzero_result = runner.Run(nonzero_spec);
+    Expect(nonzero_result.ok(), "exit 37 remains a successful process run", failures);
+    if (nonzero_result.ok()) {
+        Expect(nonzero_result.value().termination == ProcessTerminationKind::Exited,
+               "exit 37 is normal termination", failures);
+        Expect(nonzero_result.value().exitCode == 37, "exit 37 retains exit code", failures);
+        Expect(nonzero_result.value().terminationSignal == 0, "exit 37 has no signal", failures);
+    }
+}
+
+void TestArgumentPreservationAndNoShell(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+    const std::filesystem::path report_path = TemporaryPath("argument-report");
+    const std::filesystem::path injection_path = TemporaryPath("shell-injection-target");
+    RemoveIfPresent(report_path);
+    RemoveIfPresent(injection_path);
+
+    const std::vector<std::string> literal_arguments{
+        "hello world",
+        "semicolon;value",
+        "$HOME",
+        "\"quoted value\"",
+        "",
+        "$(touch " + injection_path.string() + ")",
+        "*",
+        "&&",
+        "|",
+    };
+    std::vector<std::string> probe_arguments{"--report", report_path.string()};
+    probe_arguments.insert(probe_arguments.end(), literal_arguments.begin(), literal_arguments.end());
+
+    const auto result = runner.Run(ProcessSpec{ProbePath(), probe_arguments, {}});
+    Expect(result.ok(), "argument-report process runs", failures);
+    Expect(ReadFile(report_path) == EncodeArguments(literal_arguments),
+           "arguments arrive literally and in order", failures);
+    Expect(!std::filesystem::exists(injection_path), "shell metacharacters do not execute", failures);
+
+    RemoveIfPresent(report_path);
+    RemoveIfPresent(injection_path);
+}
+
+void TestExplicitAndIsolatedEnvironment(std::vector<std::string>& failures)
+{
+    constexpr const char* key = "AWILINE_TEST_VALUE";
+    ScopedParentEnvironment parent_environment{key, "parent-value"};
+    PosixProcessRunner runner;
+
+    const std::filesystem::path empty_report = TemporaryPath("empty-environment");
+    RemoveIfPresent(empty_report);
+    const auto empty_result = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--report-env", empty_report.string(), key},
+        {},
+    });
+    Expect(empty_result.ok(), "empty-environment probe runs", failures);
+    Expect(ReadFile(empty_report) == "UNSET\n", "empty Environment does not inherit parent", failures);
+
+    const std::filesystem::path explicit_report = TemporaryPath("explicit-environment");
+    RemoveIfPresent(explicit_report);
+    awiline::core::Environment child_environment;
+    Expect(child_environment.Set(key, "expected-value").ok(), "child environment accepts explicit value", failures);
+    const auto explicit_result = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--report-env", explicit_report.string(), key},
+        child_environment,
+    });
+    Expect(explicit_result.ok(), "explicit-environment probe runs", failures);
+    Expect(ReadFile(explicit_report) == "VALUE 14:expected-value\n",
+           "explicit child environment reaches probe", failures);
+    const char* parent_value = std::getenv(key);
+    Expect(parent_value != nullptr && std::string_view{parent_value} == "parent-value",
+           "child environment does not mutate parent", failures);
+
+    RemoveIfPresent(empty_report);
+    RemoveIfPresent(explicit_report);
+}
+
+void TestInvalidAndMissingExecutables(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+
+    const auto empty_result = runner.Run(ProcessSpec{{}, {}, {}});
+    Expect(!empty_result.ok(), "empty executable is rejected", failures);
+    Expect(empty_result.status().code() == ErrorCode::InvalidArgument,
+           "empty executable uses InvalidArgument", failures);
+
+    const auto relative_result = runner.Run(ProcessSpec{"./some-program", {}, {}});
+    Expect(!relative_result.ok(), "relative executable is rejected", failures);
+    Expect(relative_result.status().code() == ErrorCode::InvalidArgument,
+           "relative executable uses InvalidArgument", failures);
+
+    const std::filesystem::path nonexistent = TemporaryPath("nonexistent-executable");
+    RemoveIfPresent(nonexistent);
+    const auto nonexistent_result = runner.Run(ProcessSpec{nonexistent, {}, {}});
+    Expect(!nonexistent_result.ok(), "nonexistent executable returns an error", failures);
+    Expect(nonexistent_result.status().code() == ErrorCode::ProcessSpawnFailed,
+           "nonexistent executable uses ProcessSpawnFailed", failures);
+
+    const std::string nul_argument{"before\0after", 12};
+    const auto nul_result = runner.Run(ProcessSpec{ProbePath(), {nul_argument}, {}});
+    Expect(!nul_result.ok(), "embedded NUL argument is rejected", failures);
+    Expect(nul_result.status().code() == ErrorCode::InvalidArgument,
+           "embedded NUL argument uses InvalidArgument", failures);
+}
+
+void TestSignalTermination(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+    const auto result = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--raise-signal", std::to_string(SIGTERM)},
+        {},
+    });
+    Expect(result.ok(), "signal termination remains a successful process run", failures);
+    if (result.ok()) {
+        Expect(result.value().termination == ProcessTerminationKind::Signaled,
+               "signal termination kind is Signaled", failures);
+        Expect(result.value().exitCode == -1, "signal termination uses exit sentinel", failures);
+        Expect(result.value().terminationSignal == SIGTERM, "signal termination retains signal", failures);
+    }
+}
+
+void TestFakeProcessRunner(std::vector<std::string>& failures)
+{
+    awiline::test::FakeProcessRunner fake;
+    ProcessSpec spec{ProbePath(), {"literal argument"}, {}};
+    const auto default_result = fake.Run(spec);
+    Expect(default_result.ok(), "fake runner returns configurable default result", failures);
+    Expect(fake.Calls().size() == 1, "fake runner captures calls", failures);
+    Expect(fake.Calls().front().arguments == spec.arguments, "fake runner retains captured spec", failures);
+
+    fake.SetResult(ProcessResult{ProcessTerminationKind::Exited, 37, 0});
+    const auto configured_result = fake.Run(spec);
+    Expect(configured_result.ok() && configured_result.value().exitCode == 37,
+           "fake runner returns configured ProcessResult", failures);
+
+    fake.SetError(awiline::core::Status{ErrorCode::ProcessSpawnFailed, "configured failure"});
+    const auto configured_error = fake.Run(spec);
+    Expect(!configured_error.ok(), "fake runner returns configured Status error", failures);
+    Expect(configured_error.status().code() == ErrorCode::ProcessSpawnFailed,
+           "fake runner retains configured error code", failures);
+}
+
+}  // namespace
+
+void RunProcessRunnerTests(std::vector<std::string>& failures)
+{
+    TestSuccessfulAndNonzeroExit(failures);
+    TestArgumentPreservationAndNoShell(failures);
+    TestExplicitAndIsolatedEnvironment(failures);
+    TestInvalidAndMissingExecutables(failures);
+    TestSignalTermination(failures);
+    TestFakeProcessRunner(failures);
+}
