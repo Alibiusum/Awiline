@@ -141,8 +141,8 @@ The ignored outputs verified on 2026-07-27 were:
 
 | Artifact | PE architecture | SHA-256 |
 | --- | --- | --- |
-| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe` | PE32 Intel 80386 | `1e3a41f94aa98d8de411a2f198d613f3d3d5ef9fce796136ae7727da6df84950` |
-| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x64.exe` | PE32+ x86-64 | `beab4efade11ae817dd8f45200d1b79335fff65d4bf5cfa3fbe9c997fe7559a3` |
+| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe` | PE32 Intel 80386 | `a5a017f5a370034539722e941e5ad553dc158683f41378b09d53c25ae3d1eaab` |
+| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x64.exe` | PE32+ x86-64 | `7110158cdf3cff59193c94d4b1d6996c8dbf629d2fc4b6425b03a8f6415400b7` |
 
 Both automated tests were launched from `/private/tmp` through `awiline run --bottle mvp-e2e`. The x86 result was:
 

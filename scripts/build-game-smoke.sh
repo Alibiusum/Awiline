@@ -22,6 +22,7 @@ common_flags=(
     -static
     -static-libgcc
     -static-libstdc++
+    -Wl,--no-insert-timestamp
 )
 link_libraries=(
     -ld3d9
