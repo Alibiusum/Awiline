@@ -1,6 +1,7 @@
 #include <charconv>
 #include <csignal>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
@@ -50,6 +51,16 @@ bool WriteEnvironmentValue(const char* path, const char* key)
     return output.good();
 }
 
+bool WriteCurrentDirectory(const char* path)
+{
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        return false;
+    }
+    output << std::filesystem::current_path().string() << '\n';
+    return output.good();
+}
+
 }  // namespace
 
 int main(int argc, char* argv[])
@@ -65,6 +76,10 @@ int main(int argc, char* argv[])
 
     if (argc == 4 && std::string_view{argv[1]} == "--report-env") {
         return WriteEnvironmentValue(argv[2], argv[3]) ? 0 : 66;
+    }
+
+    if (argc == 3 && std::string_view{argv[1]} == "--report-cwd") {
+        return WriteCurrentDirectory(argv[2]) ? 0 : 70;
     }
 
     if (argc == 3 && std::string_view{argv[1]} == "--raise-signal") {

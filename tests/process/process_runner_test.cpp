@@ -44,6 +44,12 @@ void RemoveIfPresent(const std::filesystem::path& path)
     std::filesystem::remove(path, error);
 }
 
+void RemoveTreeIfPresent(const std::filesystem::path& path)
+{
+    std::error_code error;
+    std::filesystem::remove_all(path, error);
+}
+
 std::string ReadFile(const std::filesystem::path& path)
 {
     std::ifstream input(path, std::ios::binary);
@@ -222,6 +228,113 @@ void TestSignalTermination(std::vector<std::string>& failures)
     }
 }
 
+void TestWorkingDirectory(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+    const std::filesystem::path parent_before = std::filesystem::current_path();
+    const std::filesystem::path child_directory = TemporaryPath("child cwd with spaces");
+    const std::filesystem::path report_path = TemporaryPath("cwd-report");
+    RemoveTreeIfPresent(child_directory);
+    RemoveIfPresent(report_path);
+    std::filesystem::create_directories(child_directory);
+
+    const auto result = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--report-cwd", report_path.string()},
+        {},
+        child_directory,
+    });
+    Expect(result.ok(), "working-directory probe runs", failures);
+    if (result.ok()) {
+        Expect(
+            result.value().termination == ProcessTerminationKind::Exited
+                && result.value().exitCode == 0,
+            "working-directory probe exits successfully",
+            failures);
+    }
+    Expect(
+        ReadFile(report_path) == std::filesystem::canonical(child_directory).string() + '\n',
+        "child sees requested working directory including spaces",
+        failures);
+    Expect(
+        std::filesystem::current_path() == parent_before,
+        "parent working directory remains unchanged",
+        failures);
+
+    RemoveIfPresent(report_path);
+    RemoveTreeIfPresent(child_directory);
+}
+
+void TestInvalidWorkingDirectories(std::vector<std::string>& failures)
+{
+    PosixProcessRunner runner;
+    const auto relative = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--exit", "0"},
+        {},
+        "relative/directory",
+    });
+    Expect(!relative.ok(), "relative working directory is rejected", failures);
+    if (!relative.ok()) {
+        Expect(
+            relative.status().code() == ErrorCode::InvalidArgument,
+            "relative working directory uses InvalidArgument",
+            failures);
+    }
+
+    const std::filesystem::path nonexistent = TemporaryPath("missing-working-directory");
+    RemoveTreeIfPresent(nonexistent);
+    const auto missing = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--exit", "0"},
+        {},
+        nonexistent,
+    });
+    Expect(!missing.ok(), "nonexistent working directory is rejected", failures);
+    if (!missing.ok()) {
+        Expect(
+            missing.status().code() == ErrorCode::InvalidArgument,
+            "nonexistent working directory uses InvalidArgument",
+            failures);
+    }
+
+    const std::filesystem::path regular_file = TemporaryPath("working-directory-file");
+    RemoveIfPresent(regular_file);
+    {
+        std::ofstream output(regular_file);
+        output << "not a directory\n";
+    }
+    const auto file = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--exit", "0"},
+        {},
+        regular_file,
+    });
+    Expect(!file.ok(), "regular-file working directory is rejected", failures);
+    if (!file.ok()) {
+        Expect(
+            file.status().code() == ErrorCode::InvalidArgument,
+            "regular-file working directory uses InvalidArgument",
+            failures);
+    }
+    RemoveIfPresent(regular_file);
+
+    const std::string nul_value{"/tmp/awiline\0invalid", 20};
+    const auto nul = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--exit", "0"},
+        {},
+        std::filesystem::path{nul_value},
+    });
+    Expect(!nul.ok(), "working directory with embedded NUL is rejected", failures);
+    if (!nul.ok()) {
+        Expect(
+            nul.status().code() == ErrorCode::InvalidArgument,
+            "NUL working directory uses InvalidArgument",
+            failures);
+    }
+}
+
 void TestFakeProcessRunner(std::vector<std::string>& failures)
 {
     awiline::test::FakeProcessRunner fake;
@@ -252,5 +365,7 @@ void RunProcessRunnerTests(std::vector<std::string>& failures)
     TestExplicitAndIsolatedEnvironment(failures);
     TestInvalidAndMissingExecutables(failures);
     TestSignalTermination(failures);
+    TestWorkingDirectory(failures);
+    TestInvalidWorkingDirectories(failures);
     TestFakeProcessRunner(failures);
 }

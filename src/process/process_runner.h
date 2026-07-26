@@ -4,6 +4,7 @@
 #include "core/status_or.h"
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@ struct ProcessSpec {
     std::filesystem::path executable;
     std::vector<std::string> arguments;
     core::Environment environment;
+    std::optional<std::filesystem::path> workingDirectory = std::nullopt;
 };
 
 enum class ProcessTerminationKind {

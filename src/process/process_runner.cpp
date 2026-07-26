@@ -1,5 +1,6 @@
 #include "process/process_runner.h"
 
+#include <Availability.h>
 #include <cerrno>
 #include <cstring>
 #include <spawn.h>
@@ -52,6 +53,25 @@ core::StatusOr<ProcessResult> PosixProcessRunner::Run(const ProcessSpec& spec)
             return InvalidSpec("process argument must not contain NUL");
         }
     }
+    if (spec.workingDirectory) {
+        if (!spec.workingDirectory->is_absolute()) {
+            return InvalidSpec("process working directory must be an absolute path");
+        }
+        const std::string working_directory = spec.workingDirectory->native();
+        if (ContainsNul(working_directory)) {
+            return InvalidSpec("process working directory must not contain NUL");
+        }
+        std::error_code directory_error;
+        if (!std::filesystem::is_directory(*spec.workingDirectory, directory_error)) {
+            std::string message =
+                "process working directory must be an existing directory: '"
+                + working_directory + "'";
+            if (directory_error) {
+                message += ": " + directory_error.message();
+            }
+            return InvalidSpec(std::move(message));
+        }
+    }
 
     std::vector<std::string> argument_storage;
     argument_storage.reserve(spec.arguments.size() + 1);
@@ -62,14 +82,44 @@ core::StatusOr<ProcessResult> PosixProcessRunner::Run(const ProcessSpec& spec)
     std::vector<std::string> environment_storage = spec.environment.ToEntries();
     std::vector<char*> envp = BuildPointers(environment_storage);
 
+    posix_spawn_file_actions_t file_actions;
+    posix_spawn_file_actions_t* file_actions_pointer = nullptr;
+    if (spec.workingDirectory) {
+        int actions_error = posix_spawn_file_actions_init(&file_actions);
+        if (actions_error != 0) {
+            return core::Status{
+                core::ErrorCode::ProcessSpawnFailed,
+                "failed to initialize process file actions: " + std::string{std::strerror(actions_error)},
+            };
+        }
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+        actions_error =
+            posix_spawn_file_actions_addchdir(&file_actions, spec.workingDirectory->c_str());
+#else
+        actions_error =
+            posix_spawn_file_actions_addchdir_np(&file_actions, spec.workingDirectory->c_str());
+#endif
+        if (actions_error != 0) {
+            posix_spawn_file_actions_destroy(&file_actions);
+            return core::Status{
+                core::ErrorCode::ProcessSpawnFailed,
+                "failed to set child working directory: " + std::string{std::strerror(actions_error)},
+            };
+        }
+        file_actions_pointer = &file_actions;
+    }
+
     pid_t child_pid = 0;
     const int spawn_error = posix_spawn(
         &child_pid,
         executable.c_str(),
-        nullptr,
+        file_actions_pointer,
         nullptr,
         argv.data(),
         envp.data());
+    if (file_actions_pointer != nullptr) {
+        posix_spawn_file_actions_destroy(&file_actions);
+    }
     if (spawn_error != 0) {
         return core::Status{
             core::ErrorCode::ProcessSpawnFailed,
