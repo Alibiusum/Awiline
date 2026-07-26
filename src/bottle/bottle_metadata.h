@@ -23,6 +23,8 @@ struct BottleMetadata {
     RuntimeId runtimeId;
     PrefixMode prefixMode;
     BootstrapAddonPolicy bootstrapAddonPolicy;
+
+    bool operator==(const BottleMetadata&) const = default;
 };
 
 [[nodiscard]] std::string SerializeBottleMetadata(const BottleMetadata& metadata);
