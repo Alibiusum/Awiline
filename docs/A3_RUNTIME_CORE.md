@@ -120,6 +120,46 @@ Both were launched through `awiline run --bottle mvp-e2e` and exited successfull
 
 Within the restricted Codex sandbox, Wine server creation still reports `wineserver: bind: Operation not permitted`. The same CLI command completed outside that sandbox; this is the previously documented sandbox-local binding limitation.
 
+## Verified D3D9 graphical smoke
+
+The test-only source is:
+
+```text
+tests/windows/awiline_game_smoke.cpp
+```
+
+It creates a visible Win32 window and D3D9 HAL device, draws an animated background, movable player rectangle, moving object, and progress bar, and processes arrow/WASD and ESC input. Its bounded `--auto-test` returns 0 only after 120 successful render and `Present` iterations.
+
+Build both Windows architectures with the existing MinGW 16.1.0 compilers:
+
+```sh
+cd /Users/alibi/Documents/Awiline
+./scripts/build-game-smoke.sh
+```
+
+The ignored outputs verified on 2026-07-27 were:
+
+| Artifact | PE architecture | SHA-256 |
+| --- | --- | --- |
+| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe` | PE32 Intel 80386 | `1e3a41f94aa98d8de411a2f198d613f3d3d5ef9fce796136ae7727da6df84950` |
+| `.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x64.exe` | PE32+ x86-64 | `beab4efade11ae817dd8f45200d1b79335fff65d4bf5cfa3fbe9c997fe7559a3` |
+
+Both automated tests were launched from `/private/tmp` through `awiline run --bottle mvp-e2e`. The x86 result was:
+
+```text
+PASS: D3D9 device rendered and presented 120 frames (i386 / PE32)
+```
+
+The x64 result was:
+
+```text
+PASS: D3D9 device rendered and presented 120 frames (x86_64 / PE32+)
+```
+
+Wine logs identified WineD3D's OpenGL path with Apple's GL vendor. Vulkan was not used. The existing `wine-11.0-minimal` runtime was sufficient, so Wine was not rebuilt.
+
+Observed non-fatal warnings included disabled Vulkan, Apple GL vendor fallback identification, an x86 mapped-buffer copy performance warning, an unsupported line-pattern state, and a fixed-function GLSL varying warning.
+
 ## Intentionally not implemented in this checkpoint
 
 - Wine Mono, Wine Gecko, or offline/cached add-on package handling
@@ -127,5 +167,4 @@ Within the restricted Codex sandbox, Wine server creation still reports `wineser
 - Production `~/Library/Application Support` paths
 - Standard-output or standard-error capture and log routing
 - Asynchronous process control, cancellation, or timeouts
-- Graphical D3D9 smoke verification
 - Steam or Duck Game integration
