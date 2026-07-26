@@ -11,6 +11,7 @@ void RunBottleMetadataTests(std::vector<std::string>& failures);
 void RunBottleStateTests(std::vector<std::string>& failures);
 void RunBottleStoreTests(std::vector<std::string>& failures);
 void RunRuntimeCatalogTests(std::vector<std::string>& failures);
+void RunRuntimeControllerTests(std::vector<std::string>& failures);
 void RunProcessRunnerTests(std::vector<std::string>& failures);
 
 int main()
@@ -25,6 +26,7 @@ int main()
     RunBottleStateTests(failures);
     RunBottleStoreTests(failures);
     RunRuntimeCatalogTests(failures);
+    RunRuntimeControllerTests(failures);
     RunProcessRunnerTests(failures);
 
     if (failures.empty()) {

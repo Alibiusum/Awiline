@@ -15,6 +15,7 @@ add_library(awiline_core STATIC
     src/bottle/bottle_store.cpp
     src/runtime/runtime_descriptor.cpp
     src/runtime/runtime_catalog.cpp
+    src/runtime/runtime_controller.cpp
     src/process/process_runner.cpp
 )
 target_include_directories(awiline_core PUBLIC src)
@@ -46,6 +47,7 @@ add_executable(awiline_unit_tests
     tests/bottle/bottle_state_test.cpp
     tests/bottle/bottle_store_test.cpp
     tests/runtime/runtime_catalog_test.cpp
+    tests/runtime/runtime_controller_test.cpp
     tests/process/process_runner_test.cpp
 )
 target_link_libraries(awiline_unit_tests PRIVATE awiline_core)
