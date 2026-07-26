@@ -1,6 +1,7 @@
 #include "cli/cli.h"
 #include "support/fake_runtime_controller.h"
 
+#include <csignal>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -246,6 +247,23 @@ void TestRunParsingAndExitBehavior(std::vector<std::string>& failures)
     const Invocation malformed =
         Invoke(fixture, {"run", "--bottle", "run-test", executable.string(), "unseparated"});
     Expect(malformed.exitCode != 0, "unseparated child argument is rejected", failures);
+
+    fixture.runtimeController.SetRunResult(awiline::process::ProcessResult{
+        awiline::process::ProcessTerminationKind::Cancelled,
+        -1,
+        SIGINT,
+        true,
+    });
+    const Invocation cancelled = Invoke(fixture, {
+        "run",
+        "--bottle",
+        "run-test",
+        executable.string(),
+    });
+    Expect(cancelled.exitCode == 128 + SIGINT,
+           "cancelled run uses conventional signal exit code", failures);
+    Expect(cancelled.error == "Run cancelled by signal 2.\n",
+           "cancelled run is reported explicitly", failures);
 }
 
 void TestDoctorIsReadOnly(std::vector<std::string>& failures)

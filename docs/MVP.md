@@ -9,6 +9,7 @@ The current Awiline MVP provides:
 - persistent isolated development bottles;
 - logical runtime selection through `runtime_id`;
 - shell-free child process execution with a controlled environment;
+- bottle-scoped `Ctrl+C` cancellation and Wine process cleanup;
 - Wine Wow64 bootstrap and filesystem health checks;
 - CLI creation, listing, inspection, diagnosis, and execution;
 - x64 and x86 Windows PE console execution; and
@@ -43,8 +44,8 @@ BottleStore   RuntimeController
 - `BottleStore` owns persistent metadata, state, and prefix layout.
 - `BottleManager` owns the `creating` → `ready` / `broken` workflow.
 - `RuntimeCatalog` maps a logical runtime ID to runtime implementation facts.
-- `RuntimeController` owns Wine environment, bootstrap, health, and normal-run policy.
-- `ProcessRunner` is Wine-agnostic and invokes `posix_spawn()` without a shell.
+- `RuntimeController` owns Wine environment, bootstrap, health, normal-run policy, and exact-prefix Wine-server cleanup.
+- `ProcessRunner` is Wine-agnostic, invokes `posix_spawn()` without a shell, and owns a distinct process group for each managed run.
 
 Bottle metadata does not contain Rosetta, Mach-O architecture, or a Wine executable path. Replacing the runtime implementation is isolated behind `RuntimeId` and `RuntimeCatalog`.
 
@@ -223,6 +224,21 @@ awiline=/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline
 
 Without `--cwd`, Awiline uses the executable's parent directory. A normal child exit code is returned unchanged.
 
+## Cancellation semantics
+
+Pressing `Ctrl+C` during `awiline run` records `SIGINT` using an async-signal-safe flag. Awiline then performs cleanup in normal process context:
+
+1. It directly invokes the selected runtime's `wineserver -k` with the exact managed bottle `WINEPREFIX`.
+2. It sends `SIGTERM` to the process group created for that run.
+3. It uses `SIGKILL` only if that owned group remains after the bounded grace period.
+4. It reports explicit cancellation and exits with status 130.
+
+This does not use `pkill`, `killall`, a shell, or process-name matching. Wine servers for other bottle prefixes, `~/.wine`, CrossOver, and Wineskin are outside both the exact-prefix cleanup request and the run-owned process group.
+
+The guarantee depends on the configured runtime providing its matching `server/wineserver` helper. If that helper cannot complete, Awiline still terminates the owned process group and prints a cleanup warning; a Wine process that has already detached from both the group and the selected prefix server may require diagnosis. Cancellation is currently synchronous and handles `SIGINT`; general asynchronous job control and timeouts are not implemented.
+
+Verified on 2026-07-27 with `TmForeverLauncher.exe` in the `trackmania-test` bottle: the launcher, bottle wineserver, and bottle `winedevice.exe` processes were observed alive before `Ctrl+C`; Awiline exited 130; afterward no process had open files in that bottle prefix. A separately running Gamesss/Wineskin process set was recorded before the test and remained alive afterward. TrackMania graphics behavior was not investigated or changed by this verification.
+
 ## Duck Game status
 
 Status: `FILES_NOT_AVAILABLE`.
@@ -247,7 +263,7 @@ Create `duck-game-test` first, and run this only after confirming the legitimate
 - Wine was built without Vulkan support.
 - WineD3D identified Apple's GL vendor through a fallback and reported an x86 mapped-buffer copy performance warning.
 - Wine reported non-fatal keyboard locale, Bluetooth driver, line-pattern, and GLSL varying warnings.
-- Process execution is synchronous and has no cancellation or timeout support.
+- Process execution remains synchronous; `SIGINT` cancellation is supported, but general asynchronous control and timeouts are not.
 - Awiline does not yet capture or route child stdout/stderr into managed log files.
 - Development state remains under `.awiline-dev`; production Application Support paths are not implemented.
 - Wine server startup is blocked by the restricted Codex sandbox, so real Wine tests were run with the same Awiline commands outside that sandbox.

@@ -10,22 +10,32 @@
 
 namespace awiline::process {
 
-struct ProcessSpec {
+struct ProcessCleanupSpec {
     std::filesystem::path executable;
     std::vector<std::string> arguments;
     core::Environment environment;
     std::optional<std::filesystem::path> workingDirectory = std::nullopt;
 };
 
+struct ProcessSpec {
+    std::filesystem::path executable;
+    std::vector<std::string> arguments;
+    core::Environment environment;
+    std::optional<std::filesystem::path> workingDirectory = std::nullopt;
+    std::optional<ProcessCleanupSpec> cancellationCleanup = std::nullopt;
+};
+
 enum class ProcessTerminationKind {
     Exited,
     Signaled,
+    Cancelled,
 };
 
 struct ProcessResult {
     ProcessTerminationKind termination;
     int exitCode;
     int terminationSignal;
+    bool cleanupSucceeded = true;
 };
 
 class IProcessRunner {

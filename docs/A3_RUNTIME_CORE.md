@@ -12,6 +12,7 @@ Provide a small C++20 command-line foundation that persists isolated Awiline bot
 - `Paths` centralizes the injected repository root and `.awiline-dev` layout.
 - `Environment` represents the complete child environment.
 - `PosixProcessRunner` uses `posix_spawn()` without a shell and preserves the executable, argument boundaries, child environment, normal exit code, and termination signal.
+- Each managed run starts in a new process group. `SIGINT` is recorded by a minimal signal handler; cleanup and waiting happen afterward in normal control flow.
 - Optional child working directories use a spawn file action; the parent process working directory never changes.
 
 ### Bottle persistence and orchestration
@@ -63,6 +64,10 @@ WINEDLLOVERRIDES=mscoree,mshtml=
 
 The override is the proven A2 add-on bootstrap workaround and is applied only during bootstrap. Normal Windows application execution sets the bottle `WINEPREFIX` but does not retain `WINEARCH` or `WINEDLLOVERRIDES`.
 
+On cancellation, `RuntimeController` invokes the selected runtime's `wineserver -k` directly, without a shell, using the exact managed bottle `WINEPREFIX`. This requests shutdown only for that bottle's Wine server before the owned process group receives `SIGTERM` and, after a bounded grace period, `SIGKILL`. No process-name-wide kill is used.
+
+This path was verified on 2026-07-27 with the `trackmania-test` bottle while `TmForeverLauncher.exe`, that bottle's source-built wineserver, and its `winedevice.exe` processes were alive. `Ctrl+C` returned 130, the launcher and all processes with open files under the exact bottle prefix were gone, and the pre-recorded Gamesss/Wineskin process set remained alive. This verifies cancellation cleanup only; it does not change or resolve TrackMania's WineD3D framebuffer behavior.
+
 Readiness additionally requires real `system32` and `syswow64` directories, non-empty PE core files with `MZ` signatures, and the x86 `ntdll.dll`, `kernel32.dll`, and `kernelbase.dll` set under `syswow64`. A zero Wineboot exit alone is not sufficient.
 
 ### CLI
@@ -78,7 +83,7 @@ awiline bottle inspect <id>
 awiline run --bottle <id> [--cwd <path>] <windows-executable> [-- args...]
 ```
 
-`awiline run` uses the Windows executable's parent directory by default. An explicit absolute `--cwd` overrides that behavior. Normal child exit codes are returned unchanged.
+`awiline run` uses the Windows executable's parent directory by default. An explicit absolute `--cwd` overrides that behavior. Normal child exit codes are returned unchanged. A run cancelled with `Ctrl+C` is reported as cancellation by `SIGINT` and returns 130 rather than a spawn failure.
 
 `doctor` is read-only. Its Wine version query uses loader-level `--version` with an explicit absent sentinel `WINEPREFIX`, and verifies that the sentinel remains absent.
 
@@ -166,5 +171,5 @@ Observed non-fatal warnings included disabled Vulkan, Apple GL vendor fallback i
 - Runtime download, update, or automatic migration
 - Production `~/Library/Application Support` paths
 - Standard-output or standard-error capture and log routing
-- Asynchronous process control, cancellation, or timeouts
+- Asynchronous process control beyond synchronous `SIGINT` cancellation, or timeouts
 - Steam or Duck Game integration

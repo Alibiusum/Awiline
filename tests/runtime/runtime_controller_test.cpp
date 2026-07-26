@@ -274,6 +274,29 @@ void TestNormalRunPolicyAndPreservation(std::vector<std::string>& failures)
             "normal run does not retain bootstrap-only overrides",
             failures);
         Expect(!call.environment.Contains("WINEDEBUG"), "normal run drops inherited WINEDEBUG", failures);
+        Expect(call.cancellationCleanup.has_value(),
+               "normal run configures bottle-scoped cancellation cleanup", failures);
+        if (call.cancellationCleanup) {
+            Expect(
+                call.cancellationCleanup->executable
+                    == selected.wineExecutable.parent_path() / "server/wineserver",
+                "normal run cleanup uses the selected runtime wineserver",
+                failures);
+            Expect(
+                call.cancellationCleanup->arguments == std::vector<std::string>({"-k"}),
+                "normal run cleanup requests wineserver shutdown",
+                failures);
+            Expect(
+                call.cancellationCleanup->environment.Get("WINEPREFIX") == prefix.string(),
+                "normal run cleanup is scoped to the exact bottle prefix",
+                failures);
+            Expect(
+                !call.cancellationCleanup->environment.Contains("WINEARCH")
+                    && !call.cancellationCleanup->environment.Contains("WINEDLLOVERRIDES")
+                    && !call.cancellationCleanup->environment.Contains("WINEDEBUG"),
+                "normal run cleanup excludes bootstrap and debug policy",
+                failures);
+        }
     }
 
     std::error_code ignored;

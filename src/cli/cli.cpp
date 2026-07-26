@@ -391,6 +391,13 @@ int RunWindowsProgram(
     if (result.value().termination == process::ProcessTerminationKind::Exited) {
         return result.value().exitCode;
     }
+    if (result.value().termination == process::ProcessTerminationKind::Cancelled) {
+        error << "Run cancelled by signal " << result.value().terminationSignal << ".\n";
+        if (!result.value().cleanupSucceeded) {
+            error << "Warning: bottle-scoped runtime cleanup did not complete successfully.\n";
+        }
+        return std::min(255, 128 + result.value().terminationSignal);
+    }
     error << "Child process terminated by signal " << result.value().terminationSignal << ".\n";
     return std::min(255, 128 + result.value().terminationSignal);
 }

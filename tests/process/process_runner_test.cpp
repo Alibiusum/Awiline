@@ -1,6 +1,7 @@
 #include "process/process_runner.h"
 #include "support/fake_process_runner.h"
 
+#include <cerrno>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -9,6 +10,8 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <vector>
 
@@ -16,6 +19,7 @@ namespace {
 
 using awiline::core::ErrorCode;
 using awiline::process::PosixProcessRunner;
+using awiline::process::ProcessCleanupSpec;
 using awiline::process::ProcessResult;
 using awiline::process::ProcessSpec;
 using awiline::process::ProcessTerminationKind;
@@ -48,6 +52,63 @@ void RemoveTreeIfPresent(const std::filesystem::path& path)
 {
     std::error_code error;
     std::filesystem::remove_all(path, error);
+}
+
+bool ProcessExists(pid_t process)
+{
+    return kill(process, 0) == 0 || errno == EPERM;
+}
+
+bool WaitUntilGone(pid_t process)
+{
+    for (int attempt = 0; attempt < 500; ++attempt) {
+        if (!ProcessExists(process)) {
+            return true;
+        }
+        usleep(10'000);
+    }
+    return false;
+}
+
+std::vector<pid_t> ReadProcessIds(const std::filesystem::path& path)
+{
+    std::ifstream input(path);
+    std::vector<pid_t> processes;
+    pid_t process = 0;
+    while (input >> process) {
+        processes.push_back(process);
+    }
+    return processes;
+}
+
+pid_t SpawnCancellationSignaler(const std::filesystem::path& ready_path)
+{
+    const pid_t parent = getpid();
+    const pid_t signaler = fork();
+    if (signaler != 0) {
+        return signaler;
+    }
+
+    for (int attempt = 0; attempt < 5'000; ++attempt) {
+        if (access(ready_path.c_str(), F_OK) == 0) {
+            kill(parent, SIGINT);
+            _exit(0);
+        }
+        usleep(1'000);
+    }
+    _exit(75);
+}
+
+pid_t SpawnUnrelatedProcess()
+{
+    const pid_t unrelated = fork();
+    if (unrelated != 0) {
+        return unrelated;
+    }
+    setpgid(0, 0);
+    for (;;) {
+        pause();
+    }
 }
 
 std::string ReadFile(const std::filesystem::path& path)
@@ -228,6 +289,68 @@ void TestSignalTermination(std::vector<std::string>& failures)
     }
 }
 
+void TestCancellationTerminatesOwnedTreeOnly(std::vector<std::string>& failures)
+{
+    constexpr const char* environment_key = "AWILINE_CANCELLATION_PARENT";
+    ScopedParentEnvironment parent_environment{environment_key, "unchanged"};
+    PosixProcessRunner runner;
+    const std::filesystem::path parent_before = std::filesystem::current_path();
+    const std::filesystem::path process_report = TemporaryPath("cancellation-processes");
+    const std::filesystem::path cleanup_report = TemporaryPath("cancellation-cleanup");
+    RemoveIfPresent(process_report);
+    RemoveIfPresent(cleanup_report);
+
+    const pid_t unrelated = SpawnUnrelatedProcess();
+    const pid_t signaler = SpawnCancellationSignaler(process_report);
+    const auto result = runner.Run(ProcessSpec{
+        ProbePath(),
+        {"--spawn-descendant-and-wait", process_report.string()},
+        {},
+        std::nullopt,
+        ProcessCleanupSpec{
+            ProbePath(),
+            {"--write-marker", cleanup_report.string()},
+            {},
+            std::nullopt,
+        },
+    });
+
+    int signaler_status = 0;
+    waitpid(signaler, &signaler_status, 0);
+    const std::vector<pid_t> owned_processes = ReadProcessIds(process_report);
+
+    Expect(WIFEXITED(signaler_status) && WEXITSTATUS(signaler_status) == 0,
+           "cancellation signaler observes a ready child", failures);
+    Expect(result.ok(), "cancellation is represented as a process result", failures);
+    if (result.ok()) {
+        Expect(result.value().termination == ProcessTerminationKind::Cancelled,
+               "cancellation has an explicit termination kind", failures);
+        Expect(result.value().exitCode == -1, "cancellation uses exit sentinel", failures);
+        Expect(result.value().terminationSignal == SIGINT,
+               "cancellation retains SIGINT", failures);
+        Expect(result.value().cleanupSucceeded,
+               "cancellation cleanup command succeeds", failures);
+    }
+    Expect(ReadFile(cleanup_report) == "CLEANUP\n",
+           "cancellation executes the configured cleanup command", failures);
+    Expect(owned_processes.size() == 2, "probe reports child and descendant", failures);
+    for (const pid_t owned_process : owned_processes) {
+        Expect(WaitUntilGone(owned_process),
+               "cancellation terminates each owned process", failures);
+    }
+    Expect(ProcessExists(unrelated), "unrelated process survives cancellation", failures);
+    Expect(std::filesystem::current_path() == parent_before,
+           "cancellation leaves parent working directory unchanged", failures);
+    const char* parent_value = std::getenv(environment_key);
+    Expect(parent_value != nullptr && std::string_view{parent_value} == "unchanged",
+           "cancellation leaves parent environment unchanged", failures);
+
+    kill(unrelated, SIGTERM);
+    waitpid(unrelated, nullptr, 0);
+    RemoveIfPresent(process_report);
+    RemoveIfPresent(cleanup_report);
+}
+
 void TestWorkingDirectory(std::vector<std::string>& failures)
 {
     PosixProcessRunner runner;
@@ -365,6 +488,7 @@ void RunProcessRunnerTests(std::vector<std::string>& failures)
     TestExplicitAndIsolatedEnvironment(failures);
     TestInvalidAndMissingExecutables(failures);
     TestSignalTermination(failures);
+    TestCancellationTerminatesOwnedTreeOnly(failures);
     TestWorkingDirectory(failures);
     TestInvalidWorkingDirectories(failures);
     TestFakeProcessRunner(failures);

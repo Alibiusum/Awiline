@@ -5,6 +5,8 @@
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <sys/types.h>
+#include <unistd.h>
 
 namespace {
 
@@ -61,6 +63,43 @@ bool WriteCurrentDirectory(const char* path)
     return output.good();
 }
 
+bool WriteMarker(const char* path)
+{
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        return false;
+    }
+    output << "CLEANUP\n";
+    return output.good();
+}
+
+int SpawnDescendantAndWait(const char* path)
+{
+    const pid_t descendant = fork();
+    if (descendant == -1) {
+        return 71;
+    }
+    if (descendant == 0) {
+        for (;;) {
+            pause();
+        }
+    }
+
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        return 72;
+    }
+    output << getpid() << '\n' << descendant << '\n';
+    output.close();
+    if (!output) {
+        return 73;
+    }
+
+    for (;;) {
+        pause();
+    }
+}
+
 }  // namespace
 
 int main(int argc, char* argv[])
@@ -89,6 +128,14 @@ int main(int argc, char* argv[])
         }
         std::raise(signal_number);
         return 68;
+    }
+
+    if (argc == 3 && std::string_view{argv[1]} == "--write-marker") {
+        return WriteMarker(argv[2]) ? 0 : 74;
+    }
+
+    if (argc == 3 && std::string_view{argv[1]} == "--spawn-descendant-and-wait") {
+        return SpawnDescendantAndWait(argv[2]);
     }
 
     return 69;

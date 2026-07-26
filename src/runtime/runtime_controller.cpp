@@ -335,11 +335,19 @@ core::StatusOr<process::ProcessResult> RuntimeController::Run(
 
     std::vector<std::string> wine_arguments{windows_executable.string()};
     wine_arguments.insert(wine_arguments.end(), arguments.begin(), arguments.end());
+    core::Environment run_environment =
+        WineEnvironment(prefix, false, metadata.bootstrapAddonPolicy);
     return process_runner_.Run(process::ProcessSpec{
         descriptor.value().wineExecutable,
         std::move(wine_arguments),
-        WineEnvironment(prefix, false, metadata.bootstrapAddonPolicy),
+        run_environment,
         working_directory,
+        process::ProcessCleanupSpec{
+            descriptor.value().wineExecutable.parent_path() / "server/wineserver",
+            {"-k"},
+            std::move(run_environment),
+            std::nullopt,
+        },
     });
 }
 
