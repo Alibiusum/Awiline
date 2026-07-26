@@ -7,6 +7,7 @@ namespace awiline::core {
 enum class ErrorCode {
     Ok,
     InvalidArgument,
+    InvalidData,
     NotFound,
     AlreadyExists,
     IoError,

@@ -5,6 +5,11 @@
 void RunStatusTests(std::vector<std::string>& failures);
 void RunPathsTests(std::vector<std::string>& failures);
 void RunEnvironmentTests(std::vector<std::string>& failures);
+void RunBottleIdTests(std::vector<std::string>& failures);
+void RunRuntimeIdTests(std::vector<std::string>& failures);
+void RunBottleMetadataTests(std::vector<std::string>& failures);
+void RunBottleStateTests(std::vector<std::string>& failures);
+void RunBottleStoreTests(std::vector<std::string>& failures);
 void RunProcessRunnerTests(std::vector<std::string>& failures);
 
 int main()
@@ -13,6 +18,11 @@ int main()
     RunStatusTests(failures);
     RunPathsTests(failures);
     RunEnvironmentTests(failures);
+    RunBottleIdTests(failures);
+    RunRuntimeIdTests(failures);
+    RunBottleMetadataTests(failures);
+    RunBottleStateTests(failures);
+    RunBottleStoreTests(failures);
     RunProcessRunnerTests(failures);
 
     if (failures.empty()) {

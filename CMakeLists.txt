@@ -8,6 +8,11 @@ add_library(awiline_core STATIC
     src/core/status.cpp
     src/core/paths.cpp
     src/core/environment.cpp
+    src/bottle/bottle_id.cpp
+    src/bottle/runtime_id.cpp
+    src/bottle/bottle_metadata.cpp
+    src/bottle/bottle_state.cpp
+    src/bottle/bottle_store.cpp
     src/process/process_runner.cpp
 )
 target_include_directories(awiline_core PUBLIC src)
@@ -33,6 +38,11 @@ add_executable(awiline_unit_tests
     tests/unit/status_test.cpp
     tests/unit/paths_test.cpp
     tests/unit/environment_test.cpp
+    tests/bottle/bottle_id_test.cpp
+    tests/bottle/runtime_id_test.cpp
+    tests/bottle/bottle_metadata_test.cpp
+    tests/bottle/bottle_state_test.cpp
+    tests/bottle/bottle_store_test.cpp
     tests/process/process_runner_test.cpp
 )
 target_link_libraries(awiline_unit_tests PRIVATE awiline_core)
