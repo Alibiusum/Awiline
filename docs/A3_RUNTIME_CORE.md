@@ -2,61 +2,130 @@
 
 ## Objective
 
-Establish a small C++20 foundation for Awiline runtime work without starting runtime orchestration.
+Provide a small C++20 command-line foundation that persists isolated Awiline bottles, selects a logical Wine runtime, launches processes without a shell, and verifies both x64 and x86 Windows PE execution.
 
-## A3.1 scope
+## Implemented scope
 
-A3.1 provides a CMake Makefile build, a version-only executable, a small non-exception Status error model, development-path centralization, and deterministic unit tests without third-party C++ libraries.
+### Core and process boundary
 
-## A3.2 scope
+- `Status`, `StatusOr<T>`, and deterministic error categories provide non-exceptional normal error flow.
+- `Paths` centralizes the injected repository root and `.awiline-dev` layout.
+- `Environment` represents the complete child environment.
+- `PosixProcessRunner` uses `posix_spawn()` without a shell and preserves the executable, argument boundaries, child environment, normal exit code, and termination signal.
+- Optional child working directories use a spawn file action; the parent process working directory never changes.
 
-A3.2 adds the safe, low-level process execution layer used by future Awiline components. It provides:
+### Bottle persistence and orchestration
 
-- a minimal `StatusOr<T>` value-or-error result type;
-- a deterministic `Environment` abstraction whose contents are the complete child environment;
-- generic `IProcessRunner` and `PosixProcessRunner` interfaces with no Wine-specific policy;
-- shell-free process creation through `posix_spawn()` with a required absolute executable path;
-- direct, ordered `argv` construction without command strings or shell escaping;
-- normal-exit results that preserve every child exit code, including non-zero codes;
-- signal-termination results with a `-1` exit-code sentinel and the terminating signal;
-- a test-only `FakeProcessRunner` for dependency injection; and
-- a test-only process probe for observing arguments, environment, exit codes, and signals.
+- `BottleId` rejects traversal and unsafe persisted identifiers.
+- `BottleMetadata` stores only the logical `runtime_id`, prefix mode, and bootstrap add-on policy. It does not store Rosetta or executable paths.
+- `BottleStore` publishes new bottles by same-filesystem staging rename, atomically replaces state files, rejects symlink bottle roots, and lists bottles deterministically.
+- Persisted states are `creating`, `ready`, and `broken`.
+- `BottleManager` creates the skeleton, bootstraps Wine, performs a filesystem health check, and transitions to `ready`. A failed published bottle is retained as `broken` for diagnosis.
 
-An empty `Environment` produces an empty child environment. The process runner does not inherit, merge, inspect, or mutate the parent environment.
+Development bottles use:
 
-## Current module boundaries
+```text
+.awiline-dev/state/bottles/<id>/
+    metadata.conf
+    state
+    prefix/
+```
 
-- `awiline_core` is a static library containing `Status`, `StatusOr<T>`, `Paths`, `Environment`, and the generic process runner.
-- `awiline` is a version-only executable linked to `awiline_core`.
-- `awiline_unit_tests` is a deterministic test executable linked to `awiline_core` and registered with CTest.
-- `awiline_process_probe` is a test-only executable and is not part of `awiline_core`.
-- `Paths` accepts an injected repository root for tests and derives the current development layout from it.
-- `PosixProcessRunner` passes an exact executable path, ordered arguments, and the complete explicit environment to `posix_spawn()`, then waits synchronously with `waitpid()`.
+### Runtime and Wine policy
 
-## Build
+The current development descriptor is:
+
+```text
+id: wine-11.0-rosetta-baseline
+host: arm64
+Wine host: x86_64
+guest x64: supported
+guest x86: supported
+CPU translation: Rosetta
+Wine: .awiline-dev/build/wine-11.0-minimal/wine
+```
+
+`RuntimeController` constructs a controlled allowlisted macOS environment. It never inherits parent `WINEPREFIX`, `WINEARCH`, `WINEDLLOVERRIDES`, or `WINEDEBUG`.
+
+Bottle bootstrap invokes the selected Wine loader with:
+
+```text
+wineboot --init
+```
+
+and explicitly sets:
+
+```text
+WINEPREFIX=<bottle prefix>
+WINEARCH=wow64
+WINEDLLOVERRIDES=mscoree,mshtml=
+```
+
+The override is the proven A2 add-on bootstrap workaround and is applied only during bootstrap. Normal Windows application execution sets the bottle `WINEPREFIX` but does not retain `WINEARCH` or `WINEDLLOVERRIDES`.
+
+Readiness additionally requires real `system32` and `syswow64` directories, non-empty PE core files with `MZ` signatures, and the x86 `ntdll.dll`, `kernel32.dll`, and `kernelbase.dll` set under `syswow64`. A zero Wineboot exit alone is not sufficient.
+
+### CLI
+
+Implemented commands:
+
+```text
+awiline --version
+awiline doctor
+awiline bottle create <id>
+awiline bottle list
+awiline bottle inspect <id>
+awiline run --bottle <id> [--cwd <path>] <windows-executable> [-- args...]
+```
+
+`awiline run` uses the Windows executable's parent directory by default. An explicit absolute `--cwd` overrides that behavior. Normal child exit codes are returned unchanged.
+
+`doctor` is read-only. Its Wine version query uses loader-level `--version` with an explicit absent sentinel `WINEPREFIX`, and verifies that the sentinel remains absent.
+
+## Build and test
 
 ```sh
 cmake -S /Users/alibi/Documents/Awiline \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-a3 \
+  -B /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp \
   -G "Unix Makefiles"
-cmake --build /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-a3
+cmake --build /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp
+ctest \
+  --test-dir /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp \
+  --output-on-failure
 ```
 
-## Test
+The unit-test executable also passes when started from `/private/tmp`, confirming that repository and child working-directory behavior does not depend on the caller's current directory.
 
-```sh
-ctest --test-dir /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-a3 --output-on-failure
+## Verified Wine end to end
+
+Verification date: 2026-07-27.
+
+The CLI created the managed `mvp-e2e` bottle with the current runtime and persisted it as `ready`. Its `syswow64` directory contained 854 regular files. The three inspected `system32` core DLLs were PE32+ x86-64, and the corresponding `syswow64` DLLs were PE32 Intel 80386.
+
+From `/private/tmp`, the x64 smoke executable returned:
+
+```text
+Hello from Awiline Windows PE!
+Compile-time target: x86_64 / PE32+
 ```
 
-## Intentionally not implemented
+The x86 smoke executable returned:
 
-- BottleManager
-- RuntimeController
-- Doctor
-- Wine integration, invocation, or prefix mutation
-- Production application-support paths
-- Wine Mono, Gecko, or add-on handling
-- A real command system beyond `--version`
-- Asynchronous process control, cancellation, and timeouts
-- Standard-output or standard-error capture and streaming
-- Working-directory, PATH inheritance, or environment sanitization policy
+```text
+Hello from Awiline Windows PE!
+Compile-time target: i386 / PE32
+```
+
+Both were launched through `awiline run --bottle mvp-e2e` and exited successfully.
+
+Within the restricted Codex sandbox, Wine server creation still reports `wineserver: bind: Operation not permitted`. The same CLI command completed outside that sandbox; this is the previously documented sandbox-local binding limitation.
+
+## Intentionally not implemented in this checkpoint
+
+- Wine Mono, Wine Gecko, or offline/cached add-on package handling
+- Runtime download, update, or automatic migration
+- Production `~/Library/Application Support` paths
+- Standard-output or standard-error capture and log routing
+- Asynchronous process control, cancellation, or timeouts
+- Graphical D3D9 smoke verification
+- Steam or Duck Game integration
