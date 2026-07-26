@@ -342,6 +342,38 @@ void TestHealthCheck(std::vector<std::string>& failures)
     RemoveTree(prefix);
 }
 
+void TestReadOnlyRuntimeProbe(std::vector<std::string>& failures)
+{
+    const std::filesystem::path sentinel = TemporaryPath("doctor-sentinel");
+    RemoveTree(sentinel);
+    const RuntimeDescriptor descriptor = Descriptor("probe-runtime", "/tmp/probe runtime/wine");
+    RuntimeCatalog catalog{{descriptor}};
+    awiline::test::FakeProcessRunner runner;
+    RuntimeController controller{catalog, runner, ContaminatedBaseEnvironment()};
+
+    const auto result = controller.ProbeRuntime(descriptor.id, sentinel);
+    Expect(result.ok(), "runtime version probe succeeds with fake runner", failures);
+    Expect(runner.Calls().size() == 1, "runtime probe launches once", failures);
+    if (!runner.Calls().empty()) {
+        const auto& call = runner.Calls().front();
+        Expect(call.executable == descriptor.wineExecutable, "runtime probe selects descriptor", failures);
+        Expect(
+            call.arguments == std::vector<std::string>({"--version"}),
+            "runtime probe requests Wine version only",
+            failures);
+        Expect(
+            call.environment.Get("WINEPREFIX") == sentinel.string(),
+            "runtime probe explicitly sets sentinel WINEPREFIX",
+            failures);
+        Expect(!call.environment.Contains("WINEARCH"), "runtime probe does not initialize architecture", failures);
+        Expect(
+            !call.environment.Contains("WINEDLLOVERRIDES"),
+            "runtime probe does not apply bootstrap overrides",
+            failures);
+    }
+    Expect(!std::filesystem::exists(sentinel), "fake runtime probe does not create sentinel prefix", failures);
+}
+
 }  // namespace
 
 void RunRuntimeControllerTests(std::vector<std::string>& failures)
@@ -352,4 +384,5 @@ void RunRuntimeControllerTests(std::vector<std::string>& failures)
     TestNormalRunPolicyAndPreservation(failures);
     TestUnknownRuntimeAndBootstrapFailure(failures);
     TestHealthCheck(failures);
+    TestReadOnlyRuntimeProbe(failures);
 }

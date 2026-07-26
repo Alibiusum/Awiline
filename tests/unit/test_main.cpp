@@ -14,6 +14,7 @@ void RunBottleManagerTests(std::vector<std::string>& failures);
 void RunRuntimeCatalogTests(std::vector<std::string>& failures);
 void RunRuntimeControllerTests(std::vector<std::string>& failures);
 void RunProcessRunnerTests(std::vector<std::string>& failures);
+void RunCliTests(std::vector<std::string>& failures);
 
 int main()
 {
@@ -30,6 +31,7 @@ int main()
     RunRuntimeCatalogTests(failures);
     RunRuntimeControllerTests(failures);
     RunProcessRunnerTests(failures);
+    RunCliTests(failures);
 
     if (failures.empty()) {
         std::cout << "All unit tests passed.\n";

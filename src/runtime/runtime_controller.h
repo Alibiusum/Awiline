@@ -24,6 +24,9 @@ public:
     [[nodiscard]] virtual core::Status CheckHealth(
         const bottle::BottleMetadata& metadata,
         const std::filesystem::path& prefix) const = 0;
+    virtual core::StatusOr<process::ProcessResult> ProbeRuntime(
+        const bottle::RuntimeId& runtime_id,
+        const std::filesystem::path& explicit_prefix) = 0;
     virtual core::StatusOr<process::ProcessResult> Run(
         const bottle::BottleMetadata& metadata,
         const std::filesystem::path& prefix,
@@ -45,6 +48,9 @@ public:
     [[nodiscard]] core::Status CheckHealth(
         const bottle::BottleMetadata& metadata,
         const std::filesystem::path& prefix) const override;
+    core::StatusOr<process::ProcessResult> ProbeRuntime(
+        const bottle::RuntimeId& runtime_id,
+        const std::filesystem::path& explicit_prefix) override;
     core::StatusOr<process::ProcessResult> Run(
         const bottle::BottleMetadata& metadata,
         const std::filesystem::path& prefix,

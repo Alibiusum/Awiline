@@ -18,6 +18,7 @@ add_library(awiline_core STATIC
     src/runtime/runtime_catalog.cpp
     src/runtime/runtime_controller.cpp
     src/process/process_runner.cpp
+    src/cli/cli.cpp
 )
 target_include_directories(awiline_core PUBLIC src)
 target_compile_features(awiline_core PUBLIC cxx_std_20)
@@ -51,6 +52,7 @@ add_executable(awiline_unit_tests
     tests/runtime/runtime_catalog_test.cpp
     tests/runtime/runtime_controller_test.cpp
     tests/process/process_runner_test.cpp
+    tests/cli/cli_test.cpp
 )
 target_link_libraries(awiline_unit_tests PRIVATE awiline_core)
 target_compile_features(awiline_unit_tests PRIVATE cxx_std_20)

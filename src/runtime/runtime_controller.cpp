@@ -272,6 +272,43 @@ core::Status RuntimeController::CheckHealth(
     return core::Status::Ok();
 }
 
+core::StatusOr<process::ProcessResult> RuntimeController::ProbeRuntime(
+    const bottle::RuntimeId& runtime_id,
+    const std::filesystem::path& explicit_prefix)
+{
+    const auto descriptor = catalog_.Find(runtime_id);
+    if (!descriptor.ok()) {
+        return descriptor.status();
+    }
+    const core::Status runtime_status = ValidateRuntimeGuestSupport(descriptor.value());
+    if (!runtime_status.ok()) {
+        return runtime_status;
+    }
+    if (explicit_prefix.empty() || !explicit_prefix.is_absolute()
+        || explicit_prefix.native().find('\0') != std::string::npos) {
+        return InvalidPath("runtime probe WINEPREFIX must be a valid absolute path");
+    }
+    std::error_code error;
+    const std::filesystem::file_status prefix_status =
+        std::filesystem::symlink_status(explicit_prefix, error);
+    if (!error && std::filesystem::exists(prefix_status)) {
+        return InvalidPath("runtime probe WINEPREFIX must not already exist");
+    }
+    if (error && error != std::errc::no_such_file_or_directory) {
+        return InvalidPath("failed to inspect runtime probe WINEPREFIX: " + error.message());
+    }
+
+    return process_runner_.Run(process::ProcessSpec{
+        descriptor.value().wineExecutable,
+        {"--version"},
+        WineEnvironment(
+            explicit_prefix,
+            false,
+            bottle::BootstrapAddonPolicy::Default),
+        std::nullopt,
+    });
+}
+
 core::StatusOr<process::ProcessResult> RuntimeController::Run(
     const bottle::BottleMetadata& metadata,
     const std::filesystem::path& prefix,
