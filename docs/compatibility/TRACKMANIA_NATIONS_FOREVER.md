@@ -276,3 +276,74 @@ after the primary thunk fault and is not identified as its cause.
 
 Use `Ctrl+C` if WineDbg or the launcher remains alive. Awiline's managed
 cancellation scopes cleanup to the `trackmania-test` run and prefix.
+
+## A4.3c experimental Rosetta2 thunk runtime
+
+Verified on 2026-08-17. This experiment did not change the existing
+`wine-11.0-rosetta-baseline` runtime, its Wine 11.0 source tree, or the
+`trackmania-test` bottle.
+
+The experiment applied one public downstream change to a separate copy of
+the upstream Wine 11.0 source:
+
+- Gcenx change 20760, preserved as commit
+  [`f08bfbc61cd546ceb11163fd7b1fb814cbd70f11`](https://github.com/realmaitreal/CheeseWine/commit/f08bfbc61cd546ceb11163fd7b1fb814cbd70f11),
+  `wow64cpu: CW HACK 20760` (`wow64cpu: rosetta2 thunks` in the macOS Wine
+  11.0 patch list).
+
+The commit changes only `dlls/wow64cpu/cpu.c`. It applied cleanly to the
+upstream Wine 11.0 source and required no prerequisite source patches. The
+patched source file SHA-256 is
+`9c1ecacf5149ad5cd0d556e5a5da75147adc9d58e9cc6a37b5037cf127ff4b90`.
+
+The separate source, build, and prefix were:
+
+```text
+.awiline-dev/sources/wine-11.0-rosetta-patched-experimental
+.awiline-dev/build/wine-11.0-rosetta-patched-experimental
+.awiline-dev/prefixes/a4.3c-rosetta-patched-experimental
+```
+
+The built runtime reports `wine-11.0`. Its installed experimental
+`system32/wow64cpu.dll` exactly matches the build artifact at SHA-256
+`40911263054d7fc36897278f3e97f8d32ad18f6b0528e07d7ec4cb129b351011`.
+
+### Ten-run x86 D3D9 result
+
+The unchanged PE32 D3D9 smoke was run ten times sequentially with
+`--auto-test`. Every run exited 0 and reported:
+
+```text
+PASS: D3D9 device rendered and presented 120 frames (i386 / PE32)
+```
+
+| Run | Exit | Result |
+| ---: | ---: | --- |
+| 1 | 0 | PASS, 120 frames |
+| 2 | 0 | PASS, 120 frames |
+| 3 | 0 | PASS, 120 frames |
+| 4 | 0 | PASS, 120 frames |
+| 5 | 0 | PASS, 120 frames |
+| 6 | 0 | PASS, 120 frames |
+| 7 | 0 | PASS, 120 frames |
+| 8 | 0 | PASS, 120 frames |
+| 9 | 0 | PASS, 120 frames |
+| 10 | 0 | PASS, 120 frames |
+
+The former `wow64cpu!unix_call_32to64`, `0x7bc7123d` / `0x4dc9`, and invalid
+exception-frame signatures were absent from these runs.
+
+### TrackMania result
+
+`TmForever.exe` was then launched directly through the same experimental
+runtime and prefix. The former Rosetta thunk fault was not observed. The
+trace proved creation of the WineD3D device, swapchain, and OpenGL context,
+followed by `All defaults now set up`. The already documented non-fatal
+`GL_INVALID_FRAMEBUFFER_OPERATION` initialization warning remained. The game
+then uninitialized the device, destroyed the swapchain, and exited 0.
+
+TrackMania therefore did **not** objectively advance beyond the previously
+established `D3D_DEVICE_CREATED` compatibility stage: no stable visible
+window, splash, menu, race render, or playability state was confirmed. The
+downstream thunk change is retained only as an experimental runtime result,
+not adopted as the Awiline baseline.
