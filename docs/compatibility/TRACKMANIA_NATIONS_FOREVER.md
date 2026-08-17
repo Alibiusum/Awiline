@@ -347,3 +347,94 @@ established `D3D_DEVICE_CREATED` compatibility stage: no stable visible
 window, splash, menu, race render, or playability state was confirmed. The
 downstream thunk change is retained only as an experimental runtime result,
 not adopted as the Awiline baseline.
+
+## A4.3d default-framebuffer investigation
+
+Verified on 2026-08-17 with targeted WineD3D, DirectDraw, and window traces.
+The Rosetta2 thunk path was not investigated or regression-tested in this
+milestone.
+
+An isolated diagnostic Wine build called
+`.awiline-dev/build/wine-11.0-rosetta-patched-fbo-debug` added a single
+`glCheckFramebufferStatus(GL_FRAMEBUFFER)` immediately before the
+initialization `glClear`. It was not adopted as an Awiline runtime.
+
+### Exact device comparison
+
+| Parameter | Working Awiline smoke | TrackMania probe |
+| --- | --- | --- |
+| API owner | D3D9 | DirectDraw / legacy D3D7 |
+| Device focus window | Valid visible smoke window | `NULL` |
+| Device flags | `0x20` | `0` |
+| Surface alignment | 4 | 8 |
+| Selected feature level | 9.3 | 7 |
+| Feature-level candidates | 7 | 3 |
+| Cooperative level | Not applicable | `DDSCL_NORMAL`, window `NULL` |
+| Target window | Visible 800x600 client window | Wine-created hidden `WS_DISABLED` window |
+| Client rectangle | 800x600 | 1464x924 in the captured WineD3D trace |
+| Front/back-buffer size | 800x600 | 1470x956 desktop mode |
+| Back-buffer format | `B8G8R8X8_UNORM` | `B8G8R8X8_UNORM` |
+| Back-buffer bind flags | `WINED3D_BIND_RENDER_TARGET` | 0 |
+| Multisample type / quality | 0 / 0 | 0 / 0 |
+| Depth/stencil format | Unknown / none | Unknown / none |
+| Swap effect | Discard | Discard |
+| OpenGL color format | `B8G8R8A8_UNORM` | `B8G8R8A8_UNORM` |
+| OpenGL pixel format | 21 | 21 |
+| FBO status before `glClear` | `GL_FRAMEBUFFER_COMPLETE` | `GL_FRAMEBUFFER_UNDEFINED` (`0x8219`) |
+
+The TrackMania trace showed the source of the legacy device unambiguously:
+
+```text
+ddraw7_SetCooperativeLevel ... window 00000000, flags 0x8
+DDRAW_dump_cooperativelevel - DDSCL_NORMAL
+No window for the Direct3DDevice, created hidden window ...
+FBO status GL_FRAMEBUFFER_UNDEFINED (0x8219)
+FBO 0 is incomplete
+GL_INVALID_FRAMEBUFFER_OPERATION ... from glClear
+```
+
+Wine 11.0's `dlls/ddraw/ddraw.c:ddraw_attach_d3d_device()` creates that
+hidden window when the application supplies no cooperative-level window.
+WineD3D then creates an OpenGL context for it and
+`dlls/wined3d/context_gl.c:wined3d_context_gl_init()` clears default FBO 0
+unconditionally. On macOS the hidden window has no host drawable, so OpenGL
+defines the default framebuffer as `GL_FRAMEBUFFER_UNDEFINED`.
+
+### Controlled reproduction
+
+The test-only D3D9 smoke was changed temporarily so that its existing window
+was not shown before `IDirect3D9::CreateDevice`. No D3D format, size, feature
+level, multisample, depth/stencil, or bind parameter was changed. That single
+visibility change reproduced the exact status and error:
+
+```text
+FBO status GL_FRAMEBUFFER_UNDEFINED (0x8219)
+FBO 0 is incomplete
+GL_INVALID_FRAMEBUFFER_OPERATION ... from glClear
+```
+
+The hidden smoke nevertheless rendered and presented all 120 frames and
+exited 0. This proves the initialization error is non-fatal by itself. The
+temporary smoke change was reverted after the experiment.
+
+### Workaround result
+
+A Wine virtual desktop at 1470x956 did not help: TrackMania still passed a
+`NULL` DirectDraw cooperative-level window, Wine created a separate hidden
+window, and FBO 0 remained undefined. Final game window mode, resolution,
+back-buffer size, and multisample settings occur after this probe and cannot
+change that first hidden-window state, so they were not cycled.
+
+As a test-only Wine experiment, the internally created DirectDraw window was
+shown without activation only while its swapchain/context was created, then
+hidden again. The same TrackMania probe then reported
+`GL_FRAMEBUFFER_COMPLETE`, and the initialization `glClear` produced no
+OpenGL error.
+
+TrackMania's subsequent behavior was unchanged: it destroyed the probe
+device, created the same `TrackMania Nations Forever Network check` dialog,
+and exited 0 without a confirmed game window or menu. The framebuffer error
+is therefore a Wine hidden-drawable initialization defect and log symptom,
+not the remaining TrackMania compatibility blocker. There is no verified
+TrackMania configuration workaround for it, and the test-only Wine change
+was not adopted.
