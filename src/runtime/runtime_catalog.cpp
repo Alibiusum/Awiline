@@ -5,7 +5,7 @@
 namespace awiline::runtime {
 namespace {
 
-bottle::RuntimeId CurrentRuntimeId()
+bottle::RuntimeId LegacyRuntimeId()
 {
     return bottle::RuntimeId::Parse("wine-11.0-rosetta-baseline").value();
 }
@@ -17,12 +17,27 @@ RuntimeCatalog::RuntimeCatalog(std::vector<RuntimeDescriptor> descriptors)
 {
 }
 
+const bottle::RuntimeId& RuntimeCatalog::DefaultRuntimeId()
+{
+    static const bottle::RuntimeId id = bottle::RuntimeId::Parse("wine-11.0-rosetta").value();
+    return id;
+}
+
 RuntimeCatalog RuntimeCatalog::Development(const core::Paths& paths)
 {
     return RuntimeCatalog{{
         RuntimeDescriptor{
-            CurrentRuntimeId(),
+            DefaultRuntimeId(),
             paths.WineExecutable(),
+            "arm64",
+            "x86_64",
+            true,
+            true,
+            "Rosetta",
+        },
+        RuntimeDescriptor{
+            LegacyRuntimeId(),
+            paths.LegacyWineExecutable(),
             "arm64",
             "x86_64",
             true,

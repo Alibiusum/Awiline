@@ -34,6 +34,11 @@ std::filesystem::path Paths::LogsRoot() const
 
 std::filesystem::path Paths::WineExecutable() const
 {
+    return DevRoot() / "build" / "wine-11.0-rosetta" / "wine";
+}
+
+std::filesystem::path Paths::LegacyWineExecutable() const
+{
     return DevRoot() / "build" / "wine-11.0-minimal" / "wine";
 }
 

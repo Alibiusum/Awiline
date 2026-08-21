@@ -34,17 +34,23 @@ Development bottles use:
 
 ### Runtime and Wine policy
 
-The current development descriptor is:
+The default development descriptor is:
 
 ```text
-id: wine-11.0-rosetta-baseline
+id: wine-11.0-rosetta
 host: arm64
 Wine host: x86_64
 guest x64: supported
 guest x86: supported
 CPU translation: Rosetta
-Wine: .awiline-dev/build/wine-11.0-minimal/wine
+Wine: .awiline-dev/build/wine-11.0-rosetta/wine
 ```
+
+This runtime includes the validated Gcenx/CrossOver Wine change 20760,
+`wow64cpu: rosetta2 thunks`. The unpatched `wine-11.0-rosetta-baseline`
+descriptor remains available at `.awiline-dev/build/wine-11.0-minimal/wine`
+only for legacy bottles and reference. The reproducible build record is in
+`docs/WINE_RUNTIME.md`.
 
 `RuntimeController` constructs a controlled allowlisted macOS environment. It never inherits parent `WINEPREFIX`, `WINEARCH`, `WINEDLLOVERRIDES`, or `WINEDEBUG`.
 

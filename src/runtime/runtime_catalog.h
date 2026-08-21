@@ -12,6 +12,7 @@ class RuntimeCatalog {
 public:
     explicit RuntimeCatalog(std::vector<RuntimeDescriptor> descriptors);
 
+    [[nodiscard]] static const bottle::RuntimeId& DefaultRuntimeId();
     [[nodiscard]] static RuntimeCatalog Development(const core::Paths& paths);
     [[nodiscard]] core::StatusOr<RuntimeDescriptor> Find(const bottle::RuntimeId& id) const;
 

@@ -15,6 +15,7 @@ public:
     [[nodiscard]] std::filesystem::path BottlesRoot() const;
     [[nodiscard]] std::filesystem::path LogsRoot() const;
     [[nodiscard]] std::filesystem::path WineExecutable() const;
+    [[nodiscard]] std::filesystem::path LegacyWineExecutable() const;
 
 private:
     std::filesystem::path repository_root_;

@@ -4,7 +4,7 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "${script_dir}/.." && pwd)"
 
-wine="${repo_root}/.awiline-dev/build/wine-11.0-minimal/wine"
+wine="${repo_root}/.awiline-dev/build/wine-11.0-rosetta/wine"
 prefix="${repo_root}/.awiline-dev/prefixes/pe-smoke-noaddons"
 x64_exe="${repo_root}/.awiline-dev/build/pe-smoke/hello-x64.exe"
 x86_exe="${repo_root}/.awiline-dev/build/pe-smoke/hello-x86.exe"

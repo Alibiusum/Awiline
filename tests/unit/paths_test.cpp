@@ -26,6 +26,11 @@ void RunPathsTests(std::vector<std::string>& failures)
            "bottles root derives from repository root", failures);
     Expect(paths.LogsRoot() == fake_repository_root / ".awiline-dev/logs",
            "logs root derives from repository root", failures);
-    Expect(paths.WineExecutable() == fake_repository_root / ".awiline-dev/build/wine-11.0-minimal/wine",
-           "Wine executable derives from repository root", failures);
+    Expect(paths.WineExecutable() == fake_repository_root / ".awiline-dev/build/wine-11.0-rosetta/wine",
+           "production Wine executable derives from repository root", failures);
+    Expect(
+        paths.LegacyWineExecutable()
+            == fake_repository_root / ".awiline-dev/build/wine-11.0-minimal/wine",
+        "legacy Wine executable derives from repository root",
+        failures);
 }

@@ -34,7 +34,7 @@ void RemoveTree(const std::filesystem::path& path)
 
 awiline::bottle::RuntimeId CurrentRuntimeId()
 {
-    return awiline::bottle::RuntimeId::Parse("wine-11.0-rosetta-baseline").value();
+    return awiline::bottle::RuntimeId::Parse("wine-11.0-rosetta").value();
 }
 
 struct CliFixture {
@@ -121,7 +121,7 @@ void TestBottleCreateListInspect(std::vector<std::string>& failures)
     Expect(create.exitCode == 0, "bottle create exits zero", failures);
     Expect(create.out.find("Creating bottle 'game-test'") != std::string::npos,
            "create labels bottle", failures);
-    Expect(create.out.find("Runtime: wine-11.0-rosetta-baseline") != std::string::npos,
+    Expect(create.out.find("Runtime: wine-11.0-rosetta") != std::string::npos,
            "create reports default runtime", failures);
     Expect(create.out.find("Prefix mode: wow64") != std::string::npos,
            "create reports wow64 default", failures);
@@ -153,14 +153,14 @@ void TestBottleCreateListInspect(std::vector<std::string>& failures)
     const Invocation list = Invoke(fixture, {"bottle", "list"});
     Expect(list.exitCode == 0, "bottle list exits zero", failures);
     Expect(
-        list.out == "game-test\tready\twine-11.0-rosetta-baseline\n",
+        list.out == "game-test\tready\twine-11.0-rosetta\n",
         "bottle list output is compact and deterministic",
         failures);
 
     const Invocation inspect = Invoke(fixture, {"bottle", "inspect", "game-test"});
     Expect(inspect.exitCode == 0, "bottle inspect exits zero", failures);
     Expect(inspect.out.find("id: game-test\n") != std::string::npos, "inspect reports id", failures);
-    Expect(inspect.out.find("runtime_id: wine-11.0-rosetta-baseline\n") != std::string::npos,
+    Expect(inspect.out.find("runtime_id: wine-11.0-rosetta\n") != std::string::npos,
            "inspect reports runtime", failures);
     Expect(inspect.out.find("prefix_mode: wow64\n") != std::string::npos,
            "inspect reports prefix mode", failures);
@@ -275,7 +275,7 @@ void TestDoctorIsReadOnly(std::vector<std::string>& failures)
 
     const Invocation doctor = Invoke(fixture, {"doctor"});
     Expect(doctor.exitCode == 0, "doctor passes healthy fake development environment", failures);
-    Expect(doctor.out.find("Runtime: wine-11.0-rosetta-baseline [PASS]") != std::string::npos,
+    Expect(doctor.out.find("Runtime: wine-11.0-rosetta [PASS]") != std::string::npos,
            "doctor reports logical runtime", failures);
     Expect(doctor.out.find("Wine executable launch: PASS") != std::string::npos,
            "doctor reports Wine launch", failures);

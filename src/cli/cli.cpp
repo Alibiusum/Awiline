@@ -11,7 +11,6 @@ namespace awiline::cli {
 namespace {
 
 constexpr std::string_view kVersion = "0.0.3-dev";
-constexpr std::string_view kCurrentRuntime = "wine-11.0-rosetta-baseline";
 
 std::string_view ErrorCodeName(core::ErrorCode code)
 {
@@ -132,7 +131,7 @@ core::StatusOr<bottle::BottleId> ParseBottleId(std::string_view text)
 
 core::StatusOr<bottle::RuntimeId> CurrentRuntimeId()
 {
-    return bottle::RuntimeId::Parse(kCurrentRuntime);
+    return runtime::RuntimeCatalog::DefaultRuntimeId();
 }
 
 int CreateBottle(

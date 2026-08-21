@@ -52,21 +52,30 @@ Bottle metadata does not contain Rosetta, Mach-O architecture, or a Wine executa
 ## Current runtime
 
 ```text
-runtime_id: wine-11.0-rosetta-baseline
+runtime_id: wine-11.0-rosetta
 host architecture: arm64
 Wine host architecture: x86_64
 guest x64: supported
 guest x86: supported
 CPU translation: Rosetta
 Wine version: wine-11.0
-Wine path: /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-minimal/wine
+Wine path: /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine
 ```
 
-This is an intentionally prototype/legacy runtime. It depends on Rosetta 2. A2.5 research concluded that independently porting the required FEX Darwin memory architecture is currently NO-GO; no FEX implementation is part of this MVP.
+The production logical runtime includes the validated Gcenx/CrossOver Wine
+change 20760, `wow64cpu: rosetta2 thunks`, and depends on Rosetta 2. The
+unpatched `wine-11.0-rosetta-baseline` remains catalogued only for legacy
+bottles and reference. Its build remains at
+`.awiline-dev/build/wine-11.0-minimal/wine`. See `docs/WINE_RUNTIME.md` for the
+reproducible patched build recipe and provenance.
+
+A2.5 research concluded that independently porting the required FEX Darwin
+memory architecture is currently NO-GO; no FEX implementation is part of this
+MVP.
 
 ## Bottle schema
 
-The verified `mvp-e2e` metadata is:
+The previously verified `mvp-e2e` bottle retains its original legacy metadata:
 
 ```text
 schema_version=1
@@ -136,7 +145,7 @@ awiline=/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline
 Create defaults are:
 
 ```text
-runtime: wine-11.0-rosetta-baseline
+runtime: wine-11.0-rosetta
 prefix mode: wow64
 bootstrap add-ons: disabled_during_bootstrap
 ```

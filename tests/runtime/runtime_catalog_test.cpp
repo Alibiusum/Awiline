@@ -61,22 +61,33 @@ void RunRuntimeCatalogTests(std::vector<std::string>& failures)
     const std::filesystem::path repository_root{"/tmp/awiline-runtime-catalog-test"};
     const RuntimeCatalog development =
         RuntimeCatalog::Development(awiline::core::Paths{repository_root});
-    const auto current =
-        development.Find(RequireRuntimeId("wine-11.0-rosetta-baseline", failures));
-    Expect(current.ok(), "development catalog exposes current runtime", failures);
-    if (current.ok()) {
+    const auto production =
+        development.Find(RequireRuntimeId("wine-11.0-rosetta", failures));
+    Expect(production.ok(), "development catalog exposes production runtime", failures);
+    if (production.ok()) {
         Expect(
-            current.value().wineExecutable
-                == repository_root / ".awiline-dev/build/wine-11.0-minimal/wine",
-            "development runtime path derives from Paths",
+            production.value().wineExecutable
+                == repository_root / ".awiline-dev/build/wine-11.0-rosetta/wine",
+            "production runtime path derives from Paths",
             failures);
-        Expect(current.value().hostArchitecture == "arm64", "host architecture is arm64", failures);
+        Expect(production.value().hostArchitecture == "arm64", "host architecture is arm64", failures);
         Expect(
-            current.value().wineHostArchitecture == "x86_64",
+            production.value().wineHostArchitecture == "x86_64",
             "Wine host architecture is x86_64",
             failures);
-        Expect(current.value().guestX64Supported, "current runtime supports x64 guests", failures);
-        Expect(current.value().guestX86Supported, "current runtime supports x86 guests", failures);
-        Expect(current.value().cpuTranslation == "Rosetta", "current runtime records Rosetta", failures);
+        Expect(production.value().guestX64Supported, "production runtime supports x64 guests", failures);
+        Expect(production.value().guestX86Supported, "production runtime supports x86 guests", failures);
+        Expect(production.value().cpuTranslation == "Rosetta", "production runtime records Rosetta", failures);
+    }
+
+    const auto legacy =
+        development.Find(RequireRuntimeId("wine-11.0-rosetta-baseline", failures));
+    Expect(legacy.ok(), "development catalog retains legacy upstream runtime", failures);
+    if (legacy.ok()) {
+        Expect(
+            legacy.value().wineExecutable
+                == repository_root / ".awiline-dev/build/wine-11.0-minimal/wine",
+            "legacy runtime retains upstream baseline path",
+            failures);
     }
 }
