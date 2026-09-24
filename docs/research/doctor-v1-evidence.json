@@ -1,0 +1,1723 @@
+{
+  "ablations": [
+    {
+      "directory": ".awiline-dev/doctor-v1/ablation-libiconv2.dll",
+      "record": {
+        "duration_seconds": 1.469,
+        "environment_after": "3cef3467118a41dec66d47fc110d1e71c3567f18509d14c355318aff1b240286",
+        "environment_before": "3d022b6c0e62ba3ab6daabba4964660ee2eed2fc206ec94a3b2d9894b78ed553",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libiconv2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\libintl3.dll",
+              "line": "0024:err:module:import_dll Library libiconv2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\libintl3.dll\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": false
+            },
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libiconv2.dll",
+            "libintl3.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "record_sha256": "1998df7c41b2253d9b157c3ff62891bda269d9fb1439b3aa0068802af38d0d22",
+      "verification": {
+        "failure_returned": true,
+        "removed": "libiconv2.dll"
+      }
+    },
+    {
+      "directory": ".awiline-dev/doctor-v1/ablation-libintl3.dll",
+      "record": {
+        "duration_seconds": 1.446,
+        "environment_after": "9b7355b83f9c6c71d4f65c94599b153a9088b5f7657faaffe8dcc23e82d68c64",
+        "environment_before": "6f7cfd9ddbee173da7126ca9eb0a3f4034da43d43d2a5d0876f96d24dc9dca7d",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "record_sha256": "77f16c8364198f78c9d10aa0ece75463f5f2dda19d9f1d4dda1389e316ba0b83",
+      "verification": {
+        "failure_returned": true,
+        "removed": "libintl3.dll"
+      }
+    },
+    {
+      "directory": ".awiline-dev/doctor-v1/ablation-regex2.dll",
+      "record": {
+        "duration_seconds": 1.414,
+        "environment_after": "df9ca9bfe55d199f2a80ddaa8296888de01fafec32316a2618ffc0115edef352",
+        "environment_before": "0fa9b6f8bee6a271041780c2b7641624458bbef1ff7648832fb639dd65dfb9c8",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "record_sha256": "cd2d1cedb2798c1381744422cb450cae1b3e43f6ffb1008a100cdc7a6b81943f",
+      "verification": {
+        "failure_returned": true,
+        "removed": "regex2.dll"
+      }
+    }
+  ],
+  "app": {
+    "application": "GNU sed, GnuWin32 port",
+    "archive_sha256": "ae1651ffb461d69a7c51c76867a859d8addf802b85678834c0ebb402ef79b3cd",
+    "created_at": "2026-09-24T19:33:54.538110+00:00",
+    "doctor_code_sha256": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562",
+    "engine_input": "source prefix, executable path, runtime, complete local catalog, arguments",
+    "executable_sha256": "5c2e7c4e79b2af04f09ddec2b01bc68de99761a149e90a37319f515682843116",
+    "functional_oracle": {
+      "arguments": [
+        "-f",
+        "transform.sed",
+        "input.txt"
+      ],
+      "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a"
+    },
+    "license": "GPL-3.0-or-later",
+    "provider_catalog_sha256": "679ecb3701f46dd4468e9f1266314ad40a9c4240418f2173e84c8679a941ef20",
+    "researcher_knowledge": "Official package pages list separate dependencies. Investigator knows identity; selection is intentionally dependency-enriched, not random. No workaround or provider selection is sent to Doctor.",
+    "runtime": ".awiline-dev/build/wine-11.0-freetype",
+    "seed": ".awiline-dev/doctor-v1/clean-1/prefix",
+    "source": "https://gnuwin32.sourceforge.net/packages/sed.htm",
+    "version": "4.2.1"
+  },
+  "cold": {
+    "record": {
+      "duration_seconds": 1.691,
+      "environment_after": "9494532e641287e837bebcfdf1cba1493638e0b35045a707a9374d5677115a77",
+      "environment_before": "aa7ebff03d64faf9f3671154ac8bf2eeaacefaf51c2dc7bc3b3831cb2f3c2f72",
+      "exit_code": 0,
+      "failure": {
+        "evidence": [],
+        "failure_class": "UNKNOWN",
+        "missing_components": []
+      },
+      "outcome": "EXITED_ZERO_UNVERIFIED",
+      "subprocess_observation": "sampled; short-lived children may be missed",
+      "timed_out": false,
+      "window_visible": null
+    },
+    "record_sha256": "6d97b4ff80d8bc5fe12c05280566548813448965ed3f97b52533c42a604a07a9",
+    "verification": {
+      "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+      "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+      "functional_success": true,
+      "verified_by": "separate research harness, after Doctor ranking/retry"
+    }
+  },
+  "date": "2026-09-25",
+  "experiments": [
+    {
+      "baseline": {
+        "duration_seconds": 1.496,
+        "environment_after": "fe8bf53ce6d892d626431a62a2a172edc9fcbff3455a6b5e0d63f06139b58120",
+        "environment_before": "7cfe14a25b30c2c09be15294300b7973f268d12f9e33a75a14b48832e8b6e39d",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [
+            {
+              "component": "arithmetic_core.dll",
+              "importing_module": "C:\\\\subject\\\\opaque.exe",
+              "line": "0118:err:module:import_dll Library arithmetic_core.dll (which is needed by L\"C:\\\\subject\\\\opaque.exe\") not found",
+              "process_id": "0118",
+              "source": "loader_or_stderr",
+              "static_import": false
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "arithmetic_core.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-a-child",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "a0d117a50c12fa3583f57276c02fc5ad5fc0e32dfdd09672e2b4033f3ff4d35e"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "34300d0a6368696c645f7374617475733d300d0a",
+        "expected_stdout_hex": "34300d0a6368696c645f7374617475733d300d0a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "6e3705d85b0d0a3cec26b6e8dcb087b9a8c93f3b5ad9ddf72028f9b384f36668",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "arithmetic_core.dll"
+          ],
+          "mutation_files": 1,
+          "provider_ids": [
+            "controlled-core"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "components": [
+            "arithmetic_core.dll",
+            "late_plugin.dll"
+          ],
+          "mutation_files": 2,
+          "provider_ids": [
+            "controlled-bundle"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "report_sha256": "ca48c70d61a37f24ebac656b281adebc6520325598075f8515b8c63d5694abf8",
+      "retry": {
+        "duration_seconds": 1.444,
+        "environment_after": "5ec07b4e2fd24edcacd6f66c5b6f4548575122c6bdda208f49862f22b6bafd10",
+        "environment_before": "686856c01fc83e0a3cd2bc75d68dba35daf5550a269f7f63e54190ea41e4169f",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.439,
+        "environment_after": "e548dd2afe804465a9f1f29c462eca305d21dfc78f098635b61f3a6b134a9eb1",
+        "environment_before": "7cfe14a25b30c2c09be15294300b7973f268d12f9e33a75a14b48832e8b6e39d",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [
+            {
+              "component": "arithmetic_core.dll",
+              "importing_module": "C:\\\\subject\\\\opaque.exe",
+              "line": "0118:err:module:import_dll Library arithmetic_core.dll (which is needed by L\"C:\\\\subject\\\\opaque.exe\") not found",
+              "process_id": "0118",
+              "source": "loader_or_stderr",
+              "static_import": false
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "arithmetic_core.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-a-child-reviewed",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "eb2b7f0cc4b6316cfe1ac31bfeaa2614626f16dc43d711066d589de7801c2e55"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "34300d0a6368696c645f7374617475733d300d0a",
+        "expected_stdout_hex": "34300d0a6368696c645f7374617475733d300d0a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "83bac11549f3304c08e3e6e22980dc59d5c3deeaebd3ce145b091a19a7fb6d5e",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "provider_target": {
+        "architecture": "x86",
+        "checked_importers": [
+          "C:\\\\subject\\\\opaque.exe"
+        ],
+        "dynamic_stderr_attribution": "assumed launched process when no importer is named",
+        "supported": true
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "arithmetic_core.dll"
+          ],
+          "mutation_files": 1,
+          "provider_ids": [
+            "controlled-core"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "components": [
+            "arithmetic_core.dll",
+            "late_plugin.dll"
+          ],
+          "mutation_files": 2,
+          "provider_ids": [
+            "controlled-bundle"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "report_sha256": "64bba0e05225bfefb2899dfbe7cdb277485d912ec04211dccd497b800ff3b999",
+      "retry": {
+        "duration_seconds": 1.452,
+        "environment_after": "6349abc8ede445bd0b6c283b17fa63832171f5efd44550774c91dd0395ad2aec",
+        "environment_before": "686856c01fc83e0a3cd2bc75d68dba35daf5550a269f7f63e54190ea41e4169f",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.404,
+        "environment_after": "a5f378f7fd4c9262a05cc7d131ae99bc52071e90b3117b72c7b094931f07c9e6",
+        "environment_before": "27b2ca3e61138fa2407d8fb2967ee75673698fcaecc8b551257d0d53200813fc",
+        "exit_code": 42,
+        "failure": {
+          "evidence": [
+            {
+              "component": "late_plugin.dll",
+              "importing_module": null,
+              "line": "LoadLibrary(\"late_plugin.dll\") failed: 126",
+              "process_id": null,
+              "source": "loader_or_stderr",
+              "static_import": false
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "late_plugin.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-a-dynamic",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "34300d0a",
+        "expected_stdout_hex": "34300d0a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "4f9e0156a92617228599e1a57fc368eecda34492036954a768cab3fab6814a8f",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "late_plugin.dll"
+          ],
+          "mutation_files": 1,
+          "provider_ids": [
+            "controlled-plugin"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "components": [
+            "arithmetic_core.dll",
+            "late_plugin.dll"
+          ],
+          "mutation_files": 2,
+          "provider_ids": [
+            "controlled-bundle"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "report_sha256": "f2fedf1779087aae5e0d97ec9b367346bdb4d4fef07700346d89d21756b48dd8",
+      "retry": {
+        "duration_seconds": 1.424,
+        "environment_after": "2b6499e8a0622482b29a1cff37c67fd3a870e968dd721b9abe251eba93b088f9",
+        "environment_before": "5e2ffecb25cb101618ae4b92b74e0d0d20925dbc10606593875a91aa0d2b8f11",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.583,
+        "environment_after": "4c7730affe4f5fb7e5ae3f337231ab830a4184b9aec7545a86043fbace142853",
+        "environment_before": "cc94c49a4743651836d4fc56fadac6208ad94732f5d0d55721aeb05dfc04626e",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "arithmetic_core.dll",
+              "importing_module": "C:\\\\moved\\\\Anything.exe",
+              "line": "0024:err:module:import_dll Library arithmetic_core.dll (which is needed by L\"C:\\\\moved\\\\Anything.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "arithmetic_core.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-a-renamed",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "a0d117a50c12fa3583f57276c02fc5ad5fc0e32dfdd09672e2b4033f3ff4d35e"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "34300d0a",
+        "expected_stdout_hex": "34300d0a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "970ead1b818b32fd44adaf23d7992d4a0b0409c1ebdb32bf0d1d6b8bfc678534",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "arithmetic_core.dll"
+          ],
+          "mutation_files": 1,
+          "provider_ids": [
+            "controlled-core"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "components": [
+            "arithmetic_core.dll",
+            "late_plugin.dll"
+          ],
+          "mutation_files": 2,
+          "provider_ids": [
+            "controlled-bundle"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "report_sha256": "408946dcbc4b55b458846782766605422e35ead79acb0e902dd180aadd8ccce8",
+      "retry": {
+        "duration_seconds": 1.428,
+        "environment_after": "b9ba796a2663244065a538e020175b564fc0f861a071f310930a217595ff17cf",
+        "environment_before": "9037343fc91da0c6c1f0a57d8209f5e3f18814967095df8e50c8f4acaeb7374e",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.634,
+        "environment_after": "3dec758f0a06c80a0b964991ad5b4ab47978c3cf42c5a8b3dd6bed6576ab61ad",
+        "environment_before": "c85129d7cf6f99f559f71239dfdc830ff2b76d36aa639d5abad30ab2db99b0da",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "arithmetic_core.dll",
+              "importing_module": "C:\\\\subject\\\\opaque.exe",
+              "line": "0024:err:module:import_dll Library arithmetic_core.dll (which is needed by L\"C:\\\\subject\\\\opaque.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "arithmetic_core.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-a-static",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "34300d0a",
+        "expected_stdout_hex": "34300d0a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "a0f6a194630c4e750ba368346854f118f7e1aea2bcc752fe123da5f05c0a7f85",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "arithmetic_core.dll"
+          ],
+          "mutation_files": 1,
+          "provider_ids": [
+            "controlled-core"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "components": [
+            "arithmetic_core.dll",
+            "late_plugin.dll"
+          ],
+          "mutation_files": 2,
+          "provider_ids": [
+            "controlled-bundle"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "report_sha256": "36b61c1e234ab7a19c04eeaa169269ffcae7e1f1bee981117ad0bc3eb98a6cda",
+      "retry": {
+        "duration_seconds": 1.404,
+        "environment_after": "185b67f0bd685865a576c74b88c854ed9f1eebd04f2b82c3451b2f5d53558329",
+        "environment_before": "7d946c6598b0912229282c26dac0471734d91fdaf4e2e2073058354e2f780d56",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.47,
+        "environment_after": "d76b39b003340f684a2f677bae82aa8c133603a2d557745f0fcd19cc861a286f",
+        "environment_before": "d8e235eecd130d8ae72b2f8b0dec493105c0327bb4f7723a015dc5013b8d1beb",
+        "exit_code": 42,
+        "failure": {
+          "evidence": [
+            {
+              "component": null,
+              "limitation": "component name not observed; no provider can be selected",
+              "line": "LoadLibrary failed with 126",
+              "source": "loader_or_stderr"
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": []
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": null,
+      "directory": ".awiline-dev/doctor-v1/phase-a-unnamed",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "a0d117a50c12fa3583f57276c02fc5ad5fc0e32dfdd09672e2b4033f3ff4d35e"
+      },
+      "preregistration_sha256": "1b1b013f718bfee8d7d6c2a88ae96d4679a8dcf018cc5507e0e25fe1e7465dbe",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [],
+      "report_sha256": "60b9eb768a3fb12b293d00c2feac363dff41f3a8a6f6159a568300ef45ff4d3f",
+      "retry": null,
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.72,
+        "environment_after": "ff2184de22b20b0c521d05102187d6fb10e3805c8d8983284c7af736b6c1ab2b",
+        "environment_before": "c0bd2248d274674d823bd469e4b6611c2328bd298a2db4a1189f6d5614788a93",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-binary-oracle",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "cc8c85caaa598c8f8bce96da213b87de43b2f9b4018657f3a4c17de6f95c6387",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "3f62b1bd22bed30e6da5dd945532f79ad070a75510626ba19129a0821d9c4535",
+      "retry": {
+        "duration_seconds": 1.577,
+        "environment_after": "89459c3e106fff5176f16688e472c51bc58cf9dc279cd14355bdd8b1e181c677",
+        "environment_before": "e9db2f0e128c2ea67555e8701711190e9f6f17906e9737b4409744677860562d",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.384,
+        "environment_after": "6ee8b2adb573117a3bf5c74723881a324b9c633f11a916f82f36cc76cbf743d8",
+        "environment_before": "45257ca069640f3a7ccf03b80be6b82e2cb9382a7c58b94ffe55a4c3f37a2b49",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-clean-2",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "40d295556224806d92566f35ecfd0393a9548b66fca8b07497951c1c40536d8c",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "dd986ac46aae42f003df56a8a021d2841d993c745d07f0dc5bb63af8b1842e3e",
+      "retry": {
+        "duration_seconds": 1.505,
+        "environment_after": "84afc6199383a3dd8e4e986e502890ab4a162fcc70025afb53f338be9b1b7703",
+        "environment_before": "f06b80f05583417fc3196dc0cbbd6d4790b3eb8a97f9b710414a3e60a46a042b",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.582,
+        "environment_after": "b43bad08d9c537ef882b9776fc500c9579f60b65cddfc3591238793cbd10d85c",
+        "environment_before": "c0bd2248d274674d823bd469e4b6611c2328bd298a2db4a1189f6d5614788a93",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-expanded",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650d0a6b65657020424554410d0a6f6d6567610d0a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": false,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "45ae56e350b10f331053b7cecd4f45d76482f4bac5c0076c6e1fc7bbcea0babd",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "77607ff9d2ff0bec1d128ac97d0e57d238fadb5f5744738610afb228caae046c",
+      "retry": {
+        "duration_seconds": 1.555,
+        "environment_after": "4451933cb931547df9d40e3cd8a468d98c37eabdf07e7cb9b4cc7e20e2cb2f02",
+        "environment_before": "e9db2f0e128c2ea67555e8701711190e9f6f17906e9737b4409744677860562d",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.379,
+        "environment_after": "f0c87a1d9f8b5495ef76330643d240c4d070712858818e6f7d125bf674da9e3b",
+        "environment_before": "a47dde224933d61550d40117338c9be5982e30b8bff748ae61ee0710a5a7efc7",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-final",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "a0d117a50c12fa3583f57276c02fc5ad5fc0e32dfdd09672e2b4033f3ff4d35e"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "7d4a97e655706addb8c805093ae12734441513a0f9e891760692f2f89ac739cd",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "cb56e4db0dcfeb8723d19d01e9dbefa32e5f60e4c7b09c603985faf07c83e8b5",
+      "retry": {
+        "duration_seconds": 1.537,
+        "environment_after": "6f61e3a7e6e5c2ab5a892ce939d2319b285a37f8c0056f82afe4041f4b57aa57",
+        "environment_before": "d38e899d77025077abf3b59b28ff911a3e00732f90e1d5e2b656964b9214b463",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.386,
+        "environment_after": "9237b9004887ad7ed412599f820609acf480423c4d874cf8e76755a1b0ecdddd",
+        "environment_before": "c0bd2248d274674d823bd469e4b6611c2328bd298a2db4a1189f6d5614788a93",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-independent",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "5b5efacbb46028e66606787fc48cb53c4679b0bc1b87c5470823eec98aa6337e",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "3bc67a6f2a9e6eaccf3e3ace317eedafd6b5d481f130654bb82431d5c0fd10ec",
+      "retry": {
+        "duration_seconds": 1.513,
+        "environment_after": "8e932395015afcd3899176cbe3eceb7eabcac2c61c2f8b9114b2d3aeda212a2f",
+        "environment_before": "e9db2f0e128c2ea67555e8701711190e9f6f17906e9737b4409744677860562d",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.391,
+        "environment_after": "c208ff5f4691b951d457eb60e9c139537620b1eaf1175f858f90653b57f3bf84",
+        "environment_before": "c0bd2248d274674d823bd469e4b6611c2328bd298a2db4a1189f6d5614788a93",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": null,
+      "directory": ".awiline-dev/doctor-v1/phase-b-initial",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": null,
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": false,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "09f3d99f53416a5fa2fa4f4e596396e5658487e0f1908c8e35c82811888a555b",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c"
+      },
+      "ranked_plans": [],
+      "report_sha256": "d3e028a591c1db3b8d9b8b63452706b8306ec622eff91b68d1526ff3abd87d6a",
+      "retry": null,
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.392,
+        "environment_after": "f2442ed146471ea90c661077b06a02793dde1d0f10f97718448f0723b3ce6ecd",
+        "environment_before": "cd106efac801ed6b38a0b9c963482d9d88ebbebd365abd137b37a51c4ebfeaa4",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\unrelated-location\\\\bin\\\\OpaqueProbe.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\unrelated-location\\\\bin\\\\OpaqueProbe.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\unrelated-location\\\\bin\\\\OpaqueProbe.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\unrelated-location\\\\bin\\\\OpaqueProbe.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-renamed",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "24f576c930f33785542514af7cc5b2139320a35d37dfd52209ad85213c921562"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "3784316e55d2ac17c2eee6314fbab08e15510fd6e32290a1695ae5a101665b4f",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "1f8f0590b9d57a338321014edc77b9249fac9e23b4d507508e13d5010920e503",
+        "gnuwin32-iconv": "8cca0f06d25784df45ea3fe56ba1cdaf167331c98700ae56ce33f4e65e42aae2",
+        "gnuwin32-intl": "5906eb3fcb59b8210c7901493127591aedc44b57cf08eb6f125824b19cba760c",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "bfafc76b3f4557f4be253af591ca4fa7f675d94a1eab704ade31ccc686e413a8",
+      "retry": {
+        "duration_seconds": 1.514,
+        "environment_after": "f5db1e9bf0c7a5cfd6384cc96e5b6e6263a8ba067e2288cd22f7cb8a89f4dd03",
+        "environment_before": "4e93eeb8c4c1c87db5ea339f7105f377f12a78e2cfd4de23be234a53a8cac3d9",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    },
+    {
+      "baseline": {
+        "duration_seconds": 1.574,
+        "environment_after": "69b3177d69fd71b35aef3910eb10bcbe8f737fdc843b74d3f5996a84324fb7cd",
+        "environment_before": "a47dde224933d61550d40117338c9be5982e30b8bff748ae61ee0710a5a7efc7",
+        "exit_code": 53,
+        "failure": {
+          "evidence": [
+            {
+              "component": "libintl3.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            },
+            {
+              "component": "regex2.dll",
+              "importing_module": "C:\\\\subject\\\\bin\\\\sed.exe",
+              "line": "0024:err:module:import_dll Library regex2.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
+              "process_id": "0024",
+              "source": "loader_or_stderr",
+              "static_import": true
+            }
+          ],
+          "failure_class": "MISSING_DEPENDENCY",
+          "missing_components": [
+            "libintl3.dll",
+            "regex2.dll"
+          ]
+        },
+        "outcome": "FAILED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "comparison": {
+        "compatibility": "PROGRESSED",
+        "functional": "UNVERIFIED",
+        "new_failure_class": null,
+        "original_blocker": "ABSENT"
+      },
+      "directory": ".awiline-dev/doctor-v1/phase-b-reviewed",
+      "engine_sha256": {
+        "awiline-doctor-v0.py": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe",
+        "awiline-doctor-v1.py": "eb2b7f0cc4b6316cfe1ac31bfeaa2614626f16dc43d711066d589de7801c2e55"
+      },
+      "functional_verification": {
+        "actual_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "expected_stdout_hex": "42455441206f6e650a6b65657020424554410a6f6d6567610a",
+        "functional_success": true,
+        "verified_by": "separate research harness, after Doctor ranking/retry"
+      },
+      "preregistration_sha256": "f993fc66722f10053e7908196c11649aff8f7b38aa8512f388a8d0bc194e2580",
+      "provider_manifest_hashes": {
+        "controlled-bundle": "bdbcf78716d9eb88320b6d9638b9f02a4b6c4cdef3fe5ca6b484cfcfc573a38f",
+        "controlled-core": "02127609850fa8cf87abaf636e23dbf95c81c4c2417919681b805da9bf552b60",
+        "controlled-plugin": "bd2888cbd1ef903c02c711ecf471805fd5c1dbb2a7f70fa821fe52aaaefd6fef",
+        "controlled-wrong-arch": "088ad02c4be92c778551d34e801ac46da1572780e53682aa6ca3fc216f3961a7",
+        "gnuwin32-charset": "7c71f42966e9f9cadc53dd7e914a52a05ba31bd45f8c2a1378acaf6589a8c01d",
+        "gnuwin32-iconv": "7c397f933bdbe78eeb163be0f3d7139b514fe11a1921972264c7897f5992a132",
+        "gnuwin32-intl": "1cdce83e50a80a31163aa1c6ce94a199b0b9556d71fa21e77f3e172959014b39",
+        "gnuwin32-regex": "2165ab86eeaafcfe46e27a8f793961a4c893f92946ebc02391df42f809fe86a8"
+      },
+      "provider_target": {
+        "architecture": "x86",
+        "checked_importers": [
+          "C:\\\\subject\\\\bin\\\\sed.exe"
+        ],
+        "dynamic_stderr_attribution": "assumed launched process when no importer is named",
+        "supported": true
+      },
+      "ranked_plans": [
+        {
+          "components": [
+            "libiconv2.dll",
+            "libintl3.dll",
+            "regex2.dll"
+          ],
+          "mutation_files": 3,
+          "provider_ids": [
+            "gnuwin32-iconv",
+            "gnuwin32-intl",
+            "gnuwin32-regex"
+          ],
+          "reason": "exact components and architecture; dependency closure satisfied; fewest app-local DLLs, then already installed sources; known version constraints enforced",
+          "score": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "report_sha256": "f54a7bf323a43a9dba5a27d9345f45f1d7f24cf3fcd3aafde43ee9497b5f233b",
+      "retry": {
+        "duration_seconds": 1.499,
+        "environment_after": "8395085805d97d8d428ea54f5bc3b6c2a9e955b46de9ae16f3acb278f015066c",
+        "environment_before": "d38e899d77025077abf3b59b28ff911a3e00732f90e1d5e2b656964b9214b463",
+        "exit_code": 0,
+        "failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "timed_out": false,
+        "window_visible": null
+      },
+      "source_environment_unchanged": true
+    }
+  ],
+  "final_engine_sha256": "eb2b7f0cc4b6316cfe1ac31bfeaa2614626f16dc43d711066d589de7801c2e55",
+  "host": "Apple M2 / macOS 26.6.2 (25G83)",
+  "initial_v0_commit": "33a5b3d",
+  "level": "E",
+  "payload_hashes": {
+    "libcharset1.dll": "9c5a048417b75932c1c8d19c9ac80f9171c304d5c73b5fa1641f000de60309a1",
+    "libiconv2.dll": "cb016e794d3311c71f21d87803e10a0e1133995f62a485eb37b321cd9b9e1087",
+    "libintl3.dll": "f48ce1866602b114e653c876334b771107559acf1c685373d2305034613958f0",
+    "regex2.dll": "3a71bf90e8bddfb813b44f9cbcecf431311a7979c1debc976767b3e5e59031af"
+  },
+  "providers": [
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "arithmetic_core.dll",
+          "path": "arithmetic_core.dll",
+          "sha256": "6f3aa97d4d8a9e45d23899db28e29b0b035d06a2d3caa19c434725ab0bfe9b51"
+        },
+        {
+          "component": "late_plugin.dll",
+          "path": "late_plugin.dll",
+          "sha256": "98e923ef4f1bc064b9fa5b01689ba6095a2751f4ab909bf11b55db15e5e0db25"
+        }
+      ],
+      "id": "controlled-bundle",
+      "license": "Awiline project test source",
+      "provides": [
+        "arithmetic_core.dll",
+        "late_plugin.dll"
+      ],
+      "requires": [],
+      "source": "local:tests/windows/doctor_dependency_library.c",
+      "trusted": true,
+      "version": "1"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "arithmetic_core.dll",
+          "path": "arithmetic_core.dll",
+          "sha256": "6f3aa97d4d8a9e45d23899db28e29b0b035d06a2d3caa19c434725ab0bfe9b51"
+        }
+      ],
+      "id": "controlled-core",
+      "license": "Awiline project test source",
+      "provides": [
+        "arithmetic_core.dll"
+      ],
+      "requires": [],
+      "source": "local:tests/windows/doctor_dependency_library.c",
+      "trusted": true,
+      "version": "1"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "late_plugin.dll",
+          "path": "late_plugin.dll",
+          "sha256": "98e923ef4f1bc064b9fa5b01689ba6095a2751f4ab909bf11b55db15e5e0db25"
+        }
+      ],
+      "id": "controlled-plugin",
+      "license": "Awiline project test source",
+      "provides": [
+        "late_plugin.dll"
+      ],
+      "requires": [],
+      "source": "local:tests/windows/doctor_dependency_library.c",
+      "trusted": true,
+      "version": "1"
+    },
+    {
+      "architecture": "x64",
+      "files": [
+        {
+          "component": "arithmetic_core.dll",
+          "path": "arithmetic_core.dll",
+          "sha256": "8fcd57677df102c44a189c904f57ac38f1a4d4e277b89e32ca39fc7017d0fb6c"
+        }
+      ],
+      "id": "controlled-wrong-arch",
+      "license": "Awiline project test source",
+      "provides": [
+        "arithmetic_core.dll"
+      ],
+      "requires": [],
+      "source": "local:tests/windows/doctor_dependency_library.c",
+      "trusted": true,
+      "version": "1"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "libcharset1.dll",
+          "path": "libcharset1.dll",
+          "sha256": "9c5a048417b75932c1c8d19c9ac80f9171c304d5c73b5fa1641f000de60309a1"
+        }
+      ],
+      "id": "gnuwin32-charset",
+      "license": "LGPL-2.0-or-later",
+      "provides": [
+        "libcharset1.dll"
+      ],
+      "requires": [],
+      "source": "https://gnuwin32.sourceforge.net/packages/libiconv.htm",
+      "trusted": true,
+      "version": "1.9.2"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "libiconv2.dll",
+          "path": "libiconv2.dll",
+          "sha256": "cb016e794d3311c71f21d87803e10a0e1133995f62a485eb37b321cd9b9e1087"
+        }
+      ],
+      "id": "gnuwin32-iconv",
+      "license": "LGPL-2.0-or-later",
+      "provides": [
+        "libiconv2.dll"
+      ],
+      "requires": [],
+      "source": "https://gnuwin32.sourceforge.net/packages/libiconv.htm",
+      "trusted": true,
+      "version": "1.9.2"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "libintl3.dll",
+          "path": "libintl3.dll",
+          "sha256": "f48ce1866602b114e653c876334b771107559acf1c685373d2305034613958f0"
+        }
+      ],
+      "id": "gnuwin32-intl",
+      "license": "LGPL-2.0-or-later",
+      "provides": [
+        "libintl3.dll"
+      ],
+      "requires": [
+        "libiconv2.dll"
+      ],
+      "source": "https://gnuwin32.sourceforge.net/packages/libintl.htm",
+      "trusted": true,
+      "version": "0.14.4"
+    },
+    {
+      "architecture": "x86",
+      "files": [
+        {
+          "component": "regex2.dll",
+          "path": "regex2.dll",
+          "sha256": "3a71bf90e8bddfb813b44f9cbcecf431311a7979c1debc976767b3e5e59031af"
+        }
+      ],
+      "id": "gnuwin32-regex",
+      "license": "LGPL-2.1-or-later",
+      "provides": [
+        "regex2.dll"
+      ],
+      "requires": [],
+      "source": "https://gnuwin32.sourceforge.net/packages/regex.htm",
+      "trusted": true,
+      "version": "2.7"
+    }
+  ],
+  "review": {
+    "known_limits": [
+      "detached children unsupported",
+      "dynamic stderr without importer assumes root",
+      "app-local same-directory same-architecture DLLs only",
+      "catalog initially lacked regex; investigator extended metadata after evidence"
+    ],
+    "status": "approved for bounded research CLI",
+    "tests": 26
+  },
+  "runtime": "wine-11.0",
+  "schema_version": 1,
+  "verdict": "PROMISING EVIDENCE"
+}
