@@ -10,6 +10,11 @@ bottle::RuntimeId LegacyRuntimeId()
     return bottle::RuntimeId::Parse("wine-11.0-rosetta-baseline").value();
 }
 
+bottle::RuntimeId TrackManiaRuntimeId()
+{
+    return bottle::RuntimeId::Parse("wine-11.0-freetype").value();
+}
+
 }  // namespace
 
 RuntimeCatalog::RuntimeCatalog(std::vector<RuntimeDescriptor> descriptors)
@@ -38,6 +43,15 @@ RuntimeCatalog RuntimeCatalog::Development(const core::Paths& paths)
         RuntimeDescriptor{
             LegacyRuntimeId(),
             paths.LegacyWineExecutable(),
+            "arm64",
+            "x86_64",
+            true,
+            true,
+            "Rosetta",
+        },
+        RuntimeDescriptor{
+            TrackManiaRuntimeId(),
+            paths.TrackManiaWineExecutable(),
             "arm64",
             "x86_64",
             true,

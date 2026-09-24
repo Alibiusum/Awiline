@@ -438,3 +438,43 @@ is therefore a Wine hidden-drawable initialization defect and log symptom,
 not the remaining TrackMania compatibility blocker. There is no verified
 TrackMania configuration workaround for it, and the test-only Wine change
 was not adopted.
+
+## 2026-09-24: playable official installation
+
+The earlier conclusion above describes the old Steam installation and old
+runtime. The official Nadeo 2.11.26 installer was installed in the isolated
+`trackmania-official` Awiline bottle. Its `TmForever.exe` reached the main
+menu, loaded A01-Race, accepted driving input, and saved a 0:45.21 personal
+record. A cold launch through the Awiline CLI reached another playable race
+and exited normally. The SwiftUI Awiline Launch button also started the game
+after macOS was granted access to Documents, where this development checkout
+and bottle reside.
+
+The effective configuration is `wine-11.0-freetype` with Wine 11.0, FreeType
+2.14.3, Rosetta, `WINEDLLOVERRIDES=mscoree,mshtml=`, and the explicit
+`trackmania-official` prefix. The game loads Wine's D3D9 and WineD3D DLLs;
+WineD3D renders through Apple OpenGL. D9VK, MoltenVK, and x87sidecar are
+absent from this working launch. The prior hidden-window FBO initialization
+error can still appear in logs, but it does not prevent this game from
+rendering and racing.
+
+The old Wine build omitted FreeType. Both the old Steam EXE and the official
+2.11.26 EXE crashed at `gdi32!ScriptString_pSize` with a null glyph/script
+cache in that build. The isolated build enabled FreeType, and the same
+official EXE then reached gameplay. This points to missing FreeType in the
+runtime as the practical blocker; no Wine source patch for that GDI crash was
+needed.
+
+For this machine, run `scripts/trackmania-preflight.sh` before the pitch. It
+checks the app, the isolated runtime and bottle, and the known working game
+binary. The game files, bottle, and runtime are local ignored development
+artifacts; the app bundle alone is not a portable TrackMania package. This
+Wine build has no audio driver (`--without-coreaudio`), so sound remains an
+unresolved limitation. The FreeType 2.14.3 dylib came from the
+[`vakesz/TrackMania-MacOS` v0.3.0 reference runtime](https://github.com/vakesz/TrackMania-MacOS/releases/tag/v0.3.0)
+(SHA-256 `fe0618fe0d59ce62c8c096d0edba1c6c7a9530a28802cb583df9798e87fa5d43`).
+Its matching headers came from the [official FreeType 2.14.3 source archive](https://downloads.sourceforge.net/project/freetype/freetype2/2.14.3/freetype-2.14.3.tar.xz)
+(SHA-256 `36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f`).
+FreeType offers the FTL or GPLv2+ license; both texts are in the source
+archive. Wine is LGPL-2.1-or-later. The proprietary TrackMania game files
+are not committed to this repository.

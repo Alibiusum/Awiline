@@ -42,4 +42,9 @@ std::filesystem::path Paths::LegacyWineExecutable() const
     return DevRoot() / "build" / "wine-11.0-minimal" / "wine";
 }
 
+std::filesystem::path Paths::TrackManiaWineExecutable() const
+{
+    return DevRoot() / "build" / "wine-11.0-freetype" / "wine";
+}
+
 }  // namespace awiline::core

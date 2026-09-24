@@ -53,12 +53,18 @@ enum LaunchStatus: String {
 
 enum LaunchConfiguration {
     static let bottleID = "runtime-promotion-smoke"
+    static let trackManiaBottleID = "trackmania-official"
+
+    static func bottleID(for game: GameEntry) -> String {
+        let officialExecutable = "/.awiline-dev/state/bottles/trackmania-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe"
+        return game.executablePath.hasSuffix(officialExecutable) ? trackManiaBottleID : bottleID
+    }
 
     static func arguments(for game: GameEntry) -> [String] {
         [
             "run",
             "--bottle",
-            bottleID,
+            bottleID(for: game),
             "--cwd",
             game.executableURL.deletingLastPathComponent().path,
             game.executablePath,

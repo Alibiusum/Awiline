@@ -337,6 +337,9 @@ core::StatusOr<process::ProcessResult> RuntimeController::Run(
     wine_arguments.insert(wine_arguments.end(), arguments.begin(), arguments.end());
     core::Environment run_environment =
         WineEnvironment(prefix, false, metadata.bootstrapAddonPolicy);
+    if (metadata.runtimeId.Value() == "wine-11.0-freetype") {
+        run_environment.Set("WINEDLLOVERRIDES", "mscoree,mshtml=");
+    }
     return process_runner_.Run(process::ProcessSpec{
         descriptor.value().wineExecutable,
         std::move(wine_arguments),

@@ -90,4 +90,15 @@ void RunRuntimeCatalogTests(std::vector<std::string>& failures)
             "legacy runtime retains upstream baseline path",
             failures);
     }
+
+    const auto trackmania =
+        development.Find(RequireRuntimeId("wine-11.0-freetype", failures));
+    Expect(trackmania.ok(), "development catalog exposes isolated TrackMania runtime", failures);
+    if (trackmania.ok()) {
+        Expect(
+            trackmania.value().wineExecutable
+                == repository_root / ".awiline-dev/build/wine-11.0-freetype/wine",
+            "TrackMania runtime uses its isolated Wine build",
+            failures);
+    }
 }

@@ -49,6 +49,23 @@ struct AwilineModelTests {
             "launch arguments must preserve spaces without shell interpolation"
         )
 
+        let trackManiaURL = URL(fileURLWithPath:
+            "/tmp/Awiline/.awiline-dev/state/bottles/trackmania-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe"
+        )
+        let trackMania = try GameEntry(executableURL: trackManiaURL)
+        let trackManiaArguments = LaunchConfiguration.arguments(for: trackMania)
+        try expect(
+            trackManiaArguments == [
+                "run",
+                "--bottle",
+                "trackmania-official",
+                "--cwd",
+                trackManiaURL.deletingLastPathComponent().path,
+                trackManiaURL.path,
+            ],
+            "official TrackMania should launch with its isolated bottle"
+        )
+
         print("AwilineModelTests: PASS")
     }
 }

@@ -305,6 +305,32 @@ void TestNormalRunPolicyAndPreservation(std::vector<std::string>& failures)
     RemoveTree(working_directory);
 }
 
+void TestTrackManiaRunKeepsWorkingAddonPolicy(std::vector<std::string>& failures)
+{
+    const std::filesystem::path prefix = TemporaryPath("trackmania-run-prefix");
+    const std::filesystem::path executable = TemporaryPath("trackmania-game.exe");
+    RemoveTree(prefix);
+    std::filesystem::create_directories(prefix);
+    WriteFile(executable);
+
+    RuntimeCatalog catalog{{Descriptor("wine-11.0-freetype", "/tmp/trackmania/wine")}};
+    awiline::test::FakeProcessRunner runner;
+    RuntimeController controller{catalog, runner, ContaminatedBaseEnvironment()};
+    const auto result = controller.Run(
+        Metadata("wine-11.0-freetype"), prefix, executable, {}, std::nullopt);
+    Expect(result.ok(), "TrackMania runtime launch succeeds", failures);
+    if (!runner.Calls().empty()) {
+        Expect(
+            runner.Calls().front().environment.Get("WINEDLLOVERRIDES") == "mscoree,mshtml=",
+            "TrackMania runtime retains working no-addons override",
+            failures);
+    }
+
+    std::error_code ignored;
+    std::filesystem::remove(executable, ignored);
+    RemoveTree(prefix);
+}
+
 void TestUnknownRuntimeAndBootstrapFailure(std::vector<std::string>& failures)
 {
     const std::filesystem::path prefix = TemporaryPath("runtime-errors");
@@ -405,6 +431,7 @@ void RunRuntimeControllerTests(std::vector<std::string>& failures)
     TestBootstrapEnvironmentAndInvocation(failures);
     TestDefaultBootstrapPolicyDoesNotOverride(failures);
     TestNormalRunPolicyAndPreservation(failures);
+    TestTrackManiaRunKeepsWorkingAddonPolicy(failures);
     TestUnknownRuntimeAndBootstrapFailure(failures);
     TestHealthCheck(failures);
     TestReadOnlyRuntimeProbe(failures);
