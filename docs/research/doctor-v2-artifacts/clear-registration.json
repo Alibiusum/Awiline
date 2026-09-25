@@ -1,0 +1,43 @@
+{
+  "command": [
+    "i686-w64-mingw32-g++",
+    "-O2",
+    "-DUNICODE",
+    "-D_UNICODE",
+    "-municode",
+    "-static-libgcc",
+    "-static-libstdc++",
+    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/sources/CreateDevice-observed.cpp",
+    "-ld3d9",
+    "-lgdi32",
+    "-o",
+    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/clear-seed/prefix/drive_c/second/other.exe"
+  ],
+  "executable": {
+    "architecture": "x86",
+    "clr_header": false,
+    "delay_imports": [],
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "d3d9.dll",
+      "kernel32.dll",
+      "user32.dll"
+    ],
+    "imports_are_exhaustive": false,
+    "sha256": "ddbcdbad6582407efeb16e6d7c4d747f69f27a5ab5a5223608a265fe1514a7d1",
+    "size": 256265
+  },
+  "instrumented_source_sha256": "b8d95418d668bd76e242207d0671aabf74176cb2ba527a105d07765406e040ea",
+  "license": "MIT",
+  "oracle_sha256": "51c192cf380aa2b764962aba1564b1ba1dde950c2b238d82e66cd57d9d21ad09",
+  "source_sha256": "98f4342fd0668f5671df05b4c3be9e69da53addb5d301b53c4b4a1ccf221af0f"
+}

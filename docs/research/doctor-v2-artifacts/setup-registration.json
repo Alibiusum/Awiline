@@ -1,0 +1,44 @@
+{
+  "command": [
+    "i686-w64-mingw32-g++",
+    "-O2",
+    "-DUNICODE",
+    "-D_UNICODE",
+    "-municode",
+    "-static-libgcc",
+    "-static-libstdc++",
+    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/sources/Vertices-observed.cpp",
+    "-ld3d9",
+    "-lgdi32",
+    "-o",
+    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe"
+  ],
+  "executable": {
+    "architecture": "x86",
+    "clr_header": false,
+    "delay_imports": [],
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "d3d9.dll",
+      "kernel32.dll",
+      "user32.dll"
+    ],
+    "imports_are_exhaustive": false,
+    "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+    "size": 256639
+  },
+  "instrumented_source_sha256": "3ae8dacfd12b05820c86e073c4a0ae6ef97372d69a276da46bc615498c53e870",
+  "license": "MIT",
+  "oracle_sha256": "b5dfb8f32bcb735c5881788600571f0d36cff49eae9569d02e04c95fb5a8de7c",
+  "source_sha256": "eafd032bbe86e1269b7756341998438badf56aeeca10fad190cbf48f2ff67731",
+  "threshold_frozen_before_backend_runs": true
+}

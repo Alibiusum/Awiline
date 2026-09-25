@@ -1,0 +1,43 @@
+[
+  {
+    "trial": "triangle-discovery",
+    "result": "capture helper CGS_REQUIRE_INIT assertion; no scored frames; candidate preparation stopped because wineserver -k returned 1 without a server; failures retained, fixed AppKit init/shutdown handling"
+  },
+  {
+    "trial": "triangle-discovery-2",
+    "result": "OpenGL/Vulkan measurable; D9VK captures attempted before its delayed startup; 25-second timeout. Fixed frame trigger, retained transient attempts and 60-second bound."
+  },
+  {
+    "trial": "triangle-discovery-3",
+    "result": "Discovery only; helper metadata binary was recompiled during run. Successful availability probe, not final frozen-engine evidence."
+  },
+  {
+    "trials": [
+      "final-fresh",
+      "negative-baseline-good",
+      "second-executable-clear",
+      "native-calibration",
+      "final-fresh-retry",
+      "negative-baseline-good-retry",
+      "second-executable-clear-retry",
+      "native-calibration-retry"
+    ],
+    "result": "Offscreen Space prevented capture; UNKNOWN/UNMEASURABLE; never a passed control."
+  },
+  {
+    "trials": [
+      "final-fresh-all-spaces",
+      "negative-all-spaces",
+      "second-clear-all-spaces"
+    ],
+    "result": "INVALID MEASUREMENT EXPERIMENT: enumerating all windows and choosing the largest selected a hidden Wine service window (500x500) instead of the real render window (300x300). Its black pixels caused false GRAPHICS_OUTPUT labels, preserved in raw reports and excluded from efficacy evidence. Later PID-scoped inventory proved the mistaken window selection. Final helper ranks visible windows before area and refuses hidden windows; classification also rejects visible_window:false."
+  },
+  {
+    "trials": [
+      "verified-fresh-visible",
+      "verified-negative-visible",
+      "verified-second-visible"
+    ],
+    "result": "Visibility guard correctly rejected the hidden service window, but selection still preferred its larger area. Fixed general visible-before-area selection; no application/window title matching."
+  }
+]

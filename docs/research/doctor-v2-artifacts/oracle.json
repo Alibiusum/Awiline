@@ -1,0 +1,28 @@
+{
+  "alpha_background": [
+    0,
+    0,
+    0
+  ],
+  "capture_trigger": {
+    "interval_seconds": 1,
+    "minimum_frames": 60,
+    "samples": 3
+  },
+  "colorspace": "sRGB",
+  "created_at": "2026-09-25T02:31:59.877836+00:00",
+  "crop": null,
+  "dimensions": [
+    300,
+    300
+  ],
+  "fixed_scene": true,
+  "max_score_spread": 0.01,
+  "pixel_tolerance": 8,
+  "progress_delta": 0.02,
+  "reference": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/reference-triangle.png",
+  "reference_sha256": "87b6a8ff832daf92944d95a6b2fc0b5b307d98796a325ee4948d3ba1e71ced73",
+  "schema_version": 1,
+  "source": "CPU barycentric interpolation of MIT Microsoft tutorial vertices; independent of backend execution",
+  "threshold": 0.98
+}

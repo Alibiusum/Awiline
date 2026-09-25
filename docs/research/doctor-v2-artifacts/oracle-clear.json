@@ -1,0 +1,28 @@
+{
+  "alpha_background": [
+    0,
+    0,
+    0
+  ],
+  "capture_trigger": {
+    "interval_seconds": 1,
+    "minimum_frames": 60,
+    "samples": 3
+  },
+  "colorspace": "sRGB",
+  "created_at": "2026-09-25T02:44:47.710184+00:00",
+  "crop": null,
+  "dimensions": [
+    300,
+    300
+  ],
+  "fixed_scene": true,
+  "max_score_spread": 0.01,
+  "pixel_tolerance": 8,
+  "progress_delta": 0.02,
+  "reference": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/reference-clear.png",
+  "reference_sha256": "3274f166858b0104fd453f1a3e6117e093f0e44b0377ec59ae2a57baaf5a2921",
+  "schema_version": 1,
+  "source": "D3D9 Clear(0,0,255) from Microsoft Tutorial01; constant mathematical framebuffer",
+  "threshold": 0.98
+}

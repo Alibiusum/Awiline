@@ -1,0 +1,3854 @@
+{
+  "app_identity_used_for_decisions": false,
+  "artifacts": {
+    "CreateDevice-observed.cpp.gz": {
+      "bytes": 2262,
+      "sha256": "5c5aa66c5f9ae6e1fc89f2d5604b6fca694956933bbf757e4c22cf231805285e"
+    },
+    "LICENSE-Microsoft": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "Vertices-observed.cpp.gz": {
+      "bytes": 3073,
+      "sha256": "838862a617503b81d45f0bce7734c50d366bbc8bcf26d747b03b9202d2bc0543"
+    },
+    "baseline-opengl.png": {
+      "bytes": 7879,
+      "sha256": "5e939054ef47af251606d47ac3b33f13af9f93395996f62469256c85b4f9352c"
+    },
+    "candidate-d9vk.png": {
+      "bytes": 11467,
+      "sha256": "a2150af5c0fefe57f5fbd6fe0974fe0f294c022253cedb99cfa02615338d31b5"
+    },
+    "candidate-wined3d-vulkan.png": {
+      "bytes": 10519,
+      "sha256": "905ae5684c073543f2cdd274b2533959772dde34cf04d13561e889915ebddbfc"
+    },
+    "catalog.json": {
+      "bytes": 4572,
+      "sha256": "3c997a8c8e67fdcfe9e7d1a8c3cc9018d5dd2b40c17fe7ef2188c45af3abeb02"
+    },
+    "clear-registration.json": {
+      "bytes": 1440,
+      "sha256": "e649e1ba6340936fd68129f81e565a4a5380c2c73ccbb787c8f8a22a78cef4de"
+    },
+    "environment-inventories.json.gz": {
+      "bytes": 1002552,
+      "sha256": "96681ee81d882cae90c83ea12f51a908b27e89c3ce98ca6465759c8059b63e77"
+    },
+    "fresh-baseline.png": {
+      "bytes": 7879,
+      "sha256": "5e939054ef47af251606d47ac3b33f13af9f93395996f62469256c85b4f9352c"
+    },
+    "incidents.json": {
+      "bytes": 2023,
+      "sha256": "2788e0b7247eebed40256608dfbd42b58e589aab89b478ebf448433bae2ea12d"
+    },
+    "native-calibration.png": {
+      "bytes": 13255,
+      "sha256": "12ced8b6223859b0c8f07b285de91539a01e90fafe01737817a99fca16447b04"
+    },
+    "oracle-clear.json": {
+      "bytes": 705,
+      "sha256": "51c192cf380aa2b764962aba1564b1ba1dde950c2b238d82e66cd57d9d21ad09"
+    },
+    "oracle.json": {
+      "bytes": 726,
+      "sha256": "b5dfb8f32bcb735c5881788600571f0d36cff49eae9569d02e04c95fb5a8de7c"
+    },
+    "raw-run-records.json.gz": {
+      "bytes": 373839,
+      "sha256": "e79bbfc54cb4b9ab69d6ecc1fe038604803ea579348cda82fe8a9f7d42a89012"
+    },
+    "reference.png": {
+      "bytes": 3673,
+      "sha256": "87b6a8ff832daf92944d95a6b2fc0b5b307d98796a325ee4948d3ba1e71ced73"
+    },
+    "second-clear.png": {
+      "bytes": 909,
+      "sha256": "3274f166858b0104fd453f1a3e6117e093f0e44b0377ec59ae2a57baaf5a2921"
+    },
+    "setup-registration.json": {
+      "bytes": 1481,
+      "sha256": "ee5cb00816bc0674723b5115a1a0f77dff8642d83768a7e8520a322469820103"
+    }
+  },
+  "code_sha256": {
+    "awiline-doctor-v2.py": "d8d10db8d512c4e473ba1c9959a569f259285887174b7d0150a334c0b26b2e5a",
+    "awiline_doctor_graphics.py": "fac02d72126c381d047d0523e87c64feeba9056db65978573d9272a635c5da26",
+    "doctor-capture-window.swift": "05882eba75c71dcb8b4a0a68b2434943b0e301865617167c5b62e058da310a06"
+  },
+  "failure_class": "GRAPHICS_OUTPUT",
+  "false_positive_controls": {
+    "controls": {
+      "color_plus_2": {
+        "edge_error": 6.96e-06,
+        "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+        "normalized_mae": 0.00580617,
+        "pixels_within_tolerance": 1.0,
+        "score": 0.9965156
+      },
+      "identical_time_invariant": {
+        "edge_error": 0.0,
+        "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+        "normalized_mae": 0.0,
+        "pixels_within_tolerance": 1.0,
+        "score": 1.0
+      },
+      "one_edge_row_antialias": {
+        "edge_error": 0.00038408,
+        "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+        "normalized_mae": 0.00055906,
+        "pixels_within_tolerance": 0.99776667,
+        "score": 0.99895616
+      }
+    },
+    "synthetic_perturbations": true,
+    "threshold": 0.98
+  },
+  "final_reports": {
+    "confirmed-fresh": {
+      "baseline": {
+        "capture_attempts": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "captures": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92030,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45564,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "classification": "GRAPHICS_OUTPUT",
+        "duration_seconds": 18.477,
+        "environment_before": "b784d17504eadddc4f35b2719aed0e0a05b5b9b485f83e778c6e8b3524bcbfb2",
+        "executable": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-private-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "d3d9.dll",
+            "kernel32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+          "size": 256639
+        },
+        "exit_code": 0,
+        "graphics": {
+          "api_detected": "d3d9",
+          "capture_available": true,
+          "capture_count": 3,
+          "device_created": true,
+          "frames_presented": 810,
+          "visible_window": true,
+          "window_created": true
+        },
+        "id": "baseline",
+        "loader_failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "processes": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/prefix/drive_c/subject/subject.exe",
+            "parent_pid": 91982,
+            "pid": 92030
+          }
+        ],
+        "runtime": {
+          "features": {
+            "coreaudio": false,
+            "d3dmetal": null,
+            "dxvk": null,
+            "fontconfig": false,
+            "freetype": true,
+            "gecko": null,
+            "mono": null,
+            "rosetta": true,
+            "vulkan": true,
+            "wined3d": true,
+            "wow64": true,
+            "x64": true,
+            "x86": true
+          },
+          "graphics_backend": {
+            "apis": [
+              "d3d9"
+            ],
+            "architectures": [
+              "x86"
+            ],
+            "availability_evidence": {
+              "exit_code": 0,
+              "frames": 810,
+              "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+              "visible_window": true
+            },
+            "available": true,
+            "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+            "changes": {
+              "renderer": "opengl"
+            },
+            "environment": {
+              "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+            },
+            "host_architectures": [
+              "arm64"
+            ],
+            "id": "baseline",
+            "license": "LGPL-2.1-or-later",
+            "registry": {
+              "renderer": "gl"
+            },
+            "required_files": [
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+              }
+            ],
+            "source": "Wine 11.0 local public-source build"
+          },
+          "runtime_id": "wine-11.0-ft-vulkan",
+          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "wine_version": "wine-11.0"
+        },
+        "score": 0.92974031,
+        "source_unchanged": true,
+        "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/stdout.txt",
+        "timed_out": false,
+        "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/baseline/wine.log",
+        "within_run_scores": [
+          0.92974031,
+          0.92974031,
+          0.92974031
+        ],
+        "within_run_spread": 0.0
+      },
+      "candidates": [
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-0-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-1-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-2-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-0-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-1-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/capture-2-normalized.png",
+              "on_screen": true,
+              "pid": 92163,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45573,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 17.756,
+          "environment_before": "1452a02af6833ff8e05d609c29be849c9396d1ba9b22e6cf2809aea034f7dea6",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 810,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "a-path",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/prefix/drive_c/subject/subject.exe",
+              "parent_pid": 91982,
+              "pid": 92163
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 690,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "vulkan"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "a-path",
+              "license": "LGPL-2.1-or-later; Apache-2.0",
+              "registry": {
+                "renderer": "vulkan"
+              },
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Wine 11.0 local public-source build; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99677084,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-0/wine.log",
+          "within_run_scores": [
+            0.99677084,
+            0.99677084,
+            0.99677084
+          ],
+          "within_run_spread": 0.0
+        },
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-0-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-1-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-2-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-0-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-1-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/capture-2-normalized.png",
+              "on_screen": true,
+              "pid": 92279,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 2,
+              "window_id": 45578,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 17.787,
+          "environment_before": "df4158819171cea529edc09dcbe9db15cfe6aee2c9705eacfb4e5742da93a206",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 840,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "z-path",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/prefix/drive_c/subject/subject.exe",
+              "parent_pid": 91982,
+              "pid": 92279
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 810,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "d9vk"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=n"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "z-path",
+              "install_files": [
+                {
+                  "name": "d3d9.dll",
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                  "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
+                }
+              ],
+              "license": "Zlib; Apache-2.0",
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99766381,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-fresh/candidate-1/wine.log",
+          "within_run_scores": [
+            0.99766381,
+            0.99766381,
+            0.99766381
+          ],
+          "within_run_spread": 0.0
+        }
+      ],
+      "outcome": "FUNCTIONAL_SUCCESS",
+      "probe_all": false,
+      "selected": "z-path"
+    },
+    "final-cold-1": {
+      "baseline": {
+        "capture_attempts": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-0-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-1-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-2-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "captures": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-0-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-1-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/capture-2-normalized.png",
+            "pid": 87719,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44739,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "classification": "GRAPHICS_OUTPUT",
+        "duration_seconds": 18.49,
+        "environment_before": "5618f13aec2e02cff5df2217dd04ed0b0b32c86bcd419b88dc3588900125d0b2",
+        "executable": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-private-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "d3d9.dll",
+            "kernel32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+          "size": 256639
+        },
+        "exit_code": 0,
+        "graphics": {
+          "api_detected": "d3d9",
+          "capture_available": true,
+          "capture_count": 3,
+          "device_created": true,
+          "frames_presented": 690,
+          "visible_window": true,
+          "window_created": true
+        },
+        "id": "wined3d-opengl",
+        "loader_failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "processes": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/prefix/drive_c/subject/subject.exe",
+            "parent_pid": 87665,
+            "pid": 87719
+          }
+        ],
+        "runtime": {
+          "features": {
+            "coreaudio": false,
+            "d3dmetal": null,
+            "dxvk": null,
+            "fontconfig": false,
+            "freetype": true,
+            "gecko": null,
+            "mono": null,
+            "rosetta": true,
+            "vulkan": true,
+            "wined3d": true,
+            "wow64": true,
+            "x64": true,
+            "x86": true
+          },
+          "graphics_backend": {
+            "apis": [
+              "d3d9"
+            ],
+            "architectures": [
+              "x86"
+            ],
+            "availability_evidence": {
+              "exit_code": 0,
+              "frames": 810,
+              "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+              "visible_window": true
+            },
+            "available": true,
+            "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+            "changes": {
+              "renderer": "opengl"
+            },
+            "environment": {
+              "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+            },
+            "host_architectures": [
+              "arm64"
+            ],
+            "id": "wined3d-opengl",
+            "license": "LGPL-2.1-or-later",
+            "registry": {
+              "renderer": "gl"
+            },
+            "required_files": [
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+              }
+            ],
+            "source": "Wine 11.0 local public-source build"
+          },
+          "runtime_id": "wine-11.0-ft-vulkan",
+          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "wine_version": "wine-11.0"
+        },
+        "score": 0.92974031,
+        "source_unchanged": true,
+        "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/stdout.txt",
+        "timed_out": false,
+        "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/baseline/wine.log",
+        "within_run_scores": [
+          0.92974031,
+          0.92974031,
+          0.92974031
+        ],
+        "within_run_spread": 0.0
+      },
+      "candidates": [
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-0-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-1-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-2-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-0-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-1-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/capture-2-normalized.png",
+              "pid": 87832,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44752,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 23.4,
+          "environment_before": "2be308e3a424d6d87b172a0b94241edfe46aa1a8b9eda3b1765e7e7dc026ffd8",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 750,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "d9vk-vulkan",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "(wine)",
+              "parent_pid": 87665,
+              "pid": 87832
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 810,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "d9vk"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=n"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "d9vk-vulkan",
+              "install_files": [
+                {
+                  "name": "d3d9.dll",
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                  "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
+                }
+              ],
+              "license": "Zlib; Apache-2.0",
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99766381,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-0/wine.log",
+          "within_run_scores": [
+            0.99766381,
+            0.99766381,
+            0.99766381
+          ],
+          "within_run_spread": 0.0
+        },
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-0-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-1-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-2-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-0-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-1-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/capture-2-normalized.png",
+              "pid": 88008,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44763,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 17.749,
+          "environment_before": "61d902269112ef641188305bed30dfeb6aa945f467e3c6ecd5709d5def17978b",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 690,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "wined3d-vulkan",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "(wine)",
+              "parent_pid": 87665,
+              "pid": 88008
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 690,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "vulkan"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "wined3d-vulkan",
+              "license": "LGPL-2.1-or-later; Apache-2.0",
+              "registry": {
+                "renderer": "vulkan"
+              },
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Wine 11.0 local public-source build; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99677084,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-1/candidate-1/wine.log",
+          "within_run_scores": [
+            0.99677084,
+            0.99677084,
+            0.99677084
+          ],
+          "within_run_spread": 0.0
+        }
+      ],
+      "outcome": "FUNCTIONAL_SUCCESS",
+      "probe_all": false,
+      "selected": "d9vk-vulkan"
+    },
+    "final-cold-2-renamed": {
+      "baseline": {
+        "capture_attempts": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-0-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-1-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-2-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "captures": [
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-0-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-1-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "2968f1cec0e5fac79d117961296765319e880d92d49ec54e0eea02666fa29daa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00124881,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.01550245,
+              "pixels_within_tolerance": 0.79722222,
+              "score": 0.92974031
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/capture-2-normalized.png",
+            "pid": 88171,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 1,
+            "window_id": 44775,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "classification": "GRAPHICS_OUTPUT",
+        "duration_seconds": 18.406,
+        "environment_before": "0e675aac181de0028fe1db1893891dd5c19c579b1e2d4664e151783b1585d1b4",
+        "executable": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-private-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "d3d9.dll",
+            "kernel32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+          "size": 256639
+        },
+        "exit_code": 0,
+        "graphics": {
+          "api_detected": "d3d9",
+          "capture_available": true,
+          "capture_count": 3,
+          "device_created": true,
+          "frames_presented": 690,
+          "visible_window": true,
+          "window_created": true
+        },
+        "id": "wined3d-opengl",
+        "loader_failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "processes": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/prefix/drive_c/varied path/nested/unlabelled.exe",
+            "parent_pid": 88122,
+            "pid": 88171
+          }
+        ],
+        "runtime": {
+          "features": {
+            "coreaudio": false,
+            "d3dmetal": null,
+            "dxvk": null,
+            "fontconfig": false,
+            "freetype": true,
+            "gecko": null,
+            "mono": null,
+            "rosetta": true,
+            "vulkan": true,
+            "wined3d": true,
+            "wow64": true,
+            "x64": true,
+            "x86": true
+          },
+          "graphics_backend": {
+            "apis": [
+              "d3d9"
+            ],
+            "architectures": [
+              "x86"
+            ],
+            "availability_evidence": {
+              "exit_code": 0,
+              "frames": 810,
+              "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+              "visible_window": true
+            },
+            "available": true,
+            "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+            "changes": {
+              "renderer": "opengl"
+            },
+            "environment": {
+              "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+            },
+            "host_architectures": [
+              "arm64"
+            ],
+            "id": "wined3d-opengl",
+            "license": "LGPL-2.1-or-later",
+            "registry": {
+              "renderer": "gl"
+            },
+            "required_files": [
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+              }
+            ],
+            "source": "Wine 11.0 local public-source build"
+          },
+          "runtime_id": "wine-11.0-ft-vulkan",
+          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "wine_version": "wine-11.0"
+        },
+        "score": 0.92974031,
+        "source_unchanged": true,
+        "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/stdout.txt",
+        "timed_out": false,
+        "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/baseline/wine.log",
+        "within_run_scores": [
+          0.92974031,
+          0.92974031,
+          0.92974031
+        ],
+        "within_run_spread": 0.0
+      },
+      "candidates": [
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-0-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-1-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-2-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-0-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-1-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00122307,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0021287,
+                "pixels_within_tolerance": 0.99687778,
+                "score": 0.99766381
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/capture-2-normalized.png",
+              "pid": 88281,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44788,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 23.744,
+          "environment_before": "db7f532c04b79f730c79ae98e1ea1e348746bf380345de0d35f29ee999866a73",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 750,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "d9vk-vulkan",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/prefix/drive_c/varied path/nested/unlabelled.exe",
+              "parent_pid": 88122,
+              "pid": 88281
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 810,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "d9vk"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=n"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "d9vk-vulkan",
+              "install_files": [
+                {
+                  "name": "d3d9.dll",
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                  "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
+                }
+              ],
+              "license": "Zlib; Apache-2.0",
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99766381,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-0/wine.log",
+          "within_run_scores": [
+            0.99766381,
+            0.99766381,
+            0.99766381
+          ],
+          "within_run_spread": 0.0
+        },
+        {
+          "capture_attempts": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-0-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-1-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-2-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "captures": [
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-0.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-0-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-1.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-1-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            },
+            {
+              "capture_available": true,
+              "capture_hash": "07e7e9b24713b3c50cb50222fa51cb076a9caf59ff8904c1e02ac79d6f7bdf18",
+              "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-2.png",
+              "colorspace": "sRGB",
+              "cursor": false,
+              "height": 600,
+              "method": "ScreenCaptureKit desktopIndependentWindow",
+              "metrics": {
+                "edge_error": 0.00173866,
+                "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+                "normalized_mae": 0.0029755,
+                "pixels_within_tolerance": 0.99576667,
+                "score": 0.99677084
+              },
+              "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/capture-2-normalized.png",
+              "pid": 88472,
+              "point_pixel_scale": 2,
+              "shadows": false,
+              "source_colorspace": "unknown",
+              "width": 600,
+              "window_count": 1,
+              "window_id": 44799,
+              "window_points": [
+                300,
+                300
+              ]
+            }
+          ],
+          "classification": "NO_GRAPHICS_FAILURE",
+          "duration_seconds": 17.715,
+          "environment_before": "bb425bacf584d20018bb450b425a09a443d397c1c7c25cec19ba24e4e58cb317",
+          "executable": {
+            "architecture": "x86",
+            "clr_header": false,
+            "delay_imports": [],
+            "imports": [
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-environment-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-locale-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-private-l1-1-0.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "d3d9.dll",
+              "kernel32.dll",
+              "user32.dll"
+            ],
+            "imports_are_exhaustive": false,
+            "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+            "size": 256639
+          },
+          "exit_code": 0,
+          "graphics": {
+            "api_detected": "d3d9",
+            "capture_available": true,
+            "capture_count": 3,
+            "device_created": true,
+            "frames_presented": 720,
+            "visible_window": true,
+            "window_created": true
+          },
+          "id": "wined3d-vulkan",
+          "loader_failure": {
+            "evidence": [],
+            "failure_class": "UNKNOWN",
+            "missing_components": []
+          },
+          "processes": [
+            {
+              "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/prefix/drive_c/varied path/nested/unlabelled.exe",
+              "parent_pid": 88122,
+              "pid": 88472
+            }
+          ],
+          "progress": "FUNCTIONAL_SUCCESS",
+          "runtime": {
+            "features": {
+              "coreaudio": false,
+              "d3dmetal": null,
+              "dxvk": null,
+              "fontconfig": false,
+              "freetype": true,
+              "gecko": null,
+              "mono": null,
+              "rosetta": true,
+              "vulkan": true,
+              "wined3d": true,
+              "wow64": true,
+              "x64": true,
+              "x86": true
+            },
+            "graphics_backend": {
+              "apis": [
+                "d3d9"
+              ],
+              "architectures": [
+                "x86"
+              ],
+              "availability_evidence": {
+                "exit_code": 0,
+                "frames": 690,
+                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+                "visible_window": true
+              },
+              "available": true,
+              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "changes": {
+                "renderer": "vulkan"
+              },
+              "environment": {
+                "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+              },
+              "host_architectures": [
+                "arm64"
+              ],
+              "id": "wined3d-vulkan",
+              "license": "LGPL-2.1-or-later; Apache-2.0",
+              "registry": {
+                "renderer": "vulkan"
+              },
+              "required_files": [
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+                },
+                {
+                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+                }
+              ],
+              "source": "Wine 11.0 local public-source build; MoltenVK 1.4.2"
+            },
+            "runtime_id": "wine-11.0-ft-vulkan",
+            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_version": "wine-11.0"
+          },
+          "score": 0.99677084,
+          "source_unchanged": true,
+          "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/stdout.txt",
+          "timed_out": false,
+          "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/final-cold-2-renamed/candidate-1/wine.log",
+          "within_run_scores": [
+            0.99677084,
+            0.99677084,
+            0.99677084
+          ],
+          "within_run_spread": 0.0
+        }
+      ],
+      "outcome": "FUNCTIONAL_SUCCESS",
+      "probe_all": false,
+      "selected": "d9vk-vulkan"
+    }
+  },
+  "hardcode_audit": {
+    "hits": [],
+    "terms": [
+      "BasicHLSL",
+      "Vertices",
+      "CreateDevice.cpp",
+      "subject.exe",
+      "ae07dffb",
+      "wined3d-opengl",
+      "d9vk-vulkan",
+      "z-path"
+    ]
+  },
+  "host": {
+    "architecture": "arm64",
+    "build": "25G83",
+    "gpu": "Apple M2",
+    "macos": "26.6.2",
+    "mingw_gcc": "16.1.0",
+    "numpy": "2.0.2",
+    "pillow": "11.3.0",
+    "python": "3.9.6",
+    "swift": "6.3.2"
+  },
+  "incidents": [
+    {
+      "result": "capture helper CGS_REQUIRE_INIT assertion; no scored frames; candidate preparation stopped because wineserver -k returned 1 without a server; failures retained, fixed AppKit init/shutdown handling",
+      "trial": "triangle-discovery"
+    },
+    {
+      "result": "OpenGL/Vulkan measurable; D9VK captures attempted before its delayed startup; 25-second timeout. Fixed frame trigger, retained transient attempts and 60-second bound.",
+      "trial": "triangle-discovery-2"
+    },
+    {
+      "result": "Discovery only; helper metadata binary was recompiled during run. Successful availability probe, not final frozen-engine evidence.",
+      "trial": "triangle-discovery-3"
+    },
+    {
+      "result": "Offscreen Space prevented capture; UNKNOWN/UNMEASURABLE; never a passed control.",
+      "trials": [
+        "final-fresh",
+        "negative-baseline-good",
+        "second-executable-clear",
+        "native-calibration",
+        "final-fresh-retry",
+        "negative-baseline-good-retry",
+        "second-executable-clear-retry",
+        "native-calibration-retry"
+      ]
+    },
+    {
+      "result": "INVALID MEASUREMENT EXPERIMENT: enumerating all windows and choosing the largest selected a hidden Wine service window (500x500) instead of the real render window (300x300). Its black pixels caused false GRAPHICS_OUTPUT labels, preserved in raw reports and excluded from efficacy evidence. Later PID-scoped inventory proved the mistaken window selection. Final helper ranks visible windows before area and refuses hidden windows; classification also rejects visible_window:false.",
+      "trials": [
+        "final-fresh-all-spaces",
+        "negative-all-spaces",
+        "second-clear-all-spaces"
+      ]
+    },
+    {
+      "result": "Visibility guard correctly rejected the hidden service window, but selection still preferred its larger area. Fixed general visible-before-area selection; no application/window title matching.",
+      "trials": [
+        "verified-fresh-visible",
+        "verified-negative-visible",
+        "verified-second-visible"
+      ]
+    }
+  ],
+  "llm_vision_in_runtime": false,
+  "native_calibration": {
+    "captures": [
+      {
+        "capture_available": true,
+        "capture_hash": "78750d9abef2839cb4389e172f2e4a2be693f9f5e261730ccd443b9e2a2d91e4",
+        "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-0.png",
+        "colorspace": "sRGB",
+        "cursor": false,
+        "height": 600,
+        "method": "ScreenCaptureKit desktopIndependentWindow",
+        "metrics": {
+          "edge_error": 0.00077788,
+          "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+          "normalized_mae": 0.00156266,
+          "pixels_within_tolerance": 0.98663333,
+          "score": 0.99497462
+        },
+        "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-0-normalized.png",
+        "on_screen": true,
+        "pid": 92687,
+        "point_pixel_scale": 2,
+        "shadows": false,
+        "source_colorspace": "unknown",
+        "width": 600,
+        "window_count": 1,
+        "window_id": 45632,
+        "window_points": [
+          300,
+          300
+        ]
+      },
+      {
+        "capture_available": true,
+        "capture_hash": "78750d9abef2839cb4389e172f2e4a2be693f9f5e261730ccd443b9e2a2d91e4",
+        "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-1.png",
+        "colorspace": "sRGB",
+        "cursor": false,
+        "height": 600,
+        "method": "ScreenCaptureKit desktopIndependentWindow",
+        "metrics": {
+          "edge_error": 0.00077788,
+          "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+          "normalized_mae": 0.00156266,
+          "pixels_within_tolerance": 0.98663333,
+          "score": 0.99497462
+        },
+        "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-1-normalized.png",
+        "on_screen": true,
+        "pid": 92687,
+        "point_pixel_scale": 2,
+        "shadows": false,
+        "source_colorspace": "unknown",
+        "width": 600,
+        "window_count": 1,
+        "window_id": 45632,
+        "window_points": [
+          300,
+          300
+        ]
+      },
+      {
+        "capture_available": true,
+        "capture_hash": "78750d9abef2839cb4389e172f2e4a2be693f9f5e261730ccd443b9e2a2d91e4",
+        "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-2.png",
+        "colorspace": "sRGB",
+        "cursor": false,
+        "height": 600,
+        "method": "ScreenCaptureKit desktopIndependentWindow",
+        "metrics": {
+          "edge_error": 0.00077788,
+          "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+          "normalized_mae": 0.00156266,
+          "pixels_within_tolerance": 0.98663333,
+          "score": 0.99497462
+        },
+        "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-native/capture-2-normalized.png",
+        "on_screen": true,
+        "pid": 92687,
+        "point_pixel_scale": 2,
+        "shadows": false,
+        "source_colorspace": "unknown",
+        "width": 600,
+        "window_count": 1,
+        "window_id": 45632,
+        "window_points": [
+          300,
+          300
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "negative_and_generalization": {
+    "confirmed-negative": {
+      "baseline": {
+        "capture_attempts": [
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "captures": [
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "a410f99e4d7412beab9a96c29609972716ff092ecad977f11c70360ff4458540",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.00122307,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0021287,
+              "pixels_within_tolerance": 0.99687778,
+              "score": 0.99766381
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92386,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45607,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "classification": "NO_GRAPHICS_FAILURE",
+        "duration_seconds": 24.772,
+        "environment_before": "2be308e3a424d6d87b172a0b94241edfe46aa1a8b9eda3b1765e7e7dc026ffd8",
+        "executable": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-private-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "d3d9.dll",
+            "kernel32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "ae07dffb54ab3e0f2b0f65dac5a70d2357ad223d347982f2df9dfb08fff87f51",
+          "size": 256639
+        },
+        "exit_code": 0,
+        "graphics": {
+          "api_detected": "d3d9",
+          "capture_available": true,
+          "capture_count": 3,
+          "device_created": true,
+          "frames_presented": 840,
+          "visible_window": true,
+          "window_created": true
+        },
+        "id": "d9vk-vulkan",
+        "loader_failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "processes": [
+          {
+            "command": "(wine)",
+            "parent_pid": 91982,
+            "pid": 92386
+          }
+        ],
+        "runtime": {
+          "features": {
+            "coreaudio": false,
+            "d3dmetal": null,
+            "dxvk": null,
+            "fontconfig": false,
+            "freetype": true,
+            "gecko": null,
+            "mono": null,
+            "rosetta": true,
+            "vulkan": true,
+            "wined3d": true,
+            "wow64": true,
+            "x64": true,
+            "x86": true
+          },
+          "graphics_backend": {
+            "apis": [
+              "d3d9"
+            ],
+            "architectures": [
+              "x86"
+            ],
+            "availability_evidence": {
+              "exit_code": 0,
+              "frames": 810,
+              "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+              "visible_window": true
+            },
+            "available": true,
+            "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+            "changes": {
+              "renderer": "d9vk"
+            },
+            "environment": {
+              "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=n"
+            },
+            "host_architectures": [
+              "arm64"
+            ],
+            "id": "d9vk-vulkan",
+            "install_files": [
+              {
+                "name": "d3d9.dll",
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
+              }
+            ],
+            "license": "Zlib; Apache-2.0",
+            "required_files": [
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+              }
+            ],
+            "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
+          },
+          "runtime_id": "wine-11.0-ft-vulkan",
+          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "wine_version": "wine-11.0"
+        },
+        "score": 0.99766381,
+        "source_unchanged": true,
+        "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/stdout.txt",
+        "timed_out": false,
+        "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-negative/baseline/wine.log",
+        "within_run_scores": [
+          0.99766381,
+          0.99766381,
+          0.99766381
+        ],
+        "within_run_spread": 0.0
+      },
+      "candidates": [],
+      "outcome": "NO_GRAPHICS_FAILURE",
+      "probe_all": false,
+      "selected": null
+    },
+    "confirmed-second": {
+      "baseline": {
+        "capture_attempts": [
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "captures": [
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-0.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-0-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-1.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-1-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          },
+          {
+            "capture_available": true,
+            "capture_hash": "898b56e31ebbb8a739bea6acf9781914370c5340fa9c2e562c8e27212469abfa",
+            "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-2.png",
+            "colorspace": "sRGB",
+            "cursor": false,
+            "height": 600,
+            "method": "ScreenCaptureKit desktopIndependentWindow",
+            "metrics": {
+              "edge_error": 0.0,
+              "formula": "0.6*(1-MAE)+0.3*pixel_fraction_within_tolerance+0.1*(1-edge_error)",
+              "normalized_mae": 0.0,
+              "pixels_within_tolerance": 1.0,
+              "score": 1.0
+            },
+            "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/capture-2-normalized.png",
+            "on_screen": true,
+            "pid": 92581,
+            "point_pixel_scale": 2,
+            "shadows": false,
+            "source_colorspace": "unknown",
+            "width": 600,
+            "window_count": 2,
+            "window_id": 45625,
+            "window_points": [
+              300,
+              300
+            ]
+          }
+        ],
+        "classification": "NO_GRAPHICS_FAILURE",
+        "duration_seconds": 18.671,
+        "environment_before": "82f1da7d0edb246ae42ff6857f685943bbc628b46bbe70fc255bb8a620c16812",
+        "executable": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-private-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "d3d9.dll",
+            "kernel32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "ddbcdbad6582407efeb16e6d7c4d747f69f27a5ab5a5223608a265fe1514a7d1",
+          "size": 256265
+        },
+        "exit_code": 0,
+        "graphics": {
+          "api_detected": "d3d9",
+          "capture_available": true,
+          "capture_count": 3,
+          "device_created": true,
+          "frames_presented": 810,
+          "visible_window": true,
+          "window_created": true
+        },
+        "id": "wined3d-opengl",
+        "loader_failure": {
+          "evidence": [],
+          "failure_class": "UNKNOWN",
+          "missing_components": []
+        },
+        "processes": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/prefix/drive_c/second/other.exe",
+            "parent_pid": 91982,
+            "pid": 92581
+          }
+        ],
+        "runtime": {
+          "features": {
+            "coreaudio": false,
+            "d3dmetal": null,
+            "dxvk": null,
+            "fontconfig": false,
+            "freetype": true,
+            "gecko": null,
+            "mono": null,
+            "rosetta": true,
+            "vulkan": true,
+            "wined3d": true,
+            "wow64": true,
+            "x64": true,
+            "x86": true
+          },
+          "graphics_backend": {
+            "apis": [
+              "d3d9"
+            ],
+            "architectures": [
+              "x86"
+            ],
+            "availability_evidence": {
+              "exit_code": 0,
+              "frames": 810,
+              "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+              "visible_window": true
+            },
+            "available": true,
+            "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+            "changes": {
+              "renderer": "opengl"
+            },
+            "environment": {
+              "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+            },
+            "host_architectures": [
+              "arm64"
+            ],
+            "id": "wined3d-opengl",
+            "license": "LGPL-2.1-or-later",
+            "registry": {
+              "renderer": "gl"
+            },
+            "required_files": [
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+              },
+              {
+                "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+              }
+            ],
+            "source": "Wine 11.0 local public-source build"
+          },
+          "runtime_id": "wine-11.0-ft-vulkan",
+          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "wine_version": "wine-11.0"
+        },
+        "score": 1.0,
+        "source_unchanged": true,
+        "stdout": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/stdout.txt",
+        "timed_out": false,
+        "wine_log": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/confirmed-second/baseline/wine.log",
+        "within_run_scores": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "within_run_spread": 0.0
+      },
+      "candidates": [],
+      "outcome": "NO_GRAPHICS_FAILURE",
+      "probe_all": false,
+      "selected": null
+    }
+  },
+  "oracle": {
+    "alpha_background": [
+      0,
+      0,
+      0
+    ],
+    "capture_trigger": {
+      "interval_seconds": 1,
+      "minimum_frames": 60,
+      "samples": 3
+    },
+    "colorspace": "sRGB",
+    "created_at": "2026-09-25T02:31:59.877836+00:00",
+    "crop": null,
+    "dimensions": [
+      300,
+      300
+    ],
+    "fixed_scene": true,
+    "max_score_spread": 0.01,
+    "pixel_tolerance": 8,
+    "progress_delta": 0.02,
+    "reference": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/reference-triangle.png",
+    "reference_sha256": "87b6a8ff832daf92944d95a6b2fc0b5b307d98796a325ee4948d3ba1e71ced73",
+    "schema_version": 1,
+    "source": "CPU barycentric interpolation of MIT Microsoft tutorial vertices; independent of backend execution",
+    "threshold": 0.98
+  },
+  "oracle_registration_sha256": "b5dfb8f32bcb735c5881788600571f0d36cff49eae9569d02e04c95fb5a8de7c",
+  "repeats": {
+    "d9vk": {
+      "mean": 0.99766381,
+      "reliable_success": true,
+      "scores": [
+        0.99766381,
+        0.99766381,
+        0.99766381
+      ],
+      "spread": 0.0
+    },
+    "opengl": {
+      "mean": 0.92974031,
+      "reliable_success": false,
+      "scores": [
+        0.92974031,
+        0.92974031,
+        0.92974031
+      ],
+      "spread": 0.0
+    },
+    "vulkan": {
+      "mean": 0.99677084,
+      "reliable_success": true,
+      "scores": [
+        0.99677084,
+        0.99677084,
+        0.99677084
+      ],
+      "spread": 0.0
+    }
+  },
+  "runtime_catalog": [
+    {
+      "apis": [
+        "d3d9"
+      ],
+      "architectures": [
+        "x86"
+      ],
+      "availability_evidence": {
+        "exit_code": 0,
+        "frames": 810,
+        "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+        "visible_window": true
+      },
+      "available": true,
+      "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+      "changes": {
+        "renderer": "opengl"
+      },
+      "environment": {
+        "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+      },
+      "host_architectures": [
+        "arm64"
+      ],
+      "id": "wined3d-opengl",
+      "license": "LGPL-2.1-or-later",
+      "registry": {
+        "renderer": "gl"
+      },
+      "required_files": [
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+          "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+          "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+        }
+      ],
+      "source": "Wine 11.0 local public-source build"
+    },
+    {
+      "apis": [
+        "d3d9"
+      ],
+      "architectures": [
+        "x86"
+      ],
+      "availability_evidence": {
+        "exit_code": 0,
+        "frames": 690,
+        "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+        "visible_window": true
+      },
+      "available": true,
+      "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+      "changes": {
+        "renderer": "vulkan"
+      },
+      "environment": {
+        "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=b"
+      },
+      "host_architectures": [
+        "arm64"
+      ],
+      "id": "wined3d-vulkan",
+      "license": "LGPL-2.1-or-later; Apache-2.0",
+      "registry": {
+        "renderer": "vulkan"
+      },
+      "required_files": [
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+          "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+          "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+        }
+      ],
+      "source": "Wine 11.0 local public-source build; MoltenVK 1.4.2"
+    },
+    {
+      "apis": [
+        "d3d9"
+      ],
+      "architectures": [
+        "x86"
+      ],
+      "availability_evidence": {
+        "exit_code": 0,
+        "frames": 810,
+        "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+        "visible_window": true
+      },
+      "available": true,
+      "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+      "changes": {
+        "renderer": "d9vk"
+      },
+      "environment": {
+        "WINEDLLOVERRIDES": "mscoree,mshtml=;d3d9=n"
+      },
+      "host_architectures": [
+        "arm64"
+      ],
+      "id": "d9vk-vulkan",
+      "install_files": [
+        {
+          "name": "d3d9.dll",
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+          "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
+        }
+      ],
+      "license": "Zlib; Apache-2.0",
+      "required_files": [
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+          "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+          "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
+        },
+        {
+          "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+          "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
+        }
+      ],
+      "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
+    }
+  ],
+  "schema_version": 1,
+  "status": "G5",
+  "verdict": "PROMISING EVIDENCE"
+}
