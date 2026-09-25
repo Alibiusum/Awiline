@@ -1,0 +1,250 @@
+"""One orchestration path around v0 capabilities, v1 execution and v2 capture."""
+import base64
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import platform
+import subprocess
+from .isolation import contains, fingerprint, make_seed, stage_source
+from .legacy import engine as legacy
+from .manifests import load_catalog, load_oracle, runtime_manifests, runtime_record
+from .models import Candidate, EnvironmentFingerprint, ExperimentResult, FailureEvidence, Outcome, RunRecord, compare, to_dict
+
+
+def write_report(output, result):
+    temporary = output / 'report.json.tmp'
+    temporary.write_text(json.dumps(to_dict(result), indent=2, sort_keys=True) + '\n')
+    temporary.replace(output / 'report.json')
+
+
+def infer_source(executable, source, bottle, root):
+    if source and bottle:
+        raise ValueError('source-prefix and bottle are mutually exclusive')
+    if bottle:
+        if Path(bottle).name != bottle or bottle in ('.', '..'):
+            raise ValueError('invalid bottle id')
+        source = root / '.awiline-dev/state/bottles' / bottle / 'prefix'
+    if source:
+        source = Path(source).resolve(strict=True)
+    else:
+        source = next((p for p in executable.parents if (p / 'drive_c').is_dir() and (p / 'dosdevices').is_dir()), None)
+    if source and not contains(source / 'drive_c', executable):
+        raise ValueError('executable must be inside source drive_c; host drive mappings are unsupported')
+    runtime_id = None
+    if source and (source.parent / 'metadata.conf').is_file():
+        for line in (source.parent / 'metadata.conf').read_text().splitlines():
+            if line.startswith('runtime_id='):
+                runtime_id = line.partition('=')[2]
+    return source, runtime_id
+
+
+def normalized(raw, output, oracle=None, graphics=False):
+    if graphics:
+        failure = raw['loader_failure'] if raw['classification'] == 'MISSING_DEPENDENCY' else {
+            'failure_class': raw['classification'], 'evidence': [{'graphics_classification': raw['classification']}], 'missing_components': []}
+        if raw['classification'] == 'NO_GRAPHICS_FAILURE':
+            failure['failure_class'] = 'UNKNOWN'
+        crashes = []
+        pe, runtime = raw['executable'], raw['runtime']
+    else:
+        failure, crashes = raw['failure'], raw['crash_artifacts']
+        pe, runtime = raw['executable_fingerprint'], raw['runtime_capabilities']
+    evidence = FailureEvidence(failure.get('failure_class', 'UNKNOWN'), failure.get('evidence', []),
+                               failure.get('missing_components', []), [c['signature'] for c in crashes])
+    record = RunRecord(id=output.name, executable=pe, runtime=runtime,
+                       environment_before=EnvironmentFingerprint(raw['environment_before'], str(output / 'environment-before.json')),
+                       failure=evidence, exit_code=raw['exit_code'], signal=raw.get('signal'), timed_out=raw['timed_out'],
+                       duration_seconds=raw['duration_seconds'],
+                       artifacts={'raw_record': str(output / 'run.json'), 'stdout': raw['stdout'], 'wine_log': raw['wine_log']})
+    if graphics:
+        record.graphics = {k: raw[k] for k in ('score', 'classification', 'graphics', 'captures', 'within_run_scores', 'within_run_spread')}
+        record.environment_after = fingerprint(output / 'prefix', output / 'environment-after.json')
+        status = 'PASS' if raw['classification'] == 'NO_GRAPHICS_FAILURE' else ('FAIL' if raw['classification'] == 'GRAPHICS_OUTPUT' else 'UNAVAILABLE')
+        record.verification = {'status': status, 'kind': 'graphics', 'oracle_sha256': oracle['sha256'],
+                               'scope': 'registered fixed scene, frame telemetry and three captures in one run; not general gameplay'}
+    else:
+        record.environment_after = EnvironmentFingerprint(raw['environment_after'], str(output / 'environment-after.json'))
+        if oracle and oracle['kind'] == 'stdout_bytes':
+            expected = base64.b64decode(oracle['expected_base64'], validate=True)
+            actual = Path(raw['stdout']).read_bytes()
+            record.verification = {'status': 'PASS' if actual == expected else 'FAIL', 'kind': 'stdout_bytes',
+                                   'oracle_sha256': oracle['sha256'], 'actual_sha256': hashlib.sha256(actual).hexdigest(),
+                                   'scope': 'exact bytes from the registered invocation'}
+    if not oracle:
+        record.limitations.append('No functional oracle; process exit and blocker removal cannot verify success.')
+    legacy(1).write_json(output / 'record.json', to_dict(record))
+    return record
+
+
+def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend):
+    """Only observed evidence and manifest capabilities enter this decision."""
+    v1 = legacy(1)
+    if baseline.failure.failure_class == 'MISSING_DEPENDENCY':
+        raw = json.loads(Path(baseline.artifacts['raw_record']).read_text())
+        failure = raw.get('failure', raw.get('loader_failure'))
+        eligibility = v1.provider_target_eligibility(failure, source, source / relative)
+        if not eligibility['supported']:
+            return [], [eligibility]
+        plans = v1.rank_provider_plans(failure, baseline.executable['architecture'], providers)
+        return [Candidate('provider:' + '+'.join(p['provider_ids']), 'provider', 'Observed missing DLLs with a complete compatible provider closure', payload=p) for p in plans[:1]], []
+    if baseline.failure.failure_class == 'TEXT_FONT':
+        active = next(m for m in manifests if str(m.wine_path) == baseline.runtime['wine_path'])
+        architecture = baseline.executable['architecture']
+        compatible = [m for m in manifests if m.features.get(architecture) is True]
+        ranked = v1.v0.rank_candidates(active, compatible, 'TEXT_FONT')
+        return [Candidate(p['runtime_id'], 'runtime', p['reason'], p['difference'], p) for p in ranked], []
+    if baseline.failure.failure_class == 'GRAPHICS_OUTPUT' and backend:
+        api = baseline.graphics.get('graphics', {}).get('api_detected')
+        if api:
+            ranked = legacy(2).graphics.rank_graphics_candidates(backend, backends, api, baseline.executable['architecture'], platform.machine())
+            return [Candidate(b['id'], 'graphics', 'Observed graphics output failure; compatible API, guest architecture and host', b.get('changes', {}), b) for b in ranked], []
+    return [], []
+
+
+def prefer_retry(outcome, current_outcome, retry, previous, kind):
+    order = {Outcome.UNKNOWN: 0, Outcome.REGRESSED: 1, Outcome.DIFFERENT_FAILURE: 2,
+             Outcome.SAME_FAILURE: 3, Outcome.PROGRESSED: 4, Outcome.VERIFIED_SUCCESS: 5}
+    if order[outcome] != order[current_outcome]:
+        return order[outcome] > order[current_outcome]
+    return (kind == 'graphics' and outcome in (Outcome.PROGRESSED, Outcome.VERIFIED_SUCCESS)
+            and previous is not None and retry.graphics['score'] > previous.graphics['score'])
+
+
+def run_program(executable, *, repository_root, output, source_prefix=None, bottle=None, catalog_path=None,
+                baseline_id=None, oracle_path=None, app_root=None, arguments=(), timeout=None):
+    root = Path(repository_root).resolve(strict=True)
+    output = Path(output).resolve()
+    # Refuse overwrite even on errors: evidence from an earlier run is immutable.
+    if output.exists():
+        raise ValueError('output already exists: ' + str(output))
+    executable = Path(executable).resolve(strict=True)
+    source, bottle_runtime = infer_source(executable, source_prefix, bottle, root)
+    for input_root in (source, Path(app_root).resolve() if app_root else None):
+        if input_root and (contains(input_root, output) or contains(output, input_root)):
+            raise ValueError('output must be separate from input folders')
+    output.mkdir(parents=True)
+    result = ExperimentResult()
+    write_report(output, result)
+    try:
+        catalog = load_catalog(catalog_path or root / 'doctor/catalog.json')
+        policy = catalog['policy']
+        timeout = policy['timeout_seconds'] if timeout is None else timeout
+        if not isinstance(timeout, (int, float)) or not 0 < timeout <= 120:
+            raise ValueError('timeout must be within 0..120 seconds')
+        oracle = load_oracle(oracle_path, policy)
+        manifests = runtime_manifests(catalog, output / 'version-probe-prefix')
+        providers = legacy(1).load_providers(Path(catalog['providers_root'])) if catalog.get('providers_root') else []
+        backends = legacy(2).load_catalog(catalog['graphics_catalog']) if oracle and oracle['kind'] == 'graphics' and catalog.get('graphics_catalog') else []
+        backend = None
+        if oracle and oracle['kind'] == 'graphics':
+            if not backends or not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
+                raise ValueError('graphics oracle requires a graphics catalog and capture tool')
+            if not baseline_id:
+                raise ValueError('graphics run requires an explicit baseline backend')
+            backend = next((b for b in backends if b['id'] == baseline_id), None)
+            if backend is None:
+                raise ValueError('unknown graphics baseline')
+            manifest = next((m for m in manifests if m.wine_path.parent == Path(backend['build']).resolve()), None)
+            if manifest is None:
+                raise ValueError('graphics baseline build must be in runtime catalog')
+            if timeout != policy['timeout_seconds']:
+                raise ValueError('graphics adapter uses its fixed 60 second bound; timeout override unsupported')
+        else:
+            selected_id = baseline_id or bottle_runtime or catalog['default_runtime']
+            manifest = next((m for m in manifests if m.runtime_id == selected_id), None)
+            if manifest is None:
+                raise ValueError('baseline runtime is absent from catalog: ' + selected_id)
+        pe = legacy(1).analyze_pe(executable)
+        if pe['architecture'] not in ('x86', 'x64') or manifest.features.get(pe['architecture']) is not True:
+            raise ValueError('baseline runtime does not declare support for the executable architecture')
+        runtime = runtime_record(manifest)
+        result.registration = {'created_at': datetime.now(timezone.utc).isoformat(), 'executable': legacy(1).analyze_pe(executable),
+                               'arguments': list(arguments), 'catalog': catalog, 'runtimes': [runtime_record(m) for m in manifests],
+                               'providers': providers, 'graphics_candidates': backends, 'oracle': oracle, 'timeout_seconds': timeout,
+                               'host': {'architecture': platform.machine(), 'macos': platform.mac_ver()[0]},
+                               'code_sha256': code_identity(root),
+                               'selection_inputs': 'observed failure, PE architecture, runtime/provider/backend capabilities only'}
+        if source:
+            result.source_before = fingerprint(source, output / 'source-before.json')
+            seed, excluded = stage_source(source, output)
+            relative = executable.relative_to(source)
+        else:
+            seed, target, excluded = make_seed(executable, app_root, runtime, output)
+            relative = target.relative_to(seed)
+            result.limitations.append('Standalone input copied into a temporary bottle; companion files require --app-root.')
+        result.limitations.extend(excluded)
+        write_report(output, result)
+
+        def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None):
+            run_output = output / identifier
+            if selected_backend:
+                if plan:
+                    raise ValueError('provider mutation combined with graphics backend is not supported')
+                raw = legacy(2).run_graphics(selected_backend, seed, seed / relative, oracle, run_output, Path(catalog['capture_tool']), arguments)
+            else:
+                prefix = legacy(1).clone_prefix(seed, run_output)
+                if plan:
+                    legacy(1).apply_plan(prefix, prefix / relative, plan, providers)
+                raw = legacy(1).execute(selected_runtime, prefix, prefix / relative, run_output, list(arguments), timeout)
+            return normalized(raw, run_output, oracle, bool(selected_backend))
+
+        result.baseline = execute('baseline')
+        if result.baseline.verified:
+            result.outcome = Outcome.VERIFIED_SUCCESS
+        else:
+            choices, notes = candidates_for(result.baseline, output / 'baseline/prefix', relative, catalog, manifests, providers, backends, backend)
+            if backend:
+                choices = [c for c in choices if c.kind == 'graphics']
+            result.candidates = choices[:policy['max_candidates']]
+            result.limitations.extend(notes)
+            for index, candidate in enumerate(result.candidates):
+                if candidate.kind == 'provider':
+                    retry = execute('retry-%d' % index, plan=candidate.payload)
+                elif candidate.kind == 'runtime':
+                    new_runtime = runtime_record(next(m for m in manifests if m.runtime_id == candidate.id))
+                    retry = execute('retry-%d' % index, selected_runtime=new_runtime, selected_backend=None)
+                else:
+                    retry = execute('retry-%d' % index, selected_backend=candidate.payload)
+                result.retries.append(retry)
+                outcome = compare(result.baseline, retry, policy['minimum_progress_seconds'], policy['graphics_progress_delta'])
+                result.comparisons.append({'candidate': candidate.id, 'run_id': retry.id, 'outcome': outcome})
+                # Keep the best evidence; measured graphics ties use stable manifest id ordering.
+                previous = next((r for c, r in zip(result.comparisons[:-1], result.retries[:-1]) if c['candidate'] == result.selected), None)
+                if index == 0 or prefer_retry(outcome, result.outcome, retry, previous, candidate.kind):
+                    result.outcome = outcome
+                    result.selected = candidate.id if outcome in (Outcome.PROGRESSED, Outcome.VERIFIED_SUCCESS) else None
+                write_report(output, result)
+        result.completed = True
+    except KeyboardInterrupt:
+        result.errors.append('Cancelled; prefix-scoped legacy cleanup was requested.')
+        result.outcome = Outcome.UNKNOWN
+        result.selected = None
+    except Exception as error:
+        result.errors.append(type(error).__name__ + ': ' + str(error))
+        result.outcome = Outcome.UNKNOWN
+        result.selected = None
+    finally:
+        if source and result.source_before:
+            try:
+                result.source_after = fingerprint(source, output / 'source-after.json')
+                result.source_unchanged = result.source_before.sha256 == result.source_after.sha256
+                if not result.source_unchanged:
+                    result.errors.append('Source changed during experiment; result invalid.')
+                    result.completed = False
+                    result.outcome = Outcome.UNKNOWN
+                    result.selected = None
+            except Exception as error:
+                result.errors.append('Cannot verify source: ' + str(error))
+                result.completed = False
+                result.outcome = Outcome.UNKNOWN
+                result.selected = None
+        write_report(output, result)
+    return result
+
+
+def code_identity(root):
+    files = list((root / 'doctor').glob('*.py')) + [root / 'scripts' / name for name in (
+        'awiline-doctor.py', 'awiline-doctor-v0.py', 'awiline-doctor-v1.py', 'awiline-doctor-v2.py',
+        'awiline_doctor_graphics.py', 'doctor-capture-window.swift')]
+    return {str(p.relative_to(root)): legacy(1).sha256_file(p) for p in files}

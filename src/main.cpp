@@ -28,6 +28,7 @@ int main(int argc, char* argv[])
         runtime_catalog,
         bottle_manager,
         runtime_controller,
+        &process_runner,
     };
 
     std::vector<std::string> arguments;

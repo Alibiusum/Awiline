@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "default_runtime": "wine-11.0-rosetta",
+  "runtimes": [
+    {"id": "wine-11.0-rosetta", "build": "../.awiline-dev/build/wine-11.0-rosetta", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later"},
+    {"id": "wine-11.0-freetype", "build": "../.awiline-dev/build/wine-11.0-freetype", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later; FreeType license"}
+  ],
+  "policy": {
+    "max_candidates": 3,
+    "timeout_seconds": 24,
+    "minimum_progress_seconds": 5,
+    "graphics_threshold": 0.98,
+    "graphics_progress_delta": 0.02,
+    "graphics_max_score_spread": 0.01,
+    "graphics_samples": 3,
+    "graphics_minimum_frames": 60,
+    "graphics_interval_seconds": 1,
+    "graphics_pixel_tolerance": 8
+  }
+}

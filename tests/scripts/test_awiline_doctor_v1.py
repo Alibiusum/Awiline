@@ -201,4 +201,32 @@ class DoctorV1Tests(unittest.TestCase):
             with self.assertRaises(ValueError): self.d.load_providers(root)
 
 
-if __name__ == '__main__': unittest.main()
+
+
+class PrefixCleanupTests(unittest.TestCase):
+    def test_already_stopped_prefix_is_not_an_experiment_failure(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        spec = importlib.util.spec_from_file_location('doctor_v1_cleanup', SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module;spec.loader.exec_module(module)
+        env = {'WINEPREFIX':'/isolated/prefix'}
+        with patch.object(module.subprocess, 'run', side_effect=[SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]) as run:
+            module.stop_prefix_server(Path('/runtime/server/wineserver'), env)
+        self.assertEqual([c.args[0][-1] for c in run.call_args_list], ['-k','-w'])
+        self.assertTrue(all(c.kwargs['env'] == env for c in run.call_args_list))
+
+    def test_wait_failure_is_not_suppressed(self):
+        from unittest.mock import patch
+        import subprocess
+        spec = importlib.util.spec_from_file_location('doctor_v1_cleanup_failure', SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module;spec.loader.exec_module(module)
+        replies=[subprocess.CompletedProcess([],0),subprocess.CompletedProcess([],1)]
+        with patch.object(module.subprocess,'run',side_effect=replies):
+            with self.assertRaises(subprocess.CalledProcessError):
+                module.stop_prefix_server(Path('/runtime/server/wineserver'), {'WINEPREFIX':'/isolated/prefix'})
+
+
+if __name__ == '__main__':
+    unittest.main()

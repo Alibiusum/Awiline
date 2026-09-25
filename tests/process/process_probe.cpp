@@ -1,10 +1,12 @@
 #include <charconv>
+#include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -100,6 +102,32 @@ int SpawnDescendantAndWait(const char* path)
     }
 }
 
+volatile std::sig_atomic_t g_termination_requested = 0;
+
+extern "C" void RecordTermination(int)
+{
+    g_termination_requested = 1;
+}
+
+int DelayedTerminationCleanup(const char* ready_path, const char* report_path, int delay_ms)
+{
+    struct sigaction action {};
+    action.sa_handler = RecordTermination;
+    sigemptyset(&action.sa_mask);
+    if (sigaction(SIGTERM, &action, nullptr) != 0 || !WriteMarker(ready_path)) {
+        return 76;
+    }
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{5};
+    while (g_termination_requested == 0) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return 79;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds{10});
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds{delay_ms});
+    return WriteMarker(report_path) ? 0 : 77;
+}
+
 }  // namespace
 
 int main(int argc, char* argv[])
@@ -136,6 +164,14 @@ int main(int argc, char* argv[])
 
     if (argc == 3 && std::string_view{argv[1]} == "--spawn-descendant-and-wait") {
         return SpawnDescendantAndWait(argv[2]);
+    }
+
+    if (argc == 5 && std::string_view{argv[1]} == "--delayed-termination-cleanup") {
+        int delay_ms = 0;
+        if (!ParseInt(argv[4], delay_ms) || delay_ms < 0) {
+            return 78;
+        }
+        return DelayedTerminationCleanup(argv[2], argv[3], delay_ms);
     }
 
     return 69;

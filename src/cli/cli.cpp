@@ -1,6 +1,7 @@
 #include "cli/cli.h"
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <ostream>
 #include <string_view>
@@ -84,6 +85,8 @@ int Usage(std::ostream& error)
         << "Usage:\n"
         << "  awiline --version\n"
         << "  awiline doctor\n"
+        << "  awiline doctor <exe> [options] [-- args...] (see: awiline doctor --help)\n"
+        << "  awiline doctor benchmark <freeze|verify|register|run> [options]\n"
         << "  awiline bottle create <id>\n"
         << "  awiline bottle list\n"
         << "  awiline bottle inspect <id>\n"
@@ -330,6 +333,57 @@ int Doctor(CliContext& context, std::ostream& output, std::ostream& error)
     return healthy ? 0 : 1;
 }
 
+int RunDoctorCommand(
+    const std::vector<std::string>& arguments,
+    CliContext& context,
+    std::ostream& output,
+    std::ostream& error)
+{
+    const std::filesystem::path script =
+        context.paths.RepositoryRoot() / "scripts" / "awiline-doctor.py";
+    std::error_code script_error;
+    if (!std::filesystem::is_regular_file(script, script_error)) {
+        return ReportStatus(
+            core::Status{
+                core::ErrorCode::NotFound,
+                "Doctor subsystem is missing: '" + script.string()
+                    + "'. Restore scripts/awiline-doctor.py in the repository.",
+            },
+            error);
+    }
+
+    process::ProcessSpec spec{
+        "/usr/bin/python3",
+        {"-B", script.string(), "--repository-root", context.paths.RepositoryRoot().string()},
+        runtime::BuildControlledHostEnvironment(),
+    };
+    spec.arguments.insert(spec.arguments.end(), arguments.begin() + 1, arguments.end());
+    spec.cancellationGracePeriod = std::chrono::seconds{30};
+    spec.handleSigtermCancellation = true;
+
+    process::PosixProcessRunner fallback_runner;
+    process::IProcessRunner& runner =
+        context.processRunner != nullptr ? *context.processRunner : fallback_runner;
+    output.flush();
+    const auto result = runner.Run(spec);
+    if (!result.ok()) {
+        return ReportStatus(result.status(), error);
+    }
+    if (result.value().termination == process::ProcessTerminationKind::Exited) {
+        return result.value().exitCode;
+    }
+    if (result.value().termination == process::ProcessTerminationKind::Cancelled) {
+        error << "Doctor cancelled by signal " << result.value().terminationSignal << ".\n";
+        if (!result.value().cleanupSucceeded) {
+            error << "Warning: Doctor process cleanup did not complete successfully.\n";
+        }
+    } else {
+        error << "Doctor process terminated by signal "
+              << result.value().terminationSignal << ".\n";
+    }
+    return std::min(255, 128 + result.value().terminationSignal);
+}
+
 int RunWindowsProgram(
     const std::vector<std::string>& arguments,
     CliContext& context,
@@ -415,6 +469,9 @@ int Run(
     }
     if (arguments == std::vector<std::string>{"doctor"}) {
         return Doctor(context, output, error);
+    }
+    if (arguments.size() >= 2 && arguments[0] == "doctor") {
+        return RunDoctorCommand(arguments, context, output, error);
     }
     if (arguments.size() >= 2 && arguments[0] == "bottle") {
         if (arguments.size() == 3 && arguments[1] == "create") {

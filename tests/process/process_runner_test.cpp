@@ -2,6 +2,7 @@
 #include "support/fake_process_runner.h"
 
 #include <cerrno>
+#include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -81,7 +82,7 @@ std::vector<pid_t> ReadProcessIds(const std::filesystem::path& path)
     return processes;
 }
 
-pid_t SpawnCancellationSignaler(const std::filesystem::path& ready_path)
+pid_t SpawnCancellationSignaler(const std::filesystem::path& ready_path, int signal = SIGINT)
 {
     const pid_t parent = getpid();
     const pid_t signaler = fork();
@@ -91,7 +92,7 @@ pid_t SpawnCancellationSignaler(const std::filesystem::path& ready_path)
 
     for (int attempt = 0; attempt < 5'000; ++attempt) {
         if (access(ready_path.c_str(), F_OK) == 0) {
-            kill(parent, SIGINT);
+            kill(parent, signal);
             _exit(0);
         }
         usleep(1'000);
@@ -351,6 +352,129 @@ void TestCancellationTerminatesOwnedTreeOnly(std::vector<std::string>& failures)
     RemoveIfPresent(cleanup_report);
 }
 
+void CheckDelayedCancellation(
+    ProcessSpec spec,
+    std::string_view label,
+    bool cleanup_expected,
+    std::vector<std::string>& failures)
+{
+    const std::filesystem::path ready = TemporaryPath(std::string{label} + "-ready");
+    const std::filesystem::path report = TemporaryPath(std::string{label} + "-report");
+    RemoveIfPresent(ready);
+    RemoveIfPresent(report);
+    spec.arguments = {"--delayed-termination-cleanup", ready.string(), report.string(), "2500"};
+
+    const pid_t signaler = SpawnCancellationSignaler(ready);
+    PosixProcessRunner runner;
+    const auto result = runner.Run(spec);
+    int signaler_status = 0;
+    waitpid(signaler, &signaler_status, 0);
+
+    Expect(WIFEXITED(signaler_status) && WEXITSTATUS(signaler_status) == 0,
+           std::string{label} + " signaler observes the ready child", failures);
+    Expect(result.ok() && result.value().termination == ProcessTerminationKind::Cancelled
+               && result.value().terminationSignal == SIGINT,
+           std::string{label} + " retains cancellation status", failures);
+    Expect(std::filesystem::exists(report) == cleanup_expected,
+           std::string{label} + " respects the configured grace before killing the child", failures);
+    if (cleanup_expected) {
+        Expect(ReadFile(report) == "CLEANUP\n",
+               std::string{label} + " permits the final cleanup report", failures);
+    }
+    RemoveIfPresent(ready);
+    RemoveIfPresent(report);
+}
+
+void TestCancellationGracePeriod(std::vector<std::string>& failures)
+{
+    ProcessSpec spec{ProbePath(), {}, {}};
+    Expect(spec.cancellationGracePeriod == std::chrono::seconds{2},
+           "ordinary processes retain the existing two-second cancellation grace", failures);
+    CheckDelayedCancellation(spec, "default-cancellation-grace", false, failures);
+
+    spec.cancellationGracePeriod = std::chrono::seconds{4};
+    CheckDelayedCancellation(spec, "longer-cancellation-grace", true, failures);
+
+    spec.cancellationGracePeriod = std::chrono::milliseconds{0};
+    CheckDelayedCancellation(spec, "zero-cancellation-grace", false, failures);
+
+    spec.cancellationGracePeriod = std::chrono::milliseconds{-1};
+    spec.arguments = {"--exit", "0"};
+    PosixProcessRunner runner;
+    const auto invalid = runner.Run(spec);
+    Expect(!invalid.ok() && invalid.status().code() == ErrorCode::InvalidArgument,
+           "negative cancellation grace is rejected before starting a child", failures);
+}
+
+volatile std::sig_atomic_t g_observed_sigterm = 0;
+
+extern "C" void ObserveSigterm(int)
+{
+    g_observed_sigterm = 1;
+}
+
+void TestOptInSigtermCancellation(std::vector<std::string>& failures)
+{
+    struct sigaction observer {};
+    observer.sa_handler = ObserveSigterm;
+    sigemptyset(&observer.sa_mask);
+    struct sigaction previous {};
+    const bool observer_installed = sigaction(SIGTERM, &observer, &previous) == 0;
+    Expect(observer_installed, "SIGTERM test observer installs", failures);
+    if (!observer_installed) {
+        return;
+    }
+
+    ProcessSpec spec{ProbePath(), {}, {}};
+    Expect(!spec.handleSigtermCancellation,
+           "ordinary processes do not opt in to SIGTERM cancellation", failures);
+    for (const bool handle_sigterm : {false, true}) {
+        const std::string label = handle_sigterm ? "sigterm-opt-in" : "sigterm-default";
+        const std::filesystem::path ready = TemporaryPath(label + "-ready");
+        const std::filesystem::path report = TemporaryPath(label + "-report");
+        RemoveIfPresent(ready);
+        RemoveIfPresent(report);
+        spec.arguments = {"--delayed-termination-cleanup", ready.string(), report.string(), "100"};
+        spec.handleSigtermCancellation = handle_sigterm;
+        g_observed_sigterm = 0;
+
+        const pid_t signaler = SpawnCancellationSignaler(ready, SIGTERM);
+        PosixProcessRunner runner;
+        const auto result = runner.Run(spec);
+        int signaler_status = 0;
+        waitpid(signaler, &signaler_status, 0);
+        Expect(WIFEXITED(signaler_status) && WEXITSTATUS(signaler_status) == 0,
+               label + " signaler observes the ready child", failures);
+        Expect(result.ok(), label + " returns a process result", failures);
+        if (result.ok()) {
+            Expect(result.value().termination == (handle_sigterm
+                       ? ProcessTerminationKind::Cancelled : ProcessTerminationKind::Exited),
+                   label + " retains the expected termination behavior", failures);
+            Expect(result.value().terminationSignal == (handle_sigterm ? SIGTERM : 0),
+                   label + " retains the expected termination signal", failures);
+            if (!handle_sigterm) {
+                Expect(result.value().exitCode == 79,
+                       "default SIGTERM handler lets the child reach its bounded timeout", failures);
+            }
+        }
+        Expect((g_observed_sigterm != 0) == !handle_sigterm,
+               label + " uses the appropriate SIGTERM handler", failures);
+        Expect(std::filesystem::exists(report) == handle_sigterm,
+               label + " performs child cleanup only when SIGTERM cancellation is enabled", failures);
+        if (handle_sigterm) {
+            Expect(ReadFile(report) == "CLEANUP\n",
+                   "SIGTERM cancellation waits for the child's final cleanup report", failures);
+        }
+        struct sigaction restored {};
+        const bool read_handler = sigaction(SIGTERM, nullptr, &restored) == 0;
+        Expect(read_handler && restored.sa_handler == ObserveSigterm,
+               label + " restores the caller's SIGTERM handler", failures);
+        RemoveIfPresent(ready);
+        RemoveIfPresent(report);
+    }
+    sigaction(SIGTERM, &previous, nullptr);
+}
+
 void TestWorkingDirectory(std::vector<std::string>& failures)
 {
     PosixProcessRunner runner;
@@ -489,6 +613,8 @@ void RunProcessRunnerTests(std::vector<std::string>& failures)
     TestInvalidAndMissingExecutables(failures);
     TestSignalTermination(failures);
     TestCancellationTerminatesOwnedTreeOnly(failures);
+    TestCancellationGracePeriod(failures);
+    TestOptInSigtermCancellation(failures);
     TestWorkingDirectory(failures);
     TestInvalidWorkingDirectories(failures);
     TestFakeProcessRunner(failures);

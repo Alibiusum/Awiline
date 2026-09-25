@@ -1,6 +1,8 @@
 #include "cli/cli.h"
+#include "support/fake_process_runner.h"
 #include "support/fake_runtime_controller.h"
 
+#include <chrono>
 #include <csignal>
 #include <filesystem>
 #include <fstream>
@@ -53,7 +55,7 @@ struct CliFixture {
         , catalog({runtimeDescriptor})
         , store(paths)
         , manager(store, runtimeController)
-        , context{paths, catalog, manager, runtimeController}
+        , context{paths, catalog, manager, runtimeController, &processRunner}
     {
         RemoveTree(root);
         std::filesystem::create_directories(runtimeDescriptor.wineExecutable.parent_path());
@@ -80,8 +82,17 @@ struct CliFixture {
     awiline::bottle::BottleStore store;
     awiline::test::FakeRuntimeController runtimeController;
     awiline::bottle::BottleManager manager;
+    awiline::test::FakeProcessRunner processRunner;
     awiline::cli::CliContext context;
 };
+
+void CreateDoctorScript(const CliFixture& fixture)
+{
+    const std::filesystem::path script = fixture.root / "scripts" / "awiline-doctor.py";
+    std::filesystem::create_directories(script.parent_path());
+    std::ofstream output(script);
+    output << "# Doctor entry point fixture\n";
+}
 
 struct Invocation {
     int exitCode;
@@ -264,6 +275,8 @@ void TestRunParsingAndExitBehavior(std::vector<std::string>& failures)
            "cancelled run uses conventional signal exit code", failures);
     Expect(cancelled.error == "Run cancelled by signal 2.\n",
            "cancelled run is reported explicitly", failures);
+    Expect(fixture.processRunner.Calls().empty(),
+           "normal run never invokes the Doctor process runner", failures);
 }
 
 void TestDoctorIsReadOnly(std::vector<std::string>& failures)
@@ -290,6 +303,173 @@ void TestDoctorIsReadOnly(std::vector<std::string>& failures)
     }
     Expect(!std::filesystem::exists(sentinel), "doctor does not create a prefix", failures);
     Expect(fixture.runtimeController.BootstrapCalls().empty(), "doctor never bootstraps", failures);
+    Expect(fixture.processRunner.Calls().empty(),
+           "bare doctor never invokes the Doctor subprocess", failures);
+    Expect(!std::filesystem::exists(fixture.root / "scripts"),
+           "bare doctor does not create the Doctor subsystem", failures);
+    Expect(!std::filesystem::exists(fixture.paths.BottlesRoot()),
+           "bare doctor does not create a bottle root", failures);
+}
+
+void TestDoctorReportsMissingSubsystem(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"doctor-missing"};
+    const Invocation doctor = Invoke(fixture, {"doctor", "--help"});
+    Expect(doctor.exitCode == 3, "missing Doctor subsystem returns NotFound exit code", failures);
+    Expect(doctor.error.find("Doctor subsystem is missing") != std::string::npos,
+           "missing Doctor subsystem has a helpful diagnostic", failures);
+    Expect(doctor.error.find((fixture.root / "scripts" / "awiline-doctor.py").string())
+               != std::string::npos,
+           "missing Doctor diagnostic identifies the expected entry script", failures);
+    Expect(fixture.runtimeController.ProbeCalls().empty(),
+           "extended Doctor does not invoke the legacy runtime probe", failures);
+    Expect(fixture.runtimeController.BootstrapCalls().empty(),
+           "missing Doctor subsystem does not bootstrap a bottle", failures);
+    Expect(fixture.processRunner.Calls().empty(),
+           "missing Doctor subsystem never launches a child", failures);
+
+    std::filesystem::create_directories(fixture.root / "scripts" / "awiline-doctor.py");
+    Expect(Invoke(fixture, {"doctor", "benchmark", "list"}).exitCode == 3,
+           "Doctor rejects a directory in place of its entry script", failures);
+    Expect(fixture.processRunner.Calls().empty(),
+           "invalid Doctor entry never launches a child", failures);
+}
+
+void TestDoctorRoutesLiteralArguments(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"doctor path;$HOME'"};
+    CreateDoctorScript(fixture);
+    const std::vector<std::string> doctor_arguments{
+        "doctor", "--exe", "/Game Folder/game;$(echo x).exe", "--bottle", "game-test",
+        "--", "literal value", "$HOME", "semi;colon", "single'quote", "double\"quote", "",
+    };
+    const Invocation doctor = Invoke(fixture, doctor_arguments);
+    Expect(doctor.exitCode == 0, "extended Doctor returns successful child exit", failures);
+    Expect(doctor.out.empty() && doctor.error.empty(),
+           "extended Doctor adds no legacy health-check output", failures);
+    Expect(fixture.processRunner.Calls().size() == 1,
+           "extended Doctor launches exactly one subprocess", failures);
+    if (!fixture.processRunner.Calls().empty()) {
+        const auto& spec = fixture.processRunner.Calls().front();
+        std::vector<std::string> expected_arguments{
+            "-B", (fixture.root / "scripts" / "awiline-doctor.py").string(),
+            "--repository-root", fixture.root.string(),
+        };
+        expected_arguments.insert(
+            expected_arguments.end(), doctor_arguments.begin() + 1, doctor_arguments.end());
+        Expect(spec.executable == "/usr/bin/python3",
+               "Doctor uses the fixed system Python executable", failures);
+        Expect(spec.arguments == expected_arguments,
+               "Doctor injects its repository root and forwards every argument literally", failures);
+        Expect(spec.environment.ToEntries()
+                   == awiline::runtime::BuildControlledHostEnvironment().ToEntries(),
+               "Doctor uses the controlled host environment exactly", failures);
+        Expect(spec.environment.Get("PATH") == "/usr/bin:/bin:/usr/sbin:/sbin",
+               "Doctor child PATH contains only system locations", failures);
+        Expect(!spec.environment.Contains("WINEPREFIX")
+                   && !spec.environment.Contains("PYTHONPATH")
+                   && !spec.environment.Contains("DYLD_INSERT_LIBRARIES"),
+               "Doctor does not inherit Wine or interpreter injection settings", failures);
+        Expect(!spec.workingDirectory.has_value(),
+               "Doctor preserves the caller working directory for relative arguments", failures);
+        Expect(!spec.cancellationCleanup.has_value(),
+               "Doctor does not invent an unscoped runtime cleanup command", failures);
+        Expect(spec.cancellationGracePeriod == std::chrono::seconds{30},
+               "Doctor allows thirty seconds for scoped cleanup and its final report", failures);
+        Expect(spec.handleSigtermCancellation,
+               "Doctor opts in to SIGTERM cancellation and cleanup", failures);
+    }
+    Expect(fixture.runtimeController.ProbeCalls().empty()
+               && fixture.runtimeController.RunCalls().empty()
+               && fixture.runtimeController.BootstrapCalls().empty(),
+           "extended Doctor does not launch Wine through the C++ runtime", failures);
+}
+
+void TestDoctorRoutesHelpAndBenchmark(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"doctor-commands"};
+    CreateDoctorScript(fixture);
+    Expect(Invoke(fixture, {"doctor", "--help"}).exitCode == 0,
+           "Doctor help routes to the Python subsystem", failures);
+    Expect(Invoke(fixture, {"doctor", "benchmark", "compare", "run one", "run;two"}).exitCode == 0,
+           "Doctor benchmark routes to the Python subsystem", failures);
+    Expect(fixture.processRunner.Calls().size() == 2,
+           "help and benchmark each launch once", failures);
+    if (fixture.processRunner.Calls().size() == 2) {
+        const auto& help = fixture.processRunner.Calls()[0].arguments;
+        const auto& benchmark = fixture.processRunner.Calls()[1].arguments;
+        Expect(help.size() == 5 && help.back() == "--help",
+               "Doctor help is forwarded after injected repository arguments", failures);
+        const std::vector<std::string> expected{
+            "-B", (fixture.root / "scripts" / "awiline-doctor.py").string(),
+            "--repository-root", fixture.root.string(),
+            "benchmark", "compare", "run one", "run;two",
+        };
+        Expect(benchmark == expected, "benchmark arguments retain order and values", failures);
+    }
+}
+
+void TestDoctorPropagatesProcessResults(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"doctor-results"};
+    CreateDoctorScript(fixture);
+    fixture.processRunner.SetResult({awiline::process::ProcessTerminationKind::Exited, 37, 0});
+    const Invocation exited = Invoke(fixture, {"doctor", "--help"});
+    Expect(exited.exitCode == 37, "Doctor preserves the child exit code", failures);
+    Expect(exited.error.empty(), "normal Doctor child failures add no infrastructure error", failures);
+
+    fixture.processRunner.SetError({awiline::core::ErrorCode::ProcessSpawnFailed, "spawn denied"});
+    const Invocation failed = Invoke(fixture, {"doctor", "--help"});
+    Expect(failed.exitCode == 126, "Doctor maps process spawn failures consistently", failures);
+    Expect(failed.error == "error[ProcessSpawnFailed]: spawn denied\n",
+           "Doctor preserves process infrastructure diagnostics", failures);
+
+    fixture.processRunner.SetResult(
+        {awiline::process::ProcessTerminationKind::Signaled, -1, SIGTERM});
+    const Invocation signaled = Invoke(fixture, {"doctor", "--help"});
+    Expect(signaled.exitCode == 128 + SIGTERM, "Doctor reports signal exit status", failures);
+    Expect(signaled.error == "Doctor process terminated by signal 15.\n",
+           "Doctor reports child signals explicitly", failures);
+
+    fixture.processRunner.SetResult(
+        {awiline::process::ProcessTerminationKind::Cancelled, -1, SIGINT, false});
+    const Invocation cancelled = Invoke(fixture, {"doctor", "--help"});
+    Expect(cancelled.exitCode == 128 + SIGINT, "Doctor preserves cancellation exit status", failures);
+    Expect(cancelled.error == "Doctor cancelled by signal 2.\n"
+               "Warning: Doctor process cleanup did not complete successfully.\n",
+           "Doctor reports cancellation and unsuccessful cleanup", failures);
+}
+
+void TestDoctorRunsWithDefaultProcessRunner(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"doctor-real path;$HOME'"};
+    CreateDoctorScript(fixture);
+    const std::filesystem::path script = fixture.root / "scripts" / "awiline-doctor.py";
+    {
+        std::ofstream output(script);
+        output << "import pathlib, sys\n"
+               << "assert sys.dont_write_bytecode\n"
+               << "pathlib.Path(sys.argv[2], 'received-arguments.txt').write_text(\n"
+               << "    '\\n'.join(sys.argv[1:]), encoding='utf-8')\n"
+               << "raise SystemExit(19)\n";
+    }
+    fixture.context.processRunner = nullptr;
+    const Invocation doctor = Invoke(fixture, {"doctor", "--exe", "game file;$(echo x).exe"});
+    Expect(doctor.exitCode == 19, "default Doctor runner executes real system Python", failures);
+    Expect(doctor.error.empty(), "real Doctor child exit retains no infrastructure error", failures);
+    const std::filesystem::path received = fixture.root / "received-arguments.txt";
+    Expect(std::filesystem::is_regular_file(received),
+           "real Doctor child writes its expected verification file", failures);
+    std::ifstream input(received);
+    std::ostringstream contents;
+    contents << input.rdbuf();
+    Expect(contents.str()
+               == "--repository-root\n" + fixture.root.string() + "\n--exe\ngame file;$(echo x).exe",
+           "real Doctor subprocess receives the exact root and literal arguments", failures);
+    Expect(!std::filesystem::exists(script.parent_path() / "__pycache__"),
+           "Doctor does not leave a Python bytecode cache", failures);
+    Expect(!std::filesystem::exists(fixture.paths.BottlesRoot()),
+           "real Doctor bridge verification does not create a bottle", failures);
 }
 
 }  // namespace
@@ -300,4 +480,9 @@ void RunCliTests(std::vector<std::string>& failures)
     TestBottleCreateListInspect(failures);
     TestRunParsingAndExitBehavior(failures);
     TestDoctorIsReadOnly(failures);
+    TestDoctorReportsMissingSubsystem(failures);
+    TestDoctorRoutesLiteralArguments(failures);
+    TestDoctorRoutesHelpAndBenchmark(failures);
+    TestDoctorPropagatesProcessResults(failures);
+    TestDoctorRunsWithDefaultProcessRunner(failures);
 }

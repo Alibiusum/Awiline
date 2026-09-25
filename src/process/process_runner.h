@@ -3,6 +3,7 @@
 #include "core/environment.h"
 #include "core/status_or.h"
 
+#include <chrono>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -23,6 +24,9 @@ struct ProcessSpec {
     core::Environment environment;
     std::optional<std::filesystem::path> workingDirectory = std::nullopt;
     std::optional<ProcessCleanupSpec> cancellationCleanup = std::nullopt;
+    // Time allowed after SIGTERM before forcibly stopping the child process group.
+    std::chrono::milliseconds cancellationGracePeriod{std::chrono::seconds{2}};
+    bool handleSigtermCancellation = false;
 };
 
 enum class ProcessTerminationKind {

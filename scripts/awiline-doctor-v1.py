@@ -316,6 +316,15 @@ def process_observation(root_pid, known):
         if pid in ids: known[pid] = {'pid': pid, 'parent_pid': parent, 'command': command}
 
 
+def stop_prefix_server(server, env):
+    for flag in ('-k', '-w'):
+        result = subprocess.run([str(server), flag], env=env, capture_output=True, timeout=15)
+        # Same rule as v2: -k returns 1 when the prefix server has already stopped.
+        # A successful -w remains mandatory to establish that cleanup completed.
+        if result.returncode not in ((0, 1) if flag == '-k' else (0,)):
+            result.check_returncode()
+
+
 def execute(runtime, prefix, executable, sandbox, arguments, timeout):
     env = isolated_env(sandbox)
     before = environment_fingerprint(prefix, runtime, OVERRIDES)
@@ -351,8 +360,7 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout):
                     os.killpg(process.pid, signal.SIGKILL); process.wait()
             # Kill only the explicitly isolated prefix, including Wine's detached children.
             server = wine.parent / 'server/wineserver'
-            subprocess.run([str(server), '-k'], env=env, capture_output=True, timeout=15, check=True)
-            subprocess.run([str(server), '-w'], env=env, capture_output=True, timeout=15, check=True)
+            stop_prefix_server(server, env)
     exit_code = None if timed_out else process.returncode
     duration = round(time.monotonic() - start, 3)
     changed = v0.changed_artifacts(before_artifacts, v0.artifact_snapshot(roots))

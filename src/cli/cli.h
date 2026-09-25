@@ -16,6 +16,7 @@ struct CliContext {
     const runtime::RuntimeCatalog& runtimeCatalog;
     bottle::BottleManager& bottleManager;
     runtime::IRuntimeController& runtimeController;
+    process::IProcessRunner* processRunner = nullptr;
 };
 
 int Run(

@@ -180,33 +180,43 @@ extern "C" void RecordCancellationSignal(int signal)
     g_cancellation_signal = signal;
 }
 
-class ScopedSigintHandler {
+class ScopedCancellationHandlers {
 public:
-    ScopedSigintHandler()
+    explicit ScopedCancellationHandlers(bool handle_sigterm)
+        : handle_sigterm_(handle_sigterm)
     {
         g_cancellation_signal = 0;
         struct sigaction action {};
         action.sa_handler = RecordCancellationSignal;
         sigemptyset(&action.sa_mask);
-        installed_ = sigaction(SIGINT, &action, &previous_) == 0;
+        sigint_installed_ = sigaction(SIGINT, &action, &previous_sigint_) == 0;
+        if (sigint_installed_ && handle_sigterm_) {
+            sigterm_installed_ = sigaction(SIGTERM, &action, &previous_sigterm_) == 0;
+        }
     }
 
-    ~ScopedSigintHandler()
+    ~ScopedCancellationHandlers()
     {
-        if (installed_) {
-            sigaction(SIGINT, &previous_, nullptr);
+        if (sigterm_installed_) {
+            sigaction(SIGTERM, &previous_sigterm_, nullptr);
+        }
+        if (sigint_installed_) {
+            sigaction(SIGINT, &previous_sigint_, nullptr);
         }
         g_cancellation_signal = 0;
     }
 
     [[nodiscard]] bool installed() const noexcept
     {
-        return installed_;
+        return sigint_installed_ && (!handle_sigterm_ || sigterm_installed_);
     }
 
 private:
-    struct sigaction previous_ {};
-    bool installed_ = false;
+    struct sigaction previous_sigint_ {};
+    struct sigaction previous_sigterm_ {};
+    bool handle_sigterm_ = false;
+    bool sigint_installed_ = false;
+    bool sigterm_installed_ = false;
 };
 
 bool ProcessGroupExists(pid_t process_group)
@@ -214,10 +224,15 @@ bool ProcessGroupExists(pid_t process_group)
     return kill(-process_group, 0) == 0 || errno == EPERM;
 }
 
-void StopProcessGroup(pid_t process_group, pid_t child_pid, int& wait_status, bool& child_reaped)
+void StopProcessGroup(
+    pid_t process_group,
+    pid_t child_pid,
+    int& wait_status,
+    bool& child_reaped,
+    std::chrono::milliseconds grace_period = std::chrono::seconds{2})
 {
     kill(-process_group, SIGTERM);
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{2};
+    const auto deadline = std::chrono::steady_clock::now() + grace_period;
     while (std::chrono::steady_clock::now() < deadline) {
         if (!child_reaped) {
             const pid_t wait_result = waitpid(child_pid, &wait_status, WNOHANG);
@@ -279,6 +294,9 @@ core::StatusOr<ProcessResult> PosixProcessRunner::Run(const ProcessSpec& spec)
     if (!validation.ok()) {
         return validation;
     }
+    if (spec.cancellationGracePeriod < std::chrono::milliseconds::zero()) {
+        return InvalidSpec("cancellation grace period must not be negative");
+    }
     if (spec.cancellationCleanup) {
         const LaunchSpec cleanup_launch{
             spec.cancellationCleanup->executable,
@@ -293,11 +311,14 @@ core::StatusOr<ProcessResult> PosixProcessRunner::Run(const ProcessSpec& spec)
         }
     }
 
-    ScopedSigintHandler interrupt_handler;
+    ScopedCancellationHandlers interrupt_handler{spec.handleSigtermCancellation};
     if (!interrupt_handler.installed()) {
         return core::Status{
             core::ErrorCode::ProcessSpawnFailed,
-            "failed to install SIGINT handler: " + std::string{std::strerror(errno)},
+            std::string{spec.handleSigtermCancellation
+                    ? "failed to install cancellation signal handlers: "
+                    : "failed to install SIGINT handler: "}
+                + std::strerror(errno),
         };
     }
     const auto child = SpawnInNewProcessGroup(launch);
@@ -317,7 +338,8 @@ core::StatusOr<ProcessResult> PosixProcessRunner::Run(const ProcessSpec& spec)
         const bool cleanup_succeeded =
             !spec.cancellationCleanup || RunCancellationCleanup(*spec.cancellationCleanup);
         bool child_reaped = wait_result == child_pid;
-        StopProcessGroup(child_pid, child_pid, wait_status, child_reaped);
+        StopProcessGroup(
+            child_pid, child_pid, wait_status, child_reaped, spec.cancellationGracePeriod);
         return ProcessResult{
             ProcessTerminationKind::Cancelled,
             -1,
