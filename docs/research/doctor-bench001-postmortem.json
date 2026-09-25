@@ -1,0 +1,1077 @@
+{
+  "schema_version": 1,
+  "analysis_id": "AWILINE-BENCH-001-POSTMORTEM",
+  "created_at": "2026-09-25T11:32:32.958319+00:00",
+  "status": "READ_ONLY_ANALYSIS_COMPLETE_ACTIVE_EXPERIMENTS_NOT_RUN",
+  "historical_benchmark_commit": "9a35cb5",
+  "historical_doctor_commit": "df0111da47bdc0abe885972fd798b60830be2494",
+  "historical_seals": {
+    "phase1": {
+      "benchmark_id": "AWILINE-BENCH-001",
+      "commit": "df0111da47bdc0abe885972fd798b60830be2494",
+      "lock_seal": "844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2",
+      "lock_file_sha256": "d02ff220ffaf4de2f31f48ae354504488e2c31e1adcc552590fa227a7f8c69c1",
+      "cli_sha256": "6c8f6643aaecc47a5355a72fe11db0f5200fad2a92d8d9ffd146cbd8cd6fbd5d",
+      "commands": [
+        [
+          "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline",
+          "doctor",
+          "benchmark",
+          "freeze",
+          "--catalog",
+          "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+          "--output",
+          "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json"
+        ],
+        [
+          "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline",
+          "doctor",
+          "benchmark",
+          "verify",
+          "--lock",
+          "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json",
+          "--seal",
+          "844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2"
+        ]
+      ],
+      "verify": {
+        "verified": true,
+        "programs_run": 0
+      },
+      "selection_started_after_freeze": true,
+      "held_out_runs_started": false
+    },
+    "preregistration": {
+      "benchmark_id": "AWILINE-BENCH-001",
+      "lock_seal": "844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2",
+      "registration_seal": "bdd1f9db72d8487d347f90c44059655743792403da439ceeb939572d959e0c7f",
+      "registration_file_sha256": "8179248bd5047deddb5b90b7d6a475a4f2abbe77e4e9e3c0b9be8b89127782c6",
+      "observer_sha256": "defb3c105074d831d1ec1d8e3562a324f27ff014c8af8531460a6fac0d4901da",
+      "ready_at": "2026-09-25T08:42:19.685984+00:00",
+      "git_head": "df0111da47bdc0abe885972fd798b60830be2494",
+      "git_status": "",
+      "all_ten_registered_before_first_run": true,
+      "held_out_programs_run_before_registration": 0
+    },
+    "raw_results": {
+      "benchmark_id": "AWILINE-BENCH-001",
+      "raw_results_seal": "531f25b313126a2169c122b683ca5501f920400bc4564908d8e1eb4a32d84386",
+      "manifest_sha256": "71c7ab97143feb81d3a9010e8db255a219615e7021604c46f934f1df9097fcc0",
+      "manifest": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/raw-results-seal.json",
+      "created_at": "2026-09-25T10:52:57.940781+00:00",
+      "files_and_directories": 47379,
+      "posthoc_research_started": false
+    },
+    "assessment_canonical_sha256": "79749790699d21ea5824496e719eea74a78d012f02f55677d9c8b8a918815a89",
+    "assessment_file_sha256": "18c1083c9617c2ae3d44b5916a5eca0266542b9c8da6ce42d897a31e52c59311"
+  },
+  "historical_metrics_unchanged": {
+    "all_source_prefixes_unchanged": true,
+    "built_in_baseline_oracle_passes": 3,
+    "candidate_rate": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "completed_samples": 10,
+    "coverage": {
+      "actual_failures": 5,
+      "baseline_compatible": 4,
+      "baseline_unknown": 1,
+      "total": 10
+    },
+    "external_baseline_oracle_passes": 1,
+    "external_baseline_unknown_rate": {
+      "denominator": 10,
+      "numerator": 1,
+      "value": 0.1
+    },
+    "failure_detection_rate": {
+      "denominator": 5,
+      "numerator": 4,
+      "value": 0.8
+    },
+    "fallback_continuation_used": false,
+    "false_fix_count": 0,
+    "false_fix_incidence_per_sample": {
+      "denominator": 10,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "false_fix_rate_per_recommendation": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+    },
+    "functional_oracle_pass_rate": {
+      "denominator": 10,
+      "numerator": 4,
+      "value": 0.4
+    },
+    "median_experiments_among_improved_cases": null,
+    "median_experiments_to_best_outcome_failed_baselines": 0,
+    "median_note": "No meaningful improvements occurred. Registered all-failures convention yields 0; the conditional median among improved cases is undefined. Zero retries is abstention, not efficient fixing.",
+    "posthoc_did_not_change_metrics": true,
+    "progress_rate": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "raw_doctor_unknown_rate": {
+      "denominator": 10,
+      "numerator": 7,
+      "value": 0.7
+    },
+    "recommendations": 0,
+    "total_candidate_retries": 0,
+    "unhelpful_candidate_attempts": 0,
+    "useful_classification_rate": {
+      "denominator": 4,
+      "numerator": 1,
+      "value": 0.25
+    },
+    "verified_success_rate": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+    }
+  },
+  "scope": {
+    "samples": [
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S09"
+    ],
+    "windows_or_wine_invocations": 0,
+    "sample_reruns": 0,
+    "code_changes": [],
+    "manifest_changes": [],
+    "benchmark_artifact_changes": [],
+    "new_samples_selected": []
+  },
+  "cases": [
+    {
+      "sample_id": "S04",
+      "root_cause_hypothesis": "Invalid glyph/font cache during ScriptString_pSize; missing FreeType is a plausible upstream trigger, not a demonstrated fix.",
+      "incident_confidence": "HIGH",
+      "trigger_confidence": "MEDIUM",
+      "expected": "Registered PDF heading/subtitle and ordered RGB squares.",
+      "actual": "Toolbar crash, hidden/off-Space capture, alive until harness timeout.",
+      "baseline_evidence": "Faulting IP and module table in crash text; Wine AV and load base; crash handler stdout and minidump.",
+      "doctor_saw": "Unknown fatal dump, timed out, raw FAILED.",
+      "doctor_missed": "Text crash format, module/RVA join, x64 symbolication and font-sizing context.",
+      "why_insufficient": "Fatal-text gate misses underscore form; dump is decoded as text; address/module patterns only support a narrower format. Symbol tools absent from frozen PATH and i386 path hard-coded.",
+      "frozen_candidate": "Relevant FreeType-enabled x64 Wine runtime exists; effect unverified.",
+      "gap_tags": [
+        "MISSING_SIGNAL",
+        "ORACLE_LIMITATION"
+      ],
+      "host_pid": 6009,
+      "fault": {
+        "address": "0x6ffffe16bc39",
+        "module_base": "0x6ffffe130000",
+        "rva": "0x3bc39",
+        "module": "gdi32.dll",
+        "symbol": "ScriptString_pSize",
+        "read_target": "0x70"
+      },
+      "dump_details": {
+        "thread_id": "0x24",
+        "exception_code": "0xc0000005",
+        "address": "0x6ffffe16bc39",
+        "module_list_count": 0
+      },
+      "graphics_state": "No captured PDF; text/font startup fault, not measured pixel corruption.",
+      "active_experiments": [
+        "E1"
+      ],
+      "historical_baseline_record": {
+        "started_at": "2026-09-25T08:48:49.915823+00:00",
+        "duration_seconds": 24.455,
+        "exit_code": null,
+        "signal": null,
+        "timed_out": true,
+        "outcome": "FAILED",
+        "window_visible": null,
+        "window_titles": null,
+        "subprocesses": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S04/baseline/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
+            "parent_pid": 4038,
+            "pid": 6009
+          }
+        ],
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "executable_fingerprint": {
+          "architecture": "x64",
+          "clr_header": false,
+          "delay_imports": [
+            "gdiplus.dll",
+            "msimg32.dll",
+            "shlwapi.dll",
+            "uiautomationcore.dll",
+            "urlmon.dll",
+            "wininet.dll"
+          ],
+          "imports": [
+            "advapi32.dll",
+            "comctl32.dll",
+            "comdlg32.dll",
+            "crypt32.dll",
+            "dwmapi.dll",
+            "gdi32.dll",
+            "kernel32.dll",
+            "ole32.dll",
+            "oleaut32.dll",
+            "shell32.dll",
+            "user32.dll",
+            "uxtheme.dll",
+            "winspool.drv"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "719f689b34f47be8ca105ce8484948474dafde0e106bab599e4a89326070c3d0",
+          "size": 20292984
+        },
+        "new_artifacts": [
+          "benchmark-app/SumatraPDF-settings.txt",
+          "users/alibi/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
+          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
+          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt"
+        ]
+      },
+      "historical_doctor_class": "UNKNOWN",
+      "historical_doctor_outcome": "UNKNOWN",
+      "fix_verified": false,
+      "evidence_files": [
+        "runs/S04/report.json",
+        "runs/S04/baseline/run.json",
+        "runs/S04/baseline/record.json",
+        "runs/S04/baseline/stdout.txt",
+        "runs/S04/baseline/wine.log",
+        "runs/S04/baseline/environment-before.json",
+        "runs/S04/baseline/environment-after.json",
+        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
+        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp"
+      ]
+    },
+    {
+      "sample_id": "S05",
+      "root_cause_hypothesis": "Audio-driver initialization fails; missing mastering voice is then dereferenced during source-voice creation. Wine wrapper ignores FAudio mastering-voice error. Secondary debugger/font cascade follows.",
+      "incident_confidence": "HIGH",
+      "trigger_confidence": "HIGH",
+      "confidence_limit": "Exact API return values and any successful remedy were not measured.",
+      "expected": "Bundled bumps gameplay with ball/platform/HUD in two captures.",
+      "actual": "Unhandled AV, no eligible window at observation times, alive until timeout.",
+      "baseline_evidence": "xaudio2_7 load base, mmdevapi no driver, AV address, primary and secondary Wine exception ordering.",
+      "doctor_saw": "Unknown access-violation signature, raw FAILED.",
+      "doctor_missed": "Unprefixed hexadecimal address, audio module/load correlation and primary-vs-debugger separation.",
+      "why_insufficient": "Address parser requires 0x, no loader map join. AUDIO is outside integrated supported action classes; no audio capability action.",
+      "frozen_candidate": "No audio-capable runtime/provider; FreeType would address secondary diagnostics only.",
+      "gap_tags": [
+        "MISSING_SIGNAL",
+        "MISSING_FAILURE_CLASS",
+        "MISSING_PROVIDER"
+      ],
+      "host_pid": 6645,
+      "fault": {
+        "address": "0x78441c64",
+        "module_base": "0x78430000",
+        "rva": "0x11c64",
+        "module": "xaudio2_7.dll",
+        "symbol": "FAudio_INTERNAL_VoiceOutputFrequency",
+        "read_target": "0x84"
+      },
+      "secondary_counts": {
+        "console_font_errors": 86,
+        "unhandled_division_by_zero_notices": 85
+      },
+      "graphics_state": "OpenGL DLL loaded, no device/context/first meaningful frame established; tagged startup initializes audio before video.",
+      "active_experiments": [
+        "E2",
+        "E2b"
+      ],
+      "historical_baseline_record": {
+        "started_at": "2026-09-25T08:50:47.012214+00:00",
+        "duration_seconds": 24.782,
+        "exit_code": null,
+        "signal": null,
+        "timed_out": true,
+        "outcome": "FAILED",
+        "window_visible": null,
+        "window_titles": null,
+        "subprocesses": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S05/baseline/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
+            "parent_pid": 4038,
+            "pid": 6645
+          }
+        ],
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "executable_fingerprint": {
+          "architecture": "x86",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "kernel32.dll",
+            "libintl-8.dll",
+            "libjpeg-62.dll",
+            "libphysfs.dll",
+            "libpng15-15.dll",
+            "libvorbisfile-3.dll",
+            "msvcrt.dll",
+            "opengl32.dll",
+            "sdl2.dll",
+            "sdl2_ttf.dll",
+            "shell32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "b91b39bc29a531c5e85d2ed2abf802c2977d6b866f2e501a2d377c19b2d0af3e",
+          "size": 435491
+        },
+        "new_artifacts": [
+          "users/alibi/Documents/My Games/Neverball/neverball.log"
+        ]
+      },
+      "historical_doctor_class": "UNKNOWN",
+      "historical_doctor_outcome": "UNKNOWN",
+      "fix_verified": false,
+      "evidence_files": [
+        "runs/S05/report.json",
+        "runs/S05/baseline/run.json",
+        "runs/S05/baseline/record.json",
+        "runs/S05/baseline/stdout.txt",
+        "runs/S05/baseline/wine.log",
+        "runs/S05/baseline/environment-before.json",
+        "runs/S05/baseline/environment-after.json",
+        "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log"
+      ]
+    },
+    {
+      "sample_id": "S06",
+      "root_cause_hypothesis": "Same audio-driver/mastering-voice failure as S05; secondary gdi32 text-sizing AV after primary audio crash.",
+      "incident_confidence": "HIGH",
+      "trigger_confidence": "HIGH",
+      "confidence_limit": "API return chain is source-supported; specific return values and benefit of an audio-capable runtime remain untested. Secondary crash-UI attribution MEDIUM.",
+      "expected": "Seeded OpenGFX game terrain, toolbar/status in two captures.",
+      "actual": "One black client capture, JSON audio stack, exit 2 at 6.006 seconds.",
+      "baseline_evidence": "Structured application JSON stack, Wine loaddll/AV/no-audio-driver records, capture metadata, minidump.",
+      "doctor_saw": "Unknown fatal dump and nonzero exit, raw FAILED.",
+      "doctor_missed": "Already named FAudio stack, primary audio incident and later text incident.",
+      "why_insufficient": "JSON exception spelling and stack ignored; dump read as text; v0 exact module map omits xaudio2_8; integrated model cannot route AUDIO.",
+      "frozen_candidate": "No audio-capable runtime/provider. FreeType potentially affects secondary event only.",
+      "gap_tags": [
+        "MISSING_SIGNAL",
+        "MISSING_FAILURE_CLASS",
+        "MISSING_PROVIDER"
+      ],
+      "host_pid": 7624,
+      "fault": {
+        "address": "0x6ffffc575a85",
+        "module_base": "0x6ffffc560000",
+        "rva": "0x15a85",
+        "module": "xaudio2_8.dll",
+        "symbol": "FAudio_INTERNAL_VoiceOutputFrequency",
+        "read_target": "0xdc"
+      },
+      "secondary_fault": {
+        "address": "0x6ffffe16bc39",
+        "read_target": "0x70",
+        "module": "gdi32.dll"
+      },
+      "dump_details": {
+        "thread_id": "0x24",
+        "exception_code": "0xc0000025",
+        "address": "0x0",
+        "conflicts_with_live_log_and_application_stack": true
+      },
+      "graphics_state": "Reported win32 video, hardware acceleration disabled; OpenGFX loaded. Black frame is not proof of graphics-init or pixel-output failure.",
+      "active_experiments": [
+        "E2",
+        "E2b"
+      ],
+      "historical_baseline_record": {
+        "started_at": "2026-09-25T08:52:45.981975+00:00",
+        "duration_seconds": 6.006,
+        "exit_code": 2,
+        "signal": null,
+        "timed_out": false,
+        "outcome": "FAILED",
+        "window_visible": true,
+        "window_titles": [
+          "OpenTTD 15.3"
+        ],
+        "subprocesses": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S06/baseline/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
+            "parent_pid": 4038,
+            "pid": 7624
+          }
+        ],
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "executable_fingerprint": {
+          "architecture": "x64",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "advapi32.dll",
+            "bcrypt.dll",
+            "gdi32.dll",
+            "imm32.dll",
+            "kernel32.dll",
+            "ole32.dll",
+            "oleaut32.dll",
+            "opengl32.dll",
+            "shell32.dll",
+            "user32.dll",
+            "usp10.dll",
+            "winhttp.dll",
+            "winmm.dll",
+            "ws2_32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "360f615cb74cafcedf0486398a396577e8f1470e0f8158f66b7e29557fdb711d",
+          "size": 17912840
+        },
+        "new_artifacts": [
+          "benchmark-app/openttd-15.3-windows-win64/hwaccel.dat",
+          "users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
+          "users/alibi/Documents/OpenTTD/crash20260925085250.json.log",
+          "users/alibi/Documents/OpenTTD/crash20260925085250.png"
+        ]
+      },
+      "historical_doctor_class": "UNKNOWN",
+      "historical_doctor_outcome": "UNKNOWN",
+      "fix_verified": false,
+      "evidence_files": [
+        "runs/S06/report.json",
+        "runs/S06/baseline/run.json",
+        "runs/S06/baseline/record.json",
+        "runs/S06/baseline/stdout.txt",
+        "runs/S06/baseline/wine.log",
+        "runs/S06/baseline/environment-before.json",
+        "runs/S06/baseline/environment-after.json",
+        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
+        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log"
+      ]
+    },
+    {
+      "sample_id": "S07",
+      "root_cause_hypothesis": "Native OpenGL pixel shader compilation rejects vec3/float relational operator; initialization terminates after renderer creation.",
+      "incident_confidence": "HIGH",
+      "trigger_confidence": "MEDIUM",
+      "confidence_limit": "Full generated shader/compiler mode and alternative compatibility path untested.",
+      "expected": "Piano scene across two captures plus frame/FPS evidence.",
+      "actual": "Application initialization fails and exits 0 in 1.983 seconds, before first capture.",
+      "baseline_evidence": "Fresh application log in filesystem diff: renderer OK, GL 2.1 / GLSL 1.20, shader error, terminal init failure, shutdown.",
+      "doctor_saw": "EXITED_ZERO_UNVERIFIED with no failure evidence; raw UNKNOWN.",
+      "doctor_missed": "Application log skipped by artifact filename predicate and excluded from diagnose input.",
+      "why_insufficient": "File ends _log.txt, not .log; crash-phrase gate lacks semantic init/compile failures; only stdout/Wine stderr enter diagnosis.",
+      "frozen_candidate": "No native OpenGL shader candidate; D3D9 graphics backends are incompatible with the observed API.",
+      "gap_tags": [
+        "MISSING_SIGNAL",
+        "ORACLE_LIMITATION",
+        "UNSUPPORTED_ACTION_SPACE"
+      ],
+      "host_pid": 8184,
+      "graphics_state": "Renderer initialized; shader stage failed. No evidence of framebuffer failure, exact zero presented frames, or missing required extension.",
+      "active_experiments": [
+        "E3"
+      ],
+      "historical_baseline_record": {
+        "started_at": "2026-09-25T08:54:28.228470+00:00",
+        "duration_seconds": 1.983,
+        "exit_code": 0,
+        "signal": null,
+        "timed_out": false,
+        "outcome": "EXITED_ZERO_UNVERIFIED",
+        "window_visible": null,
+        "window_titles": null,
+        "subprocesses": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
+            "parent_pid": 4038,
+            "pid": 8184
+          }
+        ],
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "executable_fingerprint": {
+          "architecture": "x64",
+          "clr_header": false,
+          "delay_imports": [],
+          "imports": [
+            "gxl_3d_x64.dll",
+            "kernel32.dll",
+            "shell32.dll",
+            "user32.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "0ec8856e8429bcc679e2ac1cbbe7ae08508fdd8f52536ad18f5fb2d1d4d6bae3",
+          "size": 370176
+        },
+        "new_artifacts": [
+          "benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt"
+        ]
+      },
+      "historical_doctor_class": "UNKNOWN",
+      "historical_doctor_outcome": "UNKNOWN",
+      "fix_verified": false,
+      "evidence_files": [
+        "runs/S07/report.json",
+        "runs/S07/baseline/run.json",
+        "runs/S07/baseline/record.json",
+        "runs/S07/baseline/stdout.txt",
+        "runs/S07/baseline/wine.log",
+        "runs/S07/baseline/environment-before.json",
+        "runs/S07/baseline/environment-after.json",
+        "runs/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt"
+      ]
+    },
+    {
+      "sample_id": "S09",
+      "root_cause_hypothesis": "Effective policy disables mscoree and prevents managed bootstrap; usable CLR environment/provider is not demonstrated.",
+      "incident_confidence": "HIGH",
+      "trigger_confidence": "HIGH",
+      "confidence_limit": "Specific .NET/Wine-Mono remedy is unverified; no CLR activation reached.",
+      "expected": "Legible KeePass main workspace and menus; prompt alone not sufficient.",
+      "actual": "IL-only loader failure c0000135, exit 53 in 1.336 seconds.",
+      "baseline_evidence": "CLR header and mscoree static import, explicit IL-only loader diagnostic, DLL files on disk and disabling override.",
+      "doctor_saw": "Useful MISSING_DEPENDENCY class but empty missing_components.",
+      "doctor_missed": "IL-only message form, static managed metadata, effective override and framework-level capability requirement.",
+      "why_insufficient": "Only import_dll/LoadLibrary regex forms recognized; c0000135 fallback has no name. Empty missing set returns no provider plan; no managed provider exists even if name recovered.",
+      "frozen_candidate": "No CLR/.NET provider or supported bootstrap-policy action. An app-local mscoree DLL is not a framework.",
+      "gap_tags": [
+        "MISSING_SIGNAL",
+        "CONFIGURATION_DISABLED_CAPABILITY",
+        "MISSING_PROVIDER"
+      ],
+      "host_pid": 9323,
+      "managed_static": {
+        "metadata_version": "v2.0.50727",
+        "corflags": "0x9",
+        "ILONLY": true,
+        "32BITREQUIRED": false,
+        "32BITPREFERRED": false,
+        "configured_runtime_versions": [
+          "v4.0",
+          "v2.0.50727"
+        ],
+        "mscoree_system32_present": true,
+        "mscoree_syswow64_present": true,
+        "override": "mscoree,mshtml=",
+        "conventional_mono_directory_present": false,
+        "conventional_dotnet_directory_present": false,
+        "architecture_mismatch_demonstrated": false
+      },
+      "graphics_state": "Managed entry not reached; no GUI/render conclusion.",
+      "active_experiments": [
+        "E4"
+      ],
+      "historical_baseline_record": {
+        "started_at": "2026-09-25T08:58:09.185081+00:00",
+        "duration_seconds": 1.336,
+        "exit_code": 53,
+        "signal": null,
+        "timed_out": false,
+        "outcome": "FAILED",
+        "window_visible": null,
+        "window_titles": null,
+        "subprocesses": [
+          {
+            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/loader/wine",
+            "parent_pid": 4038,
+            "pid": 9323
+          }
+        ],
+        "subprocess_observation": "sampled; short-lived children may be missed",
+        "executable_fingerprint": {
+          "architecture": "x86",
+          "clr_header": true,
+          "delay_imports": [],
+          "imports": [
+            "mscoree.dll"
+          ],
+          "imports_are_exhaustive": false,
+          "sha256": "04d29636c393f0c1fc99ff739295494be3adefded93271e44591e8e300225a5a",
+          "size": 3265880
+        },
+        "new_artifacts": []
+      },
+      "historical_doctor_class": "MISSING_DEPENDENCY",
+      "historical_doctor_outcome": "UNKNOWN",
+      "fix_verified": false,
+      "evidence_files": [
+        "runs/S09/report.json",
+        "runs/S09/baseline/run.json",
+        "runs/S09/baseline/record.json",
+        "runs/S09/baseline/stdout.txt",
+        "runs/S09/baseline/wine.log",
+        "runs/S09/baseline/environment-before.json",
+        "runs/S09/baseline/environment-after.json"
+      ]
+    }
+  ],
+  "root_cause_counts_note": "S05/S06 share an audio mechanism; secondary font failures and missing verification overlap. These are not independent fix counts.",
+  "primary_factor": "diagnosis",
+  "primary_factor_reason": "Available baseline evidence is dropped or not correlated before matching. Four of five useful classes are UNKNOWN; S09 retains a useful class but lacks component/policy context. Catalog/action gaps independently remain for four of five, so this is not a diagnosis-only repair claim.",
+  "attribution": {
+    "additive_percentages_supported": false,
+    "class_unknown_among_confirmed_failures": {
+      "numerator": 4,
+      "denominator": 5
+    },
+    "no_evidenced_relevant_primary_candidate": {
+      "numerator": 4,
+      "denominator": 5
+    },
+    "without_builtin_functional_oracle": {
+      "numerator": 5,
+      "denominator": 5
+    },
+    "candidate_retries_observed": 0,
+    "fundamental_irreducible_incompatibilities_proven": 0,
+    "interpretation": "Coverage counts overlap; experiment execution is unmeasured; zero proven fundamental limits does not prove universal compatibility."
+  },
+  "mechanisms": [
+    {
+      "id": "M1",
+      "priority": "P0",
+      "name": "Provenance-preserving incident normalization",
+      "affected": [
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "generality": "Native crashes, logs and structured reports across architectures",
+      "evidence": "HIGH",
+      "implementation_cost": "MEDIUM",
+      "false_positive_risk": "MEDIUM for causal ordering; LOW for explicit confirmed facts",
+      "scope": "Bounded fresh text/structured crash normalization, architecture-aware module/RVA correlation, conflicting/secondary incident preservation. No full debugger."
+    },
+    {
+      "id": "M2",
+      "priority": "P1",
+      "name": "Initialization requirements versus effective capabilities",
+      "affected": [
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S09"
+      ],
+      "generality": "Managed bootstrap, host audio and graphics pipeline initialization",
+      "evidence": "HIGH",
+      "implementation_cost": "MEDIUM; new capability providers separate HIGH work",
+      "false_positive_risk": "MEDIUM",
+      "scope": "Terminal init evidence correlated with PE metadata, effective policy and explicit candidate coverage. Optional failure does not imply required dependency."
+    },
+    {
+      "id": "M3",
+      "priority": "P2",
+      "name": "Orthogonal lifecycle, observability and functional verification",
+      "affected": [
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S09"
+      ],
+      "generality": "GUI, launchers, short-lived tools and long-running workloads",
+      "evidence": "HIGH for separating state; LIMITED for child-root causality in these runs",
+      "implementation_cost": "MEDIUM metadata; generic semantic oracle HIGH and excluded",
+      "false_positive_risk": "LOW with explicit UNKNOWN; HIGH for unqualified screenshot/CPU heuristics",
+      "scope": "Independent process, incident, window, functional result and candidate coverage axes. Preserve registered oracles."
+    }
+  ],
+  "active_experiments_required": true,
+  "active_experiment_ids": [
+    "E1",
+    "E2",
+    "E2b",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "active_experiments_authorized_or_run": false,
+  "evidence_root": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001",
+  "evidence_index": {
+    "observations/S06/baseline/4s-pid7624.png": {
+      "sha256": "429de4d90286dca14c6b80111c6963a193927b2f222f611686e4b4eecb765540",
+      "bytes": 42677
+    },
+    "observations/suite.jsonl": {
+      "sha256": "0b8a72d71a36afb679f2c522a5070a2e6f458202b8e8ebbc09fae72afbbc303f",
+      "bytes": 14527
+    },
+    "posthoc-symbolication.json": {
+      "sha256": "df0e2eeec09f785962521afa15e2fabe61f09f106b8d6ad75cb0a07c9ae5e7f8",
+      "bytes": 2672
+    },
+    "raw-results-seal-summary.json": {
+      "sha256": "80aacd796a7f9ea8c839db71df2f1fa93f7c6efd875830d7cd22043178c244c4",
+      "bytes": 456
+    },
+    "results-before-posthoc.json": {
+      "sha256": "18c1083c9617c2ae3d44b5916a5eca0266542b9c8da6ce42d897a31e52c59311",
+      "bytes": 14711
+    },
+    "runs/S04/baseline/environment-after.json": {
+      "sha256": "068eac03106f6b8b9f24cb6c5d6321256de5de5a65abaf658fa2f7e51d9a9e40",
+      "bytes": 275460
+    },
+    "runs/S04/baseline/environment-before.json": {
+      "sha256": "56b86cc5974c60c8a56b871ff721df7cfd820e7aed0aaa694ccee9c1e9359f6b",
+      "bytes": 284462
+    },
+    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
+      "sha256": "3a300db5994c26cb13006e087141a4fd22c20ca08d0aacee62221339163705ae",
+      "bytes": 135832
+    },
+    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
+      "sha256": "8b8cb0ae3465ea03c433d15d6782b4d7e8bd1aeb6e5267d31711791310d7021e",
+      "bytes": 7748
+    },
+    "runs/S04/baseline/record.json": {
+      "sha256": "d12aebe200bfc88db0086203234799ce8662dd8e0aa59a3d641578635a5d3c27",
+      "bytes": 3275
+    },
+    "runs/S04/baseline/run.json": {
+      "sha256": "91e95b9f0cf6c7677857ca84acf29737eefa21f6253fb51cdfe67a7148f8472c",
+      "bytes": 3839
+    },
+    "runs/S04/baseline/stdout.txt": {
+      "sha256": "df38ab7b7816715509ab137a52ebd1f4697f954b92dec77e6f9d92351c4841e8",
+      "bytes": 9309
+    },
+    "runs/S04/baseline/wine.log": {
+      "sha256": "48207ee2c2f68d762870f595d71ac133e14f91891d3ca18d83aed360ab5f734f",
+      "bytes": 30930
+    },
+    "runs/S04/report.json": {
+      "sha256": "cd3baac003be83425cc7ec16f37c4307b1752e9cac7e5e0d608d206afd90c242",
+      "bytes": 17977
+    },
+    "runs/S05/baseline/environment-after.json": {
+      "sha256": "ea66aa506644e6d03e8d598797da9342aa020ef79b94eefadc3cec61d8783b58",
+      "bytes": 292495
+    },
+    "runs/S05/baseline/environment-before.json": {
+      "sha256": "ced09a2fe1f9ebd8103ea183b32e1eb7f8867d481964188c0117d1780bbd0205",
+      "bytes": 302078
+    },
+    "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log": {
+      "sha256": "781f236c0cd2f3f9d2cdd1fbe963ba47b3e72a9053ca73e53d83a3709ad29688",
+      "bytes": 95
+    },
+    "runs/S05/baseline/record.json": {
+      "sha256": "12447b0c7dbea8cedc725943810de430ffa2d8412e8c5989c68e09c8e12809b3",
+      "bytes": 3023
+    },
+    "runs/S05/baseline/run.json": {
+      "sha256": "5558bccedd0bf90ced04ee0bb8842c3e71f7500fbfb8826281f3cdffddd8c881",
+      "bytes": 3283
+    },
+    "runs/S05/baseline/stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/S05/baseline/wine.log": {
+      "sha256": "cf8991dfd1d9146c076245adfca6a75d0e9794da8e9be610b4f7b901157b2be2",
+      "bytes": 68288
+    },
+    "runs/S05/report.json": {
+      "sha256": "02c8451d4092bc683f30943c67092c30b12de6fae9a18ec6c5b08de6f8c183b9",
+      "bytes": 17547
+    },
+    "runs/S06/baseline/environment-after.json": {
+      "sha256": "eb939ce8b44977b3f0c2517086707b44d81a09f0e35f0e934295464cb8837585",
+      "bytes": 301271
+    },
+    "runs/S06/baseline/environment-before.json": {
+      "sha256": "915031e2ba4ca53debddc84052437da63c3b1cb751f01d12b4d9a6908cebf80c",
+      "bytes": 310330
+    },
+    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp": {
+      "sha256": "64ccaccc5677cb5f1f270c8bf1683ad0668748e6a0207b81b704f2dc8c1c034c",
+      "bytes": 299294
+    },
+    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log": {
+      "sha256": "b50eaa2a819c178272619998cb04d1a952bbda92bce41cd0aa59efbb73180028",
+      "bytes": 15737
+    },
+    "runs/S06/baseline/record.json": {
+      "sha256": "dea969b0ba290567d0fb4de7a5ee25b0bb5e475ced39934bc9e2e08a629bc667",
+      "bytes": 3115
+    },
+    "runs/S06/baseline/run.json": {
+      "sha256": "1bbbc838b7767047cc92b5ffab265debf2689de973585a9d83ab1c435c709f71",
+      "bytes": 3662
+    },
+    "runs/S06/baseline/stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/S06/baseline/wine.log": {
+      "sha256": "a056d1cf7c31edd3653699dc88c586323b57cc0cb64bf280b5191aeb517762a3",
+      "bytes": 30880
+    },
+    "runs/S06/report.json": {
+      "sha256": "78158c3c83c87812b085d63b03341af1dca8d3b89d10fa86f8ba59c3c1810ea7",
+      "bytes": 17708
+    },
+    "runs/S07/baseline/environment-after.json": {
+      "sha256": "c03f8ace526326f70e0203d77f24e313314a9b4b0330b1fdcc3134ddefb4d0c5",
+      "bytes": 279249
+    },
+    "runs/S07/baseline/environment-before.json": {
+      "sha256": "f033401a28a33c5654d87879c107432392d1d3910a8039a9af36f651bb4fcf03",
+      "bytes": 288820
+    },
+    "runs/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt": {
+      "sha256": "d4980b1c0a0196b9841587eb4d1f838a6144d82a2cc02fa0d7340258192cc7d0",
+      "bytes": 2213
+    },
+    "runs/S07/baseline/record.json": {
+      "sha256": "b95e81c4297f6e0e70bb84ba1f72004a9930531f59eb07affc391e2471a800f5",
+      "bytes": 2467
+    },
+    "runs/S07/baseline/run.json": {
+      "sha256": "3f8d853a3a5f711ebe05c13eccdffa72a582e17167d31de50424a288f6e35681",
+      "bytes": 2555
+    },
+    "runs/S07/baseline/stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/S07/baseline/wine.log": {
+      "sha256": "2c400f3274d07d15a168de824bc66c8919deadbb8c2a3d235231240c9e540df1",
+      "bytes": 22995
+    },
+    "runs/S07/report.json": {
+      "sha256": "98eb487ee43a0354583f163a173944db874329c8ae2944f99531592e2f188ea3",
+      "bytes": 16856
+    },
+    "runs/S09/baseline/environment-after.json": {
+      "sha256": "02b67305f99dff99365ba6e752bc0679ffc74997da6cf95257f5d7a6fa5847ae",
+      "bytes": 276570
+    },
+    "runs/S09/baseline/environment-before.json": {
+      "sha256": "1310d38ce568906b1380c44fa1a5e856ffcd2290a5fcba153273e07d29c532ad",
+      "bytes": 286325
+    },
+    "runs/S09/baseline/prefix/drive_c/benchmark-app/KeePass.exe.config": {
+      "sha256": "0bc2bd2b3aad3509c8a49cf053347f01a095cd07b4a52f141d41b1cfdf93fea2",
+      "bytes": 761
+    },
+    "runs/S09/baseline/prefix/drive_c/windows/system32/mscoree.dll": {
+      "sha256": "62b0645c93a4838bbe7e8e5815d691a8dbfb62a47563dbafda89e75a862e23af",
+      "bytes": 1449975
+    },
+    "runs/S09/baseline/prefix/drive_c/windows/syswow64/mscoree.dll": {
+      "sha256": "14fd5e2a2177ed6590e1df3e8c103006ea65d2603399555a9198ef809a9f451a",
+      "bytes": 1209767
+    },
+    "runs/S09/baseline/record.json": {
+      "sha256": "adca2008fcdaadb112625f32c289cbe48ea15148dd2b6c6a5b1852d92ecfb923",
+      "bytes": 2705
+    },
+    "runs/S09/baseline/run.json": {
+      "sha256": "c8ecbd70bf5e2ae4045aeb4c3388931c9b38ae3f9f0926ec7c70a1793b1e22fa",
+      "bytes": 2509
+    },
+    "runs/S09/baseline/stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runs/S09/baseline/wine.log": {
+      "sha256": "df4af53e9a65e8c24b628b85cd104693f68e49877a864b837888fa0883748d3d",
+      "bytes": 19957
+    },
+    "runs/S09/report.json": {
+      "sha256": "5cbf24ec0cc113f6026ed85bc93ceeea01ed68daee4ff86423e8423932c17839",
+      "bytes": 16902
+    },
+    "suite.json": {
+      "sha256": "ae226632c3139a53f330e41aef9154fd14757852cf13bca600358cfc27239652",
+      "bytes": 22132
+    }
+  },
+  "doctor_source_references": {
+    "doctor/engine.py": {
+      "normalized": [
+        42,
+        77
+      ],
+      "candidate_gates": [
+        80,
+        102
+      ],
+      "oracle_and_backend_gate": [
+        135,
+        164
+      ],
+      "file_sha256": "44132ff8a32f7e30753039ad95aa09d0b3469621daee1b0e7e1a877b6e069c32"
+    },
+    "doctor/models.py": {
+      "supported_classes": [
+        16,
+        29
+      ],
+      "process_failure_and_verification": [
+        40,
+        64
+      ],
+      "file_sha256": "d62d739f9bed73f72d1fbcdca35f0b51a96a17d08cca1bb72e1a41da3fba008a"
+    },
+    "scripts/awiline-doctor-v0.py": {
+      "subsystem_mapping": [
+        76,
+        90
+      ],
+      "artifact_discovery": [
+        148,
+        172
+      ],
+      "symbolication_and_crash_parser": [
+        193,
+        232
+      ],
+      "window_probe": [
+        273,
+        297
+      ],
+      "file_sha256": "5497d1c4e98ca9915191dcb250471549c95672d70203d8b04f0bde62cec57fbe"
+    },
+    "scripts/awiline-doctor-v1.py": {
+      "PE_metadata": [
+        42,
+        91
+      ],
+      "dependency_diagnosis": [
+        94,
+        120
+      ],
+      "provider_plans": [
+        157,
+        212
+      ],
+      "execute_and_collection": [
+        329,
+        392
+      ],
+      "file_sha256": "ea5725a311f0441df552ef7eda778d7cf6ce4e89e71d5d61bd70beb3b7f4f761"
+    },
+    "scripts/awiline-doctor-v2.py": {
+      "instrumented_graphics_run": [
+        85,
+        151
+      ],
+      "file_sha256": "d8d10db8d512c4e473ba1c9959a569f259285887174b7d0150a334c0b26b2e5a"
+    },
+    "scripts/awiline_doctor_graphics.py": {
+      "graphics_classification": [
+        55,
+        62
+      ],
+      "file_sha256": "fac02d72126c381d047d0523e87c64feeba9056db65978573d9272a635c5da26"
+    },
+    "scripts/doctor-capture-window.swift": {
+      "visibility_gate": [
+        19,
+        29
+      ],
+      "file_sha256": "05882eba75c71dcb8b4a0a68b2434943b0e301865617167c5b62e058da310a06"
+    }
+  },
+  "local_wine_source_sha256": {
+    "dlls/gdi32/uniscribe/usp10.c": "3e1ee606c5ca79b1f8b84ac7a8c9dbdceddd0bfe58e52f22b21cdc0211e20716",
+    "dlls/mmdevapi/main.c": "3f0e8b2d19a0e5403648ec1349f156808b6f704a477f7e1df5b81ede7afa644c",
+    "dlls/ntdll/loader.c": "3751877aec10facd9001bc3c9faa9280ad52b11e9f38eba87f0b9d6e467bba68",
+    "dlls/xaudio2_7/xaudio_dll.c": "5f04a5198dc0b676db581a4d9c1e985f14dd7aa50ed22b5ff029567c1811e33f",
+    "libs/faudio/src/FAudio.c": "f7bf5651c08816331f2c5521e1b2c7e3f6fb61190dcdeed1d45c0130def3ad3c",
+    "libs/faudio/src/FAudio_internal.c": "205c525ae2322aa72486c0e14fc4c659e73cd50b64c0c6ec2c1a3829889f859b"
+  },
+  "external_primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/ball/main.c",
+      "use": "Audio initialization before video/level loading."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/share/audio.c",
+      "use": "SDL_OpenAudio in audio_init."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenTTD/OpenTTD/15.3/src/sound/xaudio2_s.cpp",
+      "use": "Mastering HRESULT checked before CreateSourceVoice."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wine-mirror/wine/wine-11.0/dlls/xaudio2_7/xaudio_dll.c",
+      "use": "FAudio mastering creation result discarded by wrapper."
+    },
+    {
+      "url": "https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.1.20.pdf",
+      "use": "Section 5.9 scalar relational operators; does not prove alternate backend remedy."
+    },
+    {
+      "url": "https://keepass.info/help/v2/setup.html",
+      "use": "Official Wine framework prerequisite."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wine-mirror/wine/wine-11.0/tools/wine/wine.man.in",
+      "use": "Empty override disables DLL loading."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/framework/unmanaged-api/hosting/clrcreateinstance-function",
+      "use": "mscoree hosting role, not complete CLR provisioning."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/minidumpapiset/ns-minidumpapiset-minidump_exception_stream",
+      "use": "Read-only minidump exception-stream layout."
+    }
+  ],
+  "full_analysis_and_plan_sections": {
+    "Executive findings": "- **S04:** a text/font crash had an address, module list and matching Wine exception. Doctor reduced it to an unknown dump. A FreeType-enabled runtime was already available, but its benefit remains untested.\n- **S05/S06:** both hit the same FAudio mastering-voice problem after audio-driver initialization failed. These are not two proven graphics failures. The Wine wrapper ignores the underlying mastering-voice creation result; later source-voice creation dereferences a missing master. All frozen runtimes lack CoreAudio. Secondary font crashes complicate the evidence.\n- **S07:** OpenGL renderer initialization succeeded, then a pixel shader failed to compile and the application exited 0. The fresh application log contains the failure chain; Doctor's artifact filter and diagnosis input omit it.\n- **S09:** the managed bootstrap DLL is present on disk but disabled by `WINEDLLOVERRIDES=mscoree,mshtml=`. The CLR header and static import were already collected. The generic missing-dependency class is useful, but the component and effective loading policy are lost. No managed-runtime provider exists; copying one DLL is not a CLR installation.\n- No case proves a launcher survived a dead application child. Two cases remained alive after a known failure, but this does not establish a new universal hang class. Process liveness, functional failure, visibility and oracle availability should be independent observations.\n\nThe original **4 WORKS / 5 FAILS / 1 UNKNOWN**, **0 candidates**, **0 fixes**, **7/10 raw UNKNOWN** and verdict **FAILED TO GENERALIZE** remain unchanged.",
+    "Evidence discipline": "Read: original reports and RunRecords, stdout/Wine logs, application logs, minidump headers, source/output filesystem and registry snapshots, process/window observations, Doctor source, frozen runtime/provider/graphics declarations, local Wine source, and primary upstream documentation/source. Static PE and minidump decoding only reads bytes; it does not load executable code.\n\nNo sample was relaunched. No Wine invocation, build, package installation, runtime probe, provider change, threshold adjustment or UI interaction was performed. Only this document and its companion [JSON](doctor-bench001-postmortem.json) are new deliverables. All BENCH-001 artifacts remain immutable. The JSON records exact evidence hashes, source locations, original seals, and the final integrity result.\n\nEvidence root on the study host: `/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/`. Paths below beginning with `runs/` or `observations/` are relative to that root. The original [benchmark report](AWILINE_DOCTOR_BLIND_BENCH_001.md), [machine report](doctor-blind-bench-001.json) and [evidence archive](doctor-blind-bench-001-evidence.zip) remain the historical record.\n\nConfidence distinguishes **observed incident/locus** from **causal trigger** and **proposed remedy**. HIGH confidence in a crash address does not establish that changing one capability will make the whole application work.\n\n### Versions and analysis commands\n\nVersion identities come from the sealed run records: Wine **11.0**, macOS **26.6.2 (25G83)** on Apple M2 arm64, Python **3.9.6**, Pillow **11.3.0**, NumPy **2.0.2**. No Wine version probe was rerun. Application versions are specified in the five case headings. Offline symbolication results were already sealed in `posthoc-symbolication.json`; this task read them and the corresponding source, without invoking a debugger or rerunning symbolication.\n\nRead-only commands used include `rg -n` and `nl -ba`/`sed -n` for source/log inspection, native `python3` with JSON/hashlib/struct for recorded data and PE/minidump decoding, and these Git checks:\n\n```sh\ngit status --short\ngit log -3 --oneline\ngit diff --exit-code 9a35cb5 -- doctor scripts src CMakeLists.txt docs/research/AWILINE_DOCTOR_BLIND_BENCH_001.md docs/research/doctor-blind-bench-001.json docs/research/doctor-blind-bench-001-evidence.zip\ngit diff --check\n```\n\nIntegrity checks used native Python with `PYTHONDONTWRITEBYTECODE=1`, calling the existing pure `doctor.benchmark.verify_seal` and `assert_inventory` on the evaluator lock, raw-results inventory, registration/input inventories and judgment seal. These functions hash local files; they do not launch Wine. The postmortem's 50 referenced evidence files were also checked individually. Native Python file writes were restricted to the two new postmortem deliverables. No application or regression test suite was executed in this analysis-only task.",
+    "Root-cause matrix": "| Sample | Actual symptom | Available evidence | Doctor saw | Doctor missed | Likely root cause | Missing mechanism | Existing candidate possible? |\n|---|---|---|---|---|---|---|---|\n| S04 SumatraPDF | Toolbar startup crash; process survives until bound; PDF not verified | Crash text, dump, repeated AV, gdi32 load base, font-sizing log | Fatal dump; unknown module/address/class | Text crash format, x64 mapping, causal font context | Invalid glyph/font cache during string sizing; absent FreeType is a plausible trigger | Crash normalization and module correlation | **Yes, relevant FreeType runtime experiment**; no proven fix |\n| S05 Neverball | AV before observed gameplay; debugger error cascade; timeout | XAudio load, no audio driver, AV address, 86 console-font errors after first fault | Unknown access violation | Primary audio fault versus secondary debugger failures | No audio endpoint/master, followed by FAudio null dereference | Incident ordering plus effective audio capability model | **No audio candidate**; font runtime would target secondary errors |\n| S06 OpenTTD | Black window, audio crash, later font fault, exit 2 | JSON stack, XAudio load/base, no audio driver, capture, dump | Unknown fatal dump; nonzero exit | Named audio stack and later secondary text fault | Same FAudio master-voice failure as S05 | Structured stack normalization and multi-incident attribution | **No primary audio candidate**; FreeType may affect later crash UI only |\n| S07 GpuTest | Renderer starts; shader compilation fails; shutdown with exit 0 | Fresh application log, GL/GLSL versions, shader error, terminal init failure | Exit-zero-unverified; no failure | Changed text log and functional initialization failure | Shader/compiler-language incompatibility in the observed native OpenGL path | Fresh-log ingestion plus stage-specific initialization diagnosis | **No relevant native OpenGL candidate** in D3D9 catalog |\n| S09 KeePass | Loader exits 53 before managed entry | IL-only error, mscoree import/CLR header, disabled override, DLL files on disk | MISSING_DEPENDENCY; empty component list | IL-only diagnostic format, effective disablement, managed capability | Managed bootstrap disabled; usable CLR environment also not demonstrated | Requirement/capability reconciliation and explicit no-provider reason | **No**; app-local DLL providers do not supply a managed runtime |",
+    "1. S04 — SumatraPDF 3.6.1 x64": "### Expected and observed\n\nExpected: open the registered PDF with legible heading/subtitle and the ordered red/green/blue squares. Actual: toolbar initialization raises an access violation, invokes the application's crash handler, and remains alive until the 24-second bound (recorded 24.455 s). `exit_code=null` denotes harness termination, not a clean application exit. Captures at 4/12/20 seconds reject an eligible window as hidden/on another Space. Neither blank content nor a deadlocked event loop was observed.\n\n### Failure chain\n\n1. The correct registered PDF path is resolved; toolbar font size 11 is selected.\n2. Wine records AV `c0000005` at `0x6ffffe16bc39`, read target `0x70` (`wine.log:239–271`). The first callback exception is ignored by Wine; a later occurrence reaches the crash handler. A first-chance exception alone would not prove fatal failure.\n3. `sumatrapdfcrash.txt:21–23` names `gdi32.dll`; line 84 gives mapped base `0x6ffffe130000`. The resulting **RVA is `0x3bc39`**. The adjacent `01:...3ac39` notation is a section-relative address, not the module RVA.\n4. Previously sealed offline symbolication resolves the RVA to `ScriptString_pSize`, local Wine `dlls/gdi32/uniscribe/usp10.c:3799`: accessing the first glyph cache's text metrics. Registers show a null value and the low invalid read address.\n5. The crash handler attempts symbol download/report activity, fails to obtain symbols, and produces text plus a minidump. Later network errors are consequences, not the initial fault.\n\nStatic decoding of the dump confirms thread `0x24`, `c0000005`, the same IP and read target. Its standard module-list count is zero despite a reserved stream region. A dump-only mapper is insufficient here; the text module list and Wine load log supply the missing context. No full memory/debugger execution was required.\n\n### Why Doctor loses the diagnosis\n\n- `artifact_snapshot` finds crash-named files, but `FATAL_TEXT` does not match the report's `Exception: C0000005 EXCEPTION_ACCESS_VIOLATION` spelling. The `.dmp` is accepted by extension and then read as text, producing a generic fatal exception.\n- `parse_crash_artifact` expects `at address 0x...` and `START-END: module`, not `Faulting IP: ...` and `Module: BASE SIZE NAME`.\n- `symbolize` chooses `i386-windows` and an i686 tool regardless of actual module architecture. Its tools are found through PATH; the frozen PATH has no cross-addr2line/objdump, although post-hoc tools exist under `/opt/homebrew/bin`. This is an additional limitation, not the original parser failure.\n- The module/address is therefore lost before the existing `TEXT_FONT` classifier and runtime-capability ranker can work.\n\n**Hypothesis/confidence:** text/font cache crash **HIGH**; missing FreeType as the upstream trigger **MEDIUM**. `init_script_cache` has failure paths when font metrics are unavailable, and the baseline lacks FreeType, but no log proves the exact failed call/return. A further application bug or later blocker is not excluded.\n\n**Frozen space:** the FreeType runtime is already compatible with x64 and enables a relevant capability. The necessary diagnostic information existed; a working repair has not been demonstrated. Gaps: `MISSING_SIGNAL` at normalization and interpretation, plus `ORACLE_LIMITATION` for confirming PDF display. This is not evidence for a Sumatra-specific rule.",
+    "2. S05 — Neverball 1.6.0 x86": "### Expected and observed\n\nExpected: load the bundled bumps course, showing ball, textured platform and HUD in two captures. Actual: unhandled read at `0x84`; no eligible window at 4/12/20 seconds; process still observed at the bound (24.782 s). There is no recorded child exit or proven deadlock.\n\n### Failure chain\n\n1. SDL and imported OpenGL libraries load. Loading `opengl32.dll` alone does not demonstrate a renderer/context or first frame.\n2. `xaudio2_7.dll` loads at `0x78430000` (`wine.log:416`). `mmdevapi` immediately reports that none of the configured audio drivers initialized (line 418).\n3. The first relevant AV is at `0x78441c64`, read `0x84` (lines 505–533). **RVA `0x11c64`** resolves to `FAudio_INTERNAL_VoiceOutputFrequency`, `FAudio_internal.c:1600`, dereferencing `audio->master`.\n4. Wine starts debugger handling. Only afterward the log contains **86** console-font errors and **85** unhandled divide-by-zero notices. These are a diagnostic failure cascade; counting or classifying the most frequent message would target the wrong primary blocker.\n5. The application log only reports startup and a locale warning. It contains no level-render evidence.\n\nThe tagged [Neverball startup source](https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/ball/main.c) calls audio initialization before video initialization and level loading. Its [audio code](https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/share/audio.c) uses `SDL_OpenAudio`. This supports a pre-video audio failure; the exact SDL/XAudio return sequence was not traced in this run.\n\n### Why Doctor loses the diagnosis\n\nThe Wine line says `at address 78441C64` without `0x`; the parser misses it. The already recorded `loaddll` base is never joined to that event. `diagnose` receives only a generic crash with unknown subsystem, not the audio initialization chain. Although the legacy v0 code knows some AUDIO modules, the integrated `FailureEvidence` only admits three failure classes; an AUDIO result would be retained as an unhandled observation and demoted to UNKNOWN. Merely adding another regex would not create an audio candidate.\n\n**Hypothesis/confidence:** audio failure locus **HIGH**; absent audio endpoint/master followed by unchecked failure propagation **HIGH as the leading explanation**, not an observed API-return trace. All frozen runtimes disable CoreAudio, and there is no audio driver/provider action. The secondary font problems may remain after audio progress.\n\n**Gaps:** `MISSING_SIGNAL`/incident attribution, `MISSING_FAILURE_CLASS` in the supported action vocabulary, and `MISSING_PROVIDER`/runtime capability. The richer domain can be preserved without immediately creating a new top-level class. No graphics-output fix is justified by the absence of a window.",
+    "3. S06 — OpenTTD 15.3 x64": "### Expected and observed\n\nExpected: seeded new game with OpenGFX, visible terrain/objects and readable gameplay toolbar/status. Actual: a window titled OpenTTD 15.3, one black-client capture at about 4 s, a crash report, and exit 2 after 6.006 s. It did not remain hung through the 24-second bound.\n\n### Failure chain\n\n1. The crash configuration confirms **OpenGFX.9499** loaded, video driver **win32**, hardware acceleration disabled. `NoSound.2` is the selected sound asset set, not proof that the sound driver is disabled. `opengl32.dll` being loaded does not show that OpenGL rendering was selected.\n2. `xaudio2_8.dll` loads at `0x6ffffc560000`; `mmdevapi` reports no initialized audio driver (`wine.log:232–235`).\n3. AV at `0x6ffffc575a85`, read `0xdc` (lines 236–243), **RVA `0x15a85`**. The application's JSON stack already names `FAudio_INTERNAL_VoiceOutputFrequency → FAudio_CreateSourceVoice → IXAudio2Impl_CreateSourceVoice`.\n4. Later, the same Wine log records a second AV at `0x6ffffe16bc39`, read `0x70` (lines 269–276), matching S04's gdi32 text-sizing locus. It follows the audio crash and is consistent with a crash-report/UI failure; the complete secondary caller stack is unavailable.\n5. The process exits 2. The black frame is evidence of unmet functionality during initialization, not evidence of a wrong rendered scene.\n\nThe tagged [OpenTTD XAudio2 driver](https://raw.githubusercontent.com/OpenTTD/OpenTTD/15.3/src/sound/xaudio2_s.cpp) checks mastering-voice HRESULT before source-voice creation. The matching [Wine 11.0 wrapper](https://raw.githubusercontent.com/wine-mirror/wine/wine-11.0/dlls/xaudio2_7/xaudio_dll.c) discards the underlying FAudio mastering-voice result and returns success. Local FAudio source can return before creating a master when device details are unavailable, while its later source-voice path dereferences that master. This explains why an application checking HRESULT can still proceed into the observed fault. No patch is proposed or applied in this task.\n\nThe minidump exception stream differs from the live log/JSON: thread `0x24`, code `0xc0000025`, address zero. This must be reported as conflicting evidence, not overwrite the corroborated audio stack. The cause of this dump discrepancy is unproven; parsing binary dumps alone does not solve evidence reconciliation.\n\n### Why Doctor loses the diagnosis\n\nThe structured JSON uses `EXCEPTION_ACCESS_VIOLATION` and `stacktrace`; neither is understood by the fatal-text gate/parser. The `.dmp` is accepted as a generic fatal artifact. Existing named symbols and module load ranges are ignored. `xaudio2_8` is also absent from v0's exact AUDIO-module list, and integrated normalization does not support AUDIO as an action class. A font candidate based only on the last exception would address a secondary symptom.\n\n**Hypothesis/confidence:** audio crash and source-voice locus **HIGH**; missing endpoint/master plus discarded FAudio error **HIGH as the leading source-supported chain**. Exact return values require active confirmation. Secondary text fault **HIGH** as an event, **MEDIUM** as crash-UI attribution.\n\n**Frozen space:** no runtime has CoreAudio; no audio provider/configuration action. Existing FreeType candidates may affect the secondary fault but are not established remedies for the first blocker. Gaps mirror S05. This is one shared mechanism across two applications, not two independent fixes.",
+    "4. S07 — GpuTest 0.7.0 x64 / PixMark Piano": "### Expected and observed\n\nExpected: recognizable Piano scene across two captures and nonzero frame/FPS or advancing frame evidence. Actual: initialization stops and the process exits **0 in 1.983 s**, before the first scheduled capture. No crash artifact and no observed child failure exist. Whether a short-lived window appeared cannot be determined from 4-second sampling.\n\n### Failure chain\n\nThe new `_geeks3d_gputest_log.txt` records:\n\n1. Optional OpenCL discovery fails and the GPU monitor finds no GPUs; initialization continues.\n2. **OpenGL renderer init OK**, vsync control available, 153 extensions; Apple M2, OpenGL 2.1 Metal 90.5, GLSL 1.20 (lines 9–16).\n3. Pixel shader compilation rejects a relational operation between `vec3` and `float` (lines 17–25).\n4. Render-thread Piano initialization fails, engine shuts down, process exits (lines 27–29).\n\n[GLSL 1.20 §5.9](https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.1.20.pdf) restricts those relational operators to scalar expressions and specifies separate vector comparison functions. The log establishes a shader-language/compiler-path failure. It does not show the full submitted source or establish whether another implementation, source generator or compiler mode would accept it.\n\n### Why Doctor misses even detection\n\n- The filesystem diff correctly lists the new application log.\n- `ARTIFACT_NAME` admits crash/exception names and `.log` suffixes, but this file ends `_log.txt`; it never becomes a changed candidate artifact for interpretation.\n- Even a discovered plain application log is only tested for a few fatal-crash phrases. Shader errors and terminal initialization failure are outside that predicate.\n- `diagnose` sees stdout plus Wine stderr, both without this functional-error text; it has no compiler/init-event parser.\n- No built-in functional oracle was registered, and exit 0 alone correctly does not earn success. The result is `EXITED_ZERO_UNVERIFIED`, no failure class and UNKNOWN.\n\n**Hypothesis/confidence:** shader compilation failure is **HIGH**. Exact root reason within shader generation/compiler compatibility is **MEDIUM**. Missing OpenCL, the count of extensions, and Wine's missing-Vulkan warning are not established causes. No framebuffer failure or pixel-output corruption was observed.\n\n**Frozen space:** D3D9 backends are not native OpenGL shader fixes. Gaps: `MISSING_SIGNAL`, missing initialization semantics, `ORACLE_LIMITATION`, and `UNSUPPORTED_ACTION_SPACE`. A fundamental Wine limit is **not established**. Finding the failure must not trigger irrelevant D3D9 retries.",
+    "5. S09 — KeePass 2.61.1 managed PE32": "### Expected and observed\n\nExpected: legible main workspace/menus/toolbar; first-run prompts alone would be UNKNOWN. Actual: `fixup_imports_ilonly` reports `mscoree.dll` unavailable; loader reports `c0000135`; exit 53 after 1.336 s. No window or application-created file is recorded. The managed entry point was not reached.\n\n### Failure chain and corrected interpretation\n\n1. The already collected PE fingerprint has `clr_header=true` and the import `mscoree.dll`.\n2. Read-only CLR header decoding yields metadata string `v2.0.50727`, CorFlags `0x9`, ILONLY true, 32BITREQUIRED and 32BITPREFERRED false. This PE32 is not evidence of a native-only x86 requirement or a demonstrated architecture mismatch.\n3. The shipped configuration lists v4.0 and v2.0.50727 with legacy activation policy. Metadata version alone is not a reliable minimum framework version. [KeePass's official Wine instructions](https://keepass.info/help/v2/setup.html) require .NET 4.5 or higher.\n4. Both system32 and syswow64 `mscoree.dll` files exist. The recorded environment explicitly sets `mscoree,mshtml=`; [Wine's documented override syntax](https://raw.githubusercontent.com/wine-mirror/wine/wine-11.0/tools/wine/wine.man.in) disables a DLL with an empty load order.\n5. Wine's `fixup_imports_ilonly` attempts to load mscoree, reports the failure, and cannot install `_CorExeMain` as entry. Neither CLR selection nor managed code execution is evidenced.\n6. Conventional `windows/mono` and `windows/Microsoft.NET` directories are absent and no managed-runtime installation is declared in the catalog. This supports a missing runtime environment but is not an exhaustive proof about every possible host/system Mono location. The immediate disabled-bootstrap blocker is already decisive.\n\n### Why no candidate appears\n\nThe dependency regex recognizes `import_dll Library ... not found` and a particular `LoadLibrary` form, not the IL-only loader message. It falls back to `c0000135`, preserving a useful class with an **empty component list**. Static CLR/import metadata and the known override are not reconciled. `rank_provider_plans` returns immediately for an empty set.\n\nEven with the component parsed, no provider supplies a usable managed environment. v1 providers are reviewed **app-local DLL closures**. They do not provision CLR, version policy, Windows Forms, registration or Wine-Mono activation. Microsoft's [CLR hosting documentation](https://learn.microsoft.com/en-us/dotnet/framework/unmanaged-api/hosting/clrcreateinstance-function) also identifies mscoree as a hosting entry surface, not the entire framework. Removing the override alone is not a demonstrated fix.\n\n**Confidence:** disabled managed bootstrap and missing matching provider **HIGH**; a specific successful .NET/Wine-Mono remedy **unverified**. This is **not a pure diagnosis failure**: `MISSING_SIGNAL`/policy interpretation, `CONFIGURATION_DISABLED_CAPABILITY`, and `MISSING_PROVIDER`/catalog coverage overlap. No fundamental Wine or architecture limit is established.",
+    "6. Process state, windows and functional state": "| Case | Process observation | Window/frame evidence | Functional failure independent of exit? | What is not established |\n|---|---|---|---|---|\n| S04 | Alive at 4/12/20 s, then harness timeout | Eligible but hidden/off-Space; raw visibility null | Yes: application crash handler/dump + AV | Deadlock, blank visible page, dead child |\n| S05 | Alive at 4/12/20 s, then timeout | No eligible window at those samples | Yes: primary unhandled AV | Full child lifecycle, graphics device failure |\n| S06 | Visible at 4 s, exits 2 around 6 s | One black client frame; 3 eligible windows in capture metadata | Yes: audio JSON stack/AV | Sustained black rendering, GPU init failure, hang |\n| S07 | Exits 0 before 2 s | No observation before exit | Yes: fresh shader/init-failure log | No-window-ever, failed device/context creation |\n| S09 | Loader exits 53 before 1.4 s | No sampled window | Yes: managed bootstrap loader failure | GUI hang, rendering failure, architecture mismatch |\n\nAll raw `subprocesses` arrays contain only one observed host process. Polling is best effort, and Wine debugger activity is visible in S05's log despite missing detailed child lifecycles. The arrays are a last-observed PID/parent/command map: no child exit codes, first/last-seen times or guest-to-host mapping. Root-process polling controls the deadline; a detached or short-lived child can be missed. This is a coverage limitation, **not evidence that a launcher-child failure caused these five outcomes**. Wine's default hexadecimal log prefix must not be assumed to be a host PID; distinguish guest thread/process IDs explicitly.\n\n### Do not add PROCESS_ALIVE_BUT_FUNCTIONALLY_FAILED as a root-cause class\n\nS04/S05 support the **state combination** “process alive after a confirmed incident.” They do not support a new shared cause. S07 has the opposite lifecycle and the same unmet functional goal. Represent independent axes instead:\n\n- Process: running / exited / harness-terminated; exit/signal and observation interval.\n- Incident: none observed / confirmed / unresolved, with subsystem and stage.\n- Window observation: observed / absent in a sampled interval / unavailable, with reason.\n- Functional result: PASS / FAIL / UNKNOWN, tied to an independently defined criterion.\n- Candidate coverage: match available / none compatible / unsupported action / insufficient evidence.\n\nA timeout, low CPU, window title, empty screenshot or lack of changes cannot alone promote UNKNOWN to FAIL. Likewise, a removed crash or longer lifetime cannot establish functional PASS.",
+    "7. Why v2 GRAPHICS_OUTPUT did not activate": "There are four separate gates, all relevant to interpreting these results:\n\n1. `doctor/engine.py:135–150` loads graphics backends only when the built-in oracle kind is `graphics`; all five cases have `oracle=null` and `registration.graphics_candidates=[]`. The catalog was frozen, but not loaded into those runs' graphics path. External benchmark captures were not feedback into Doctor.\n2. v2 expects fresh application-produced `graphics-signals.json`, including device/window creation and frame count, plus a registered fixed scene/reference. Unknown apps were not modified to emit this telemetry. No score could honestly be manufactured from their windows.\n3. Even on that path, `classify_graphics` distinguishes GRAPHICS_INIT and UNMEASURABLE from GRAPHICS_OUTPUT. The integrated model demotes unsupported labels to UNKNOWN. Ranking is currently gated on GRAPHICS_OUTPUT and a selected backend.\n4. Available backends declare D3D9 support. GpuTest's observed OpenGL path is not an API match; the games' primary blockers are audio, and OpenTTD reports win32 video with acceleration disabled.\n\nThus the absence of GRAPHICS_OUTPUT here is not evidence that the frozen pixel threshold failed. The controlled v2 image comparison remains useful within its scope.\n\n| Observation kind | BENCH-001 evidence | Honest interpretation |\n|---|---|---|\n| Incorrect rendered output versus valid reference | None of these five | No pixel-quality classification available |\n| No rendering observed | S05; S07 before first capture | Distinguish absent observation from zero presented frames |\n| Failed initialization | S07 shader stage; S05/S06 audio stage; S09 loader stage | Preserve subsystem/stage, not one graphics bucket |\n| Window without useful frame | S06 at one time point | Corroborate with failure chain; blackness is not a root cause |\n| Capture unavailable | S04; S03 control case | Observation failure stays separate from program failure |",
+    "8. Generic signals: value, noise and cost": "Costs are engineering/collection estimates, not measured performance. Collection remains bounded and prefix-scoped; provenance and freshness are required.\n\n| Signal | Existing evidence/coverage | Signal-to-noise and failure risk | Cost / recommendation |\n|---|---|---|---|\n| Root exit, signal, timing | Present; S07 proves exit 0 is insufficient | High for explicit termination, weak for functionality | LOW; retain |\n| Process tree/lifecycle | Sampled PID map; no exits/timestamps | Useful for attribution; absence does not prove no child | MEDIUM; add first/last-seen and provenance before deeper tracing |\n| Loaded modules and bases | Already in +loaddll logs | High for address mapping; import/load does not prove API use | LOW–MEDIUM; normalize existing data |\n| DLL load failures | S09 explicit but unmatched spelling | High when terminal and correlated; optional failed loads can be benign | LOW–MEDIUM; include policy/static PE context |\n| Structured crash text/dump | S04/S06; artifacts can conflict | High for confirmed incidents; first-chance exceptions and corrupted/partial dumps require care | MEDIUM for bounded parsers; defer full debugger/unwinding framework |\n| Fresh application text logs | S07 decisive; currently skipped by filename | High for corroborated terminal init failure; avoid generic “error” keyword rules | MEDIUM; inspect bounded new/changed text by content/type, not app filename |\n| Window count/title/lifetime | Partial root-only data, one external count | Useful observability; title is not success, hidden != absent | MEDIUM; attach observation interval and availability reason |\n| First meaningful frame | Only registered external criteria; no generic meaning detector | High with oracle, low without it; static/black scenes can be valid | HIGH for a generic solution; retain explicit oracles, no universal entropy classifier |\n| CPU activity | Not collected | LOW diagnostic specificity: idle UI, busy loading and deadlock overlap | LOW collection / HIGH inference risk; optional context, not verdict |\n| stderr/Wine debug channels | +seh,+loaddll already sufficient for several misses | Mixed: Vulkan/RPC warnings appear in passing controls too | LOW for current normalization; extra tracing MEDIUM–HIGH volume and perturbation |\n| Filesystem delta | Present; catches S07 log and S04/S06 dumps | Useful freshness anchor; caches/logs/settings are not functional progress | LOW incremental cost using existing inventory |\n| Registry delta | All five have changes; S09 only system.reg | Mostly weak for progress; overrides/install state may be relevant | MEDIUM semantic interpretation; no raw hash-to-success heuristic |\n| Repeated event signatures | S05 debugger cascade; S04 repeated AV | Useful deduplication and ordering; repetition alone is not causality | LOW–MEDIUM; retain counts and earliest fatal event separately |\n| Graphics-init events/API errors | S07 app log; no general API trace | Strong with terminal stage evidence, noisy for fallback attempts | MEDIUM; bounded normalization before any new instrumentation |\n\n**Negative controls matter:** missing-Vulkan and RPC exception messages appear in baseline-compatible S01/S02/S08/S10 too. S07 logs optional OpenCL discovery failure yet proceeds to successful GL initialization. S05's dominant console-font errors occur after its audio AV. Any global `err:`/missing-DLL/flat-frame classifier would create misleading diagnoses.",
+    "9. Minimal shared mechanisms and priority": "Three mechanisms cover the evidence without one class per application:\n\n| Priority / mechanism | Generality | Evidence | Implementation cost | False-positive risk | Potential BENCH-001 impact |\n|---|---|---|---|---|---|\n| **P0 M1 — provenance-preserving incident normalization** | Native crashes, structured reports, loader logs across x86/x64 | Strong: S04/S05/S06 lose existing crash context; S07 fresh text is missed | MEDIUM; full symbolic debugger would be HIGH and is excluded | LOW for explicit fatal facts; MEDIUM for causal ordering | Recover three crash loci; ingest S07 log; avoid secondary-fault misranking |\n| **P1 M2 — initialization requirements versus effective capabilities** | Managed bootstrap, audio endpoint/device startup, shader compilation | Strong: terminal errors and configuration already available in S05/S06/S07/S09 | MEDIUM for diagnosis/coverage reporting; new runtime providers separate HIGH work | MEDIUM; optional components/fallbacks must not be called terminal | Precise “known blocker, no compatible action”; one plausible existing S04 runtime match after M1 |\n| **P2 M3 — orthogonal lifecycle, observability and functional verification** | GUI, games, short-lived tools and launchers | Strong need to separate states; weak evidence for actual child-root causality here | MEDIUM for structured observations; generic functional verifier HIGH and not proposed | LOW if unavailable stays UNKNOWN; HIGH for blind window/CPU heuristics | Honest S04/S05 timeout state, S06 blank-frame context, S07 exit-zero failure; preserve S03/S08 distinctions |\n\nGenerality describes mechanisms, not a claimed number of applications fixed. M1/M2 could produce informative diagnoses for all five; **only S04 has an evidenced relevant existing primary candidate**. No predicted verified-fix percentage is defensible. M3 provides the ability to evaluate progress without false success; it does not repair audio, CLR or shader problems.",
+    "10. Attribution: do not invent a percentage partition": "The categories overlap and no intervention was run. The following are sample coverage counts, **not additive causal percentages**:\n\n| Factor | What the evidence permits |\n|---|---|\n| Diagnosis weakness | 4/5 failures have UNKNOWN class; the fifth loses its component/policy context. Useful class rate remains the historical 1/4 detected. |\n| Knowledge/catalog/action gap | No relevant primary remedy evidenced for 4/5 (audio ×2, native OpenGL, managed runtime). This includes action scope and configured capability, not merely missing recipe text. |\n| Functional verification | 5/5 have no built-in functional oracle; external criteria still establish failure. S03/S08 separately demonstrate observation/automatic-verification gaps. |\n| Experiment execution | 0 candidate retries: effectiveness cannot be measured. Absence of observed execution faults is not proof the executor is sufficient. |\n| Fundamental Wine limitation | 0 proven irreducible incompatibilities. A concrete Wine error-propagation defect and a shader-language boundary are not proof of an unfixable platform limit. |\n\n**Chosen main factor: diagnostic.** The current pipeline has enough raw material to identify several blockers but loses it before matching. A broad architectural rewrite is not supported. However, a diagnosis-only iteration must not promise repairs: audio and managed-runtime capability/action coverage would still be absent, and the shader case has no evidenced candidate. This refines the earlier post-hoc interpretation without changing any historical metric.",
+    "11. Minimal Doctor vNext plan — design only": "**Goal:** preserve and explain failures generically, select only technically compatible actions, and verify functionality independently.\n\n**Architecture:** keep the integrated runner and v0/v1/v2 adapters. Add a small pure normalization layer and explicit diagnostic/coverage details to existing records; do not build a second orchestration engine. Future schema changes must remain backward-readable for old reports.\n\n**Tech stack:** existing Python/C++ CLI bridge, static PE inspection, current Wine logs and macOS capture helper. No LLM dependency, remote fixer or new package is needed for the first diagnostic tranche.\n\n```mermaid\nflowchart LR\n  S[Existing logs, deltas, process and window observations] --> N[Bounded normalization with source references]\n  N --> F[Incident: domain, stage, confidence and causal order]\n  F --> C[Requirements matched against effective capabilities]\n  C -->|compatible action| E[Existing isolated experiment runner]\n  C -->|no supported action| U[Explain gap; preserve UNKNOWN outcome]\n  E --> V[Independent functional oracle and existing comparison]\n```\n\n### Signal → Normalization\n\nProposed new `doctor/signals.py`: pure parsers over bounded bytes/JSON supplied by the collector; no subprocess launch, payload installation or network lookup. Preserve source path/hash and line/byte range, run freshness, guest architecture, exception code/IP, module base/RVA, and whether the source is a live log, application report or dump. A path may locate evidence but cannot be a rule keyed to application identity. Bound data before reading; do not trust executable-supplied paths outside the clone.\n\nStart with already present module-load records, fatal event forms and structured stack/module fields. Normalize multiple formats by their structure. Keep contradictory sources and secondary incidents; never silently choose the last or most frequent error. Symbolication is optional enrichment using a declared, versioned tool path and matching module architecture; a stable module/RVA is useful when symbols are unavailable. No full debugger is necessary for this milestone.\n\n### Normalization → Failure model\n\nProposed `doctor/diagnosis.py`: consume normalized facts plus existing PE/environment evidence. Record domain, stage, observed failure status, confidence, unmet requirement and competing explanation. Keep the existing top-level failure/outcome vocabulary initially; unsupported domains can carry detailed evidence under UNKNOWN. Do not lose an AUDIO or shader-init diagnosis just because no action class exists.\n\nRequire a terminal error or independent failed criterion before treating a subsystem message as a functional failure. Mark first-chance/recovered exceptions, optional-library failure, missing capture and unsupported observation separately. S07 demonstrates a graphics pipeline **shader stage** failure after successful context/renderer initialization, not a device-creation failure.\n\n### Failure model → Candidate matching\n\nExtend the existing matcher only to consume explicit requirements and report rejection/coverage reasons: evidence insufficient, capability disabled by current policy, provider absent, architecture/API mismatch, or action type unsupported. Reuse current ranking and provider closure checks when requirements fit.\n\nFor managed code, reconcile PE CLR metadata, activation configuration, effective DLL overrides and declared installed runtime capability. Do not equate an existing mscoree file with a working CLR or an arbitrary mscoree DLL payload with a complete installation. For audio, distinguish compiled support, loadable driver, endpoint availability and successful initialization. For graphics, use the observed API and stage, never the application's game/demo label.\n\nProvider expansion is a separate reviewed stage after confirmation, with source/license/hash and installation/verification semantics. It must not be smuggled into the parser milestone or implemented as these five applications' recipes.\n\n### Candidate → Experiment\n\nPreserve `doctor/isolation.py`, cloning, source fingerprints, bounded retry budgets, prefix-scoped cleanup and no production promotion. Preserve v0 runtime capability ranking, v1 DLL closure/architecture checks, and the existing experiment/outcome records. Keep `awiline run` and GUI paths unchanged.\n\n### Experiment → Verification\n\nRetain byte oracles and v2's registered fixed-scene scoring/capture thresholds unchanged within their existing scope. Preserve capture-unavailable behavior. Add explicit lifecycle/functional state without translating “still alive”, “no new crash”, or “black pixels” into success.\n\nWhere the application stays open, success needs a registered milestone and explicit planned termination semantics; a harness timeout is not itself that milestone. Where only a blocker disappears, report progress with its limited scope and require the functional oracle for VERIFIED_SUCCESS. Exact comparison behavior must be specified and tested before the next freeze; do not silently alter the old study's outcomes.",
+    "12. Next implementation order and validation plan": "This section is a handoff plan only. Implementation and active experiments are not authorized by this task. BENCH-001 is now a **training/regression set**, never fresh evidence of generalization.\n\n### Step 1 — offline incident fixtures and M1\n\nFuture files: create `doctor/signals.py`; extend `tests/scripts/test_doctor_subsystem.py`; create a separate `tests/fixtures/doctor-diagnostics/` collection copied from or reduced from immutable evidence. Record provenance; do not edit the originals.\n\n- [ ] Add independent fixtures for x64 `Faulting IP` plus module table, Wine AV without a `0x` prefix plus module load base, structured JSON stack, empty/contradictory dump metadata, and primary AV followed by debugger faults.\n- [ ] Assert S04 module/RVA and text domain; S05/S06 audio locus and incident order; no promotion of debugger-font messages to primary cause.\n- [ ] Rename executable/report filenames, relocate clone roots, change ASLR bases while preserving RVAs, and reorder unrelated diagnostic lines. Expected diagnosis must be invariant. These tests detect app/hash/path recipes.\n- [ ] Add counterexamples: handled first-chance AV, empty/partial dump, stale shipped log, binary content, huge file, path escape and duplicate repeated events. No invented certainty or unbounded reads.\n- [ ] Implement the smallest normalizer and integrate through `doctor/engine.py`; retain raw legacy records. Run the existing Python test file with `PYTHONDONTWRITEBYTECODE=1 python3 tests/scripts/test_doctor_subsystem.py` and existing v0/v1/v2 pure tests; inspect their actual assertions rather than claim runtime certification.\n\n### Step 2 — M2 diagnosis and coverage, without providers\n\nFuture files: create `doctor/diagnosis.py`; extend `doctor/models.py`, `doctor/engine.py`, `doctor/manifests.py` only where necessary; retain legacy scripts as reference/regression mechanisms.\n\n- [ ] S07 fixture: renderer OK → shader error → terminal init failure → exit 0 yields known functional failure/domain-stage evidence, with no D3D9 candidate.\n- [ ] Counterexample: shader compile error followed by successful fallback and a passed independent criterion must not be treated as terminal failure solely because of the error line. Optional OpenCL discovery failure alone is not a required dependency.\n- [ ] S09 fixture: CLR header/import + existing DLL + disabling override yields managed-bootstrap-disabled detail and named component. Keep MISSING_DEPENDENCY for compatibility, with reason-specific coverage; do not suggest copying a DLL.\n- [ ] Counterexamples: ordinary native dependency, CLR-looking filename without CLR metadata, PE32 IL-only with no 32-bit requirement, unknown runtime installation state, incompatible API/architecture provider. Missing evidence must remain unknown.\n- [ ] Audio fixtures: failed driver initialization + corroborated XAudio crash yields audio-init failure; warning followed by successful fallback does not. Assert no audio candidate with the frozen three runtimes.\n- [ ] Keep existing outcomes backward-readable and zero changes to ordinary Awiline run/GUI behavior.\n\n### Step 3 — M3 lifecycle/verification contract\n\nFuture files: evolve existing v1 observation integration in `doctor/engine.py`/`doctor/models.py`; change `scripts/doctor-capture-window.swift` only if interval/availability metadata cannot be preserved by the adapter. Do not duplicate v2 image scoring.\n\n- [ ] Unit fixtures distinguish process-running-after-crash, exit-zero-functional-failure, user/registered termination, harness timeout, hidden window and unavailable capture.\n- [ ] Add a synthetic timeline of child failure while launcher lives, detached child and very short child. Label sampling gaps honestly. These are prospective tests, not claims that BENCH-001 exhibited them.\n- [ ] Preserve S03 as unobserved and S08's external success versus raw Doctor UNKNOWN when replaying the historical records. Retrospective interpretation is separate from the sealed report.\n- [ ] Assert that missing screenshots, low CPU, unchanged files and flat images cannot alone trigger fix selection or VERIFIED_SUCCESS.\n\n### Step 4 — separately authorized active validation\n\nOnly after explicit permission for the experiments below: use new temporary prefixes and a new output namespace, record every run/condition, and retain historical S04/S05/S06/S07/S09 as internal regressions. No active validation may write into BENCH-001.\n\nExpected **diagnostic** internal targets: recover S04 font incident; recover primary audio incidents in S05/S06 despite secondary faults; recognize S07's terminal shader failure at exit 0; report S09's disabled bootstrap and absent matching capability. Target all five informative diagnoses with no false success. This is a training-set acceptance target, not a predicted repair rate.\n\nRe-run ordinary CTest, Doctor v0/v1/v2 regressions and TrackMania preflight only during that later implementation/validation phase. This task does not execute or recertify them.\n\n### Step 5 — freeze vNext, then select AWILINE-BENCH-002\n\n- Freeze a new commit, CLI, normalized schema/rules, toolchain/symbol tools, candidate/runtime/provider catalogs, thresholds, budgets, capture policy and oracle definitions **before selecting program identities**.\n- Preregister a new entirely held-out set, distribution and independently checkable criteria. Select no BENCH-002 identities now. Do not reuse these five or any v0/v1/v2/training identities as held-out.\n- Report both frozen class/outcome metrics and richer diagnosis/coverage metrics. Predefine the useful-diagnosis denominator so adding labels cannot inflate it after results.\n- Proposed operational acceptance gates, to finalize before selection: no false VERIFIED_SUCCESS or source-bottle mutation; all negative synthetic controls retained; useful actionable diagnosis in at least 70% of confirmed failed baselines; meaningful progress in at least two failed programs with different mechanisms, including at least one independently verified fix; no selected regression/irrelevant recommendation in a ten-case pilot. If there are fewer than three confirmed failed baselines, report insufficient repair evidence rather than change the sample after seeing outcomes.\n- Keep candidate/experiment budgets fixed across programs. Seal all raw results and preregistered metrics before further post-hoc work. No repair tuning between samples.\n\nThese gates define an engineering decision for the next study, not statistical proof that two different small purposive samples are directly comparable. A diagnostic-only release can improve explanation coverage while still failing to demonstrate repair generalization.",
+    "13. What not to build": "- No executable-name, hash or path-based recipes; no app-specific sound flags as Doctor rules.\n- No generic PROCESS_ALIVE_BUT_FUNCTIONALLY_FAILED class replacing causal evidence.\n- No rule that every `err:`, failed optional DLL load, timeout or black screenshot means a repairable graphics failure.\n- No global Vulkan/DXVK retry for any game, and no assumption that a loaded graphics DLL proves active backend use.\n- No single-DLL “.NET provider”; no automatic network fix lookup/LLM dependency inside Doctor.\n- No universal semantic frame recognizer, full debugger/unwinder or complete process tracing platform for this first tranche.\n- No wholesale architecture rewrite, production-bottle changes or retrospective edits to BENCH-001.\n- No claims of successful repairs from the hypotheses in this document.",
+    "14. ACTIVE EXPERIMENTS REQUIRED": "Read-only analysis is complete. The following would distinguish remaining hypotheses; **none was run, and work stops here after the report**.\n\n| Experiment requiring separate authorization | Controlled comparison | Evidence to collect / decision |\n|---|---|---|\n| **E1: text/font trigger** | S04 in new clones, baseline versus existing FreeType runtime only; same document and visible desktop | Font/cache incident and registered PDF criterion. Determine blocker removal versus complete function; keep secondary issues. |\n| **E2: shared audio chain** | Synthetic XAudio2 2.7/2.8 initialization on baseline; then a separately built/reviewed audio-capable runtime with other capabilities held constant | Driver/endpoint enumeration, mastering/source-voice HRESULTs and first fault. Test whether ignored mastering failure explains both game crashes. Do not patch Wine first. |\n| **E2b: internal game regression after E2** | S05/S06 on matched audio conditions, unchanged app arguments/assets; separate font condition only if needed | Primary audio blocker, subsequent text failures, independently observed gameplay milestone. Audio-off application flags would only be explicit experimental controls, not generic repairs. |\n| **E3: native GL shader compatibility** | Minimal extracted/reconstructed failing operation under the observed GLSL/context, then a compliant control; alternative backend only if it truly supports native OpenGL | Exact submitted shader, compiler/linker logs, API/context versions and whether a meaningful frame is reached. This tests shader validity/driver tolerance, not D3D9 translation. |\n| **E4: managed activation** | New clone with current override versus only mscoree enabled; then a separate verified managed-runtime environment, one change at a time | Distinguish disabled bootstrap from absent CLR, version/Windows Forms requirements and actual main-window criterion. No expectation that removing the override alone succeeds. |\n| **E5: prospective observation validation** | Synthetic native parent/child, handled crash, delayed frame, static valid scene and exit-zero failure | Verify sampling/attribution/functional state and measurement overhead. No claim these patterns were all observed in BENCH-001. |\n\nPrerequisites for every active run: explicit future authorization, registered hypothesis/conditions/budget/oracle, known source/license of any added component, explicit temporary WINEPREFIX, and a new evidence location. These are proposed experiments, not commands issued by this task.",
+    "Final read-only verification": "- Evaluator seal and all **55,365** frozen inventory entries: **PASS**.\n- Raw-results seal and all **47,379** inventory entries: **PASS**.\n- Registration seal, 14 direct inputs and **23,729** prefix entries: **PASS**.\n- Original judgment/metrics seal: **PASS**; historical results unchanged.\n- All **50** specifically referenced evidence-file hashes: **PASS**.\n- Git comparison against `9a35cb5`: no tracked Doctor/product/benchmark artifact changes. Only the two new postmortem files are present; HEAD remains `9a35cb5`.\n- Document/JSON consistency, local links and whitespace: **PASS**.\n- Windows/Wine invocations, sample reruns, active experiments and implementation changes in this task: **0**.",
+    "Final answer": "The main limitation is **diagnostic**, with substantial **knowledge/catalog and effective-configuration gaps** that would remain after better classification. Existing raw data already reveals three crash loci, a terminal shader failure and a managed-loader blocker; Doctor discards or cannot combine that data. There is no evidence requiring a new orchestration architecture or proving a fundamental Wine ceiling. The next step is a small normalization/diagnosis layer and honest capability/verification reporting, followed by separately authorized validation — not immediate fixes for these five programs."
+  },
+  "verification": {
+    "status": "PASS",
+    "checked_at": "2026-09-25T11:35:50.640081+00:00",
+    "evaluator_seal_and_inventory": true,
+    "evaluator_entries": 55365,
+    "raw_seal_and_inventory": true,
+    "raw_entries": 47379,
+    "registered_inputs_unchanged": true,
+    "registered_direct_inputs": 14,
+    "registered_prefix_entries": 23729,
+    "assessment_seal_unchanged": true,
+    "referenced_evidence_hashes_checked": 50,
+    "git_head": "9a35cb5",
+    "historical_tracked_files_unchanged": true,
+    "code_changes": 0,
+    "windows_wine_invocations": 0,
+    "new_artifacts": [
+      "docs/research/AWILINE_DOCTOR_BENCH001_POSTMORTEM.md",
+      "docs/research/doctor-bench001-postmortem.json"
+    ]
+  },
+  "markdown_sha256": "6c7ea84cb38e74208a0a6708f2a68836e72fabf884605e5ea97f364bc89dbb30"
+}
