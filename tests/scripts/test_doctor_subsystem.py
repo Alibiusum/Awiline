@@ -64,7 +64,7 @@ class ContractTests(unittest.TestCase):
         m=self.m
         result=m.ExperimentResult(baseline=self.run_record(),outcome=m.Outcome.UNKNOWN)
         serialized=json.loads(json.dumps(m.to_dict(result)))
-        self.assertEqual(serialized['schema_version'],1)
+        self.assertEqual(serialized['schema_version'],2)
         self.assertEqual(serialized['outcome'],'UNKNOWN')
         self.assertEqual(serialized['baseline']['environment_before']['sha256'],'abc')
 

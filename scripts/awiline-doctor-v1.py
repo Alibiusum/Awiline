@@ -325,11 +325,28 @@ def stop_prefix_server(server, env):
             result.check_returncode()
 
 
-def execute(runtime, prefix, executable, sandbox, arguments, timeout):
+def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observer=None, diagnostics=False):
     env = isolated_env(sandbox)
-    before = environment_fingerprint(prefix, runtime, OVERRIDES)
+    overrides = dict(OVERRIDES)
+    if diagnostics:
+        overrides['WINEDEBUG'] += ',+pid,+mmdevapi,+xaudio2'
+        env.update(overrides)
+    before = environment_fingerprint(prefix, runtime, overrides)
     write_json(sandbox / 'environment-before.json', before)
     before_files = tree_inventory(prefix / 'drive_c', prefix)
+    diagnostic_files_before = {}
+    if diagnostics:
+        hashed_bytes, hashed_files = 0, 0
+        # Appended legacy logs must not reintroduce a previous run's failures.
+        for relative in before_files:
+            path = prefix / 'drive_c' / relative
+            if path.suffix.lower() in ('.txt','.log','.json','.xml') and path.is_file():
+                size = path.stat().st_size
+                measurable = size <= 2_000_000 and hashed_bytes + size <= 12_000_000 and hashed_files < 64
+                diagnostic_files_before[relative] = {'size':size, 'sha256':sha256_file(path) if measurable else None}
+                if measurable:
+                    hashed_bytes += size
+                    hashed_files += 1
     roots = [prefix / 'drive_c', sandbox / 'external']
     before_artifacts = v0.artifact_snapshot(roots)
     pe = analyze_pe(executable)
@@ -344,6 +361,8 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout):
             process_observation(process.pid, processes)
             next_window = start + 4
             while process.poll() is None and time.monotonic() - start < timeout:
+                if observer:
+                    observer(process.pid, time.monotonic() - start)
                 try: process.wait(timeout=0.25)
                 except subprocess.TimeoutExpired:
                     process_observation(process.pid, processes)
@@ -366,12 +385,27 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout):
     changed = v0.changed_artifacts(before_artifacts, v0.artifact_snapshot(roots))
     crashes = []
     for path in changed + [stderr]:
-        content = path.read_text(errors='replace')[:2_000_000]
+        offset = 0
+        if diagnostics and prefix / 'drive_c' in path.parents:
+            previous = diagnostic_files_before.get(str(path.relative_to(prefix/'drive_c')))
+            if previous:
+                if previous['sha256'] is None:
+                    continue
+                with path.open('rb') as stream:
+                    old_part = stream.read(previous['size'])
+                if hashlib.sha256(old_part).hexdigest()==previous['sha256']:
+                    offset = previous['size']
+        with path.open('rb') as stream:
+            stream.seek(offset)
+            content = stream.read(2_000_000).decode('utf-8',errors='replace')
         pattern = v0.UNHANDLED_WINE_TEXT if path == stderr else v0.FATAL_TEXT
         if pattern.search(content) or path.suffix.lower() in {'.dmp', '.mdmp'}:
-            crashes.append(v0.parse_crash_artifact(path, wine.parent))
+            crash = v0.parse_crash_artifact(path, wine.parent, text=content)
+            if offset:
+                crash['byte_offset'] = offset
+            crashes.append(crash)
     failure = diagnose(stderr.read_text(errors='replace') + '\n' + stdout.read_text(errors='replace'), pe, crashes)
-    after = environment_fingerprint(prefix, runtime, OVERRIDES)
+    after = environment_fingerprint(prefix, runtime, overrides)
     write_json(sandbox / 'environment-after.json', after)
     after_files = tree_inventory(prefix / 'drive_c', prefix)
     record = {'schema_version': 1, 'executable_fingerprint': pe, 'runtime_capabilities': runtime,
@@ -384,7 +418,8 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout):
               'window_visible': observed['visible'] if observed else None,
               'window_titles': observed['titles'] if observed else None,
               'subprocesses': list(processes.values()), 'subprocess_observation': 'sampled; short-lived children may be missed',
-              'stdout': str(stdout), 'wine_log': str(stderr)}
+              'stdout': str(stdout), 'wine_log': str(stderr), 'effective_environment': overrides,
+              'diagnostic_files_before': diagnostic_files_before}
     record['outcome'] = 'FAILED' if crashes or failure['failure_class'] == 'MISSING_DEPENDENCY' or exit_code not in (0, None) else (
         'EXITED_ZERO_UNVERIFIED' if exit_code == 0 else 'RUNNING_UNVERIFIED')
     write_json(sandbox / 'run.json', record)

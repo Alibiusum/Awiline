@@ -33,7 +33,7 @@ def main(argv=None):
     source.add_argument('--bottle')
     parser.add_argument('--catalog', type=Path)
     parser.add_argument('--baseline', help='runtime id, or graphics backend id with a graphics oracle')
-    parser.add_argument('--oracle', type=Path, help='registered stdout_bytes or fixed-scene graphics JSON')
+    parser.add_argument('--oracle', type=Path, help='registered stdout_bytes, graphics or window_image JSON')
     parser.add_argument('--app-root', type=Path, help='dedicated companion-files folder for a standalone EXE')
     parser.add_argument('--output', type=Path, help='new directory for machine-readable report and evidence')
     parser.add_argument('--timeout', type=float, help='process bound in seconds (maximum 120; graphics uses fixed 60)')
@@ -50,7 +50,7 @@ def main(argv=None):
         return 2
     print(json.dumps({'outcome': result.outcome.value, 'completed': result.completed, 'report': str(output.resolve() / 'report.json'),
                       'failure_class': result.baseline.failure.failure_class if result.baseline else 'UNKNOWN',
-                      'selected': result.selected, 'errors': result.errors}))
+                      'candidate_status': result.candidate_status, 'selected': result.selected, 'errors': result.errors}))
     if any(e.startswith('Cancelled') for e in result.errors):
         return 130
     return 0 if result.completed and not result.errors else 2

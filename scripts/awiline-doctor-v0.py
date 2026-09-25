@@ -212,8 +212,9 @@ def symbolize(module, runtime_address, mapped_base, build_directory):
     return "" if symbol in {"", "??"} else symbol
 
 
-def parse_crash_artifact(path, build_directory):
-    text = path.read_text(errors="replace")[:2_000_000]
+def parse_crash_artifact(path, build_directory, *, text=None):
+    if text is None:
+        text = path.read_text(errors="replace")[:2_000_000]
     exception = "access_violation" if re.search(r"access violation|page fault", text, re.I) else "fatal_exception"
     address_match = re.search(r"(?:Occured at address|at address)\s+0x([0-9A-Fa-f]+)", text, re.I)
     address = int(address_match.group(1), 16) if address_match else None

@@ -18,6 +18,7 @@ from .engine import code_identity, infer_source, run_program
 from .legacy import engine
 from .manifests import load_catalog, load_oracle
 from .models import to_dict
+from .incidents import symbol_tools
 
 
 def seal(data):
@@ -83,7 +84,26 @@ def host_identity():
     return {'architecture': platform.machine(), 'macos': platform.mac_ver()[0],
             'os_build': subprocess.run(['/usr/bin/sw_vers', '-buildVersion'], capture_output=True, text=True, check=True).stdout.strip(),
             'python': sys.version, 'interpreter': str(Path(sys.executable).resolve()),
-            'environment': {k: os.environ.get(k) for k in ('PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'LC_MESSAGES', 'DISPLAY')}}
+            'environment': {k: os.environ.get(k) for k in ('PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'LC_MESSAGES', 'DISPLAY')},
+            'symbol_tools':symbol_tools()}
+
+
+def symbol_tool_dependencies():
+    pending=[Path(p) for p in symbol_tools().values() if p]
+    files=set()
+    while pending:
+        path=pending.pop().resolve(strict=True)
+        if path in files:
+            continue
+        files.add(path)
+        linked=subprocess.run(['/usr/bin/otool','-L',str(path)],capture_output=True,text=True,timeout=10,check=True)
+        for line in linked.stdout.splitlines()[1:]:
+            value=line.strip().split(' (compatibility')[0]
+            if value.startswith('/') and not value.startswith(('/usr/lib/','/System/Library/')):
+                pending.append(Path(value))
+            elif value.startswith('@'):
+                raise ValueError('Unresolved symbol tool library; explicitly resolve before freeze: '+value)
+    return list(files)
 
 
 def runtime_dependencies(builds):
@@ -145,6 +165,7 @@ def freeze(root, catalog_path, output):
              root / 'src/cli', root / 'src/process', root / 'src/main.cpp', root / 'CMakeLists.txt']
     files += [root / p for p in code_identity(root)]
     files += [root / '.awiline-dev/build/awiline-mvp/awiline']
+    files += symbol_tool_dependencies()
     for key in ('providers_root', 'graphics_catalog', 'capture_tool'):
         if catalog.get(key):
             files.append(Path(catalog[key]))
@@ -159,7 +180,7 @@ def freeze(root, catalog_path, output):
             files += [Path(f['path']) for f in backend['required_files'] + backend.get('install_files', [])]
     # Freeze Python stdlib and optional capture dependencies, without installing any.
     files += [Path(sys.executable).resolve(), Path(os.__file__).resolve().parent]
-    if catalog.get('graphics_catalog'):
+    if catalog.get('graphics_catalog') or catalog.get('capture_tool'):
         for name in ('PIL', 'numpy'):
             spec = importlib.util.find_spec(name)
             if spec is None:
@@ -227,7 +248,7 @@ def register(lock, digest, suite_path, output):
             if oracle and oracle['kind'] == 'graphics':
                 raise ValueError('graphics cases must preregister their baseline backend')
             case['baseline_id'] = runtime_id or lock['catalog']['default_runtime']
-        if oracle and oracle['kind'] == 'graphics':
+        if oracle and oracle['kind'] in ('graphics','window_image'):
             inputs.append(Path(oracle['reference']))
     registered = {'schema_version': 1, 'lock_seal': digest, 'suite': suite, 'inputs': inventory(inputs), 'prefix_inputs': inventory(prefix_inputs, False),
                   'created_at': datetime.now(timezone.utc).isoformat()}

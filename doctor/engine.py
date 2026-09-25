@@ -10,6 +10,10 @@ from .isolation import contains, fingerprint, make_seed, stage_source
 from .legacy import engine as legacy
 from .manifests import load_catalog, load_oracle, runtime_manifests, runtime_record
 from .models import Candidate, EnvironmentFingerprint, ExperimentResult, FailureEvidence, Outcome, RunRecord, compare, to_dict
+from .models import Incident
+from .capabilities import clr_metadata, effective_capabilities
+from .incidents import collect_sources, normalize_sources, primary_failure, process_incidents, symbol_tools
+from .processes import reap_detached
 
 
 def write_report(output, result):
@@ -39,7 +43,7 @@ def infer_source(executable, source, bottle, root):
     return source, runtime_id
 
 
-def normalized(raw, output, oracle=None, graphics=False):
+def normalized(raw, output, oracle=None, graphics=False, verification=None, executable=None):
     if graphics:
         failure = raw['loader_failure'] if raw['classification'] == 'MISSING_DEPENDENCY' else {
             'failure_class': raw['classification'], 'evidence': [{'graphics_classification': raw['classification']}], 'missing_components': []}
@@ -73,11 +77,45 @@ def normalized(raw, output, oracle=None, graphics=False):
                                    'scope': 'exact bytes from the registered invocation'}
     if not oracle:
         record.limitations.append('No functional oracle; process exit and blocker removal cannot verify success.')
+    if verification:
+        record.verification = verification
+    if executable and pe.get('clr_header'):
+        record.executable = {**pe, 'clr_metadata': clr_metadata(executable)}
+    sources, notes = collect_sources(raw)
+    record.limitations.extend(notes)
+    record.artifacts['ingested_sources'] = [{'path': s['path'], 'origin': s['origin'],'byte_offset':s['byte_offset']} for s in sources]
+    record.artifacts['cleanup'] = str(output/'cleanup.json')
+    record.artifacts['fresh_files'] = raw.get('new_artifacts', [])
+    record.incidents = normalize_sources(sources, pe=record.executable, runtime=runtime,
+                                        oracle_passed=record.verification.get('status') == 'PASS')
+    primary = primary_failure(record.incidents)
+    # Preserve the existing v0/v1/v2 evidence adapters where no stronger incident exists.
+    if primary is None and not any(i.terminal for i in record.incidents) and evidence.failure_class != 'UNKNOWN':
+        capability = {'TEXT_FONT':'TEXT_RASTERIZER','MISSING_DEPENDENCY':'DLL_PROVIDER','GRAPHICS_OUTPUT':'GRAPHICS_RENDERER'}.get(evidence.failure_class)
+        primary = Incident('legacy', evidence.failure_class, 'legacy_adapter', str(output/'run.json'), 0,
+                           json.dumps(evidence.observations)[:4096], terminal=True, causal_role='PRIMARY',
+                           required_capability=capability)
+        record.incidents.append(primary)
+    if primary:
+        record.primary_incident = primary.id
+        record.failure.failure_class = primary.category
+        record.failure.observations.append({'primary_incident': primary.id, 'evidence_ref': primary.evidence_ref})
+        # Stable across ASLR and variants of a caught/uncaught representation.
+        record.failure.signatures = ['%s:%s:%s!%s'%(primary.category,primary.required_capability,primary.module or '',primary.symbol or primary.rva or primary.stage)]
+        if primary.category != 'MISSING_DEPENDENCY':
+            record.failure.missing_components = []
+    elif any(i.terminal for i in record.incidents):
+        record.failure.failure_class = 'UNKNOWN'
+        record.failure.signatures = ['unresolved-terminal-incident']
+        record.limitations.append('Terminal evidence exists but causal attribution is unresolved.')
+    record.incidents += process_incidents(raw, len(record.incidents))
+    overrides = raw.get('effective_environment', runtime.get('graphics_backend',{}).get('environment',legacy(1).OVERRIDES)).get('WINEDLLOVERRIDES','')
+    record.effective_capabilities = effective_capabilities(runtime, output/'prefix', record.executable, overrides, record.incidents)
     legacy(1).write_json(output / 'record.json', to_dict(record))
     return record
 
 
-def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend):
+def _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend):
     """Only observed evidence and manifest capabilities enter this decision."""
     v1 = legacy(1)
     if baseline.failure.failure_class == 'MISSING_DEPENDENCY':
@@ -87,7 +125,8 @@ def candidates_for(baseline, source, relative, catalog, manifests, providers, ba
         if not eligibility['supported']:
             return [], [eligibility]
         plans = v1.rank_provider_plans(failure, baseline.executable['architecture'], providers)
-        return [Candidate('provider:' + '+'.join(p['provider_ids']), 'provider', 'Observed missing DLLs with a complete compatible provider closure', payload=p) for p in plans[:1]], []
+        return [Candidate('provider:' + '+'.join(p['provider_ids']), 'provider', 'Observed missing DLLs with a complete compatible provider closure',
+                          changes={'DLL_PROVIDER':{'before':'MISSING','planned':'AVAILABLE','components':p['components']}}, payload=p) for p in plans[:1]], []
     if baseline.failure.failure_class == 'TEXT_FONT':
         active = next(m for m in manifests if str(m.wine_path) == baseline.runtime['wine_path'])
         architecture = baseline.executable['architecture']
@@ -100,6 +139,37 @@ def candidates_for(baseline, source, relative, catalog, manifests, providers, ba
             ranked = legacy(2).graphics.rank_graphics_candidates(backend, backends, api, baseline.executable['architecture'], platform.machine())
             return [Candidate(b['id'], 'graphics', 'Observed graphics output failure; compatible API, guest architecture and host', b.get('changes', {}), b) for b in ranked], []
     return [], []
+
+
+def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend):
+    choices, notes = _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend)
+    required = next((i.required_capability for i in baseline.incidents if i.id == baseline.primary_incident), None)
+    required = required or {'TEXT_FONT':'TEXT_RASTERIZER', 'MISSING_DEPENDENCY':'DLL_PROVIDER',
+                           'GRAPHICS_OUTPUT':'GRAPHICS_RENDERER', 'AUDIO_INIT':'AUDIO_ENDPOINTS',
+                           'GRAPHICS_SHADER_COMPILE':'SHADER_COMPILER', 'MANAGED_BOOTSTRAP':'CLR_BOOTSTRAP'}.get(baseline.failure.failure_class)
+    state = baseline.effective_capabilities.get(required,{}).get('state','UNKNOWN')
+    if required == 'TEXT_RASTERIZER' and state in ('AVAILABLE','DISABLED'):
+        choices = []  # A different FreeType build cannot fix an already available/disabled capability by inference.
+    selected = {c.id:c for c in choices}
+    entries = [(m.runtime_id,'runtime',m.features) for m in manifests]
+    entries += [('provider:'+p['id'],'provider',{'provides':p.get('provides',[])}) for p in providers]
+    entries += [(b['id'],'graphics',b.get('changes',{})) for b in backends]
+    # Provider closures carry the full install delta rather than pretending each DLL is independent.
+    for choice in choices:
+        if choice.id not in {e[0] for e in entries}:
+            entries.append((choice.id,choice.kind,choice.changes or choice.payload))
+    for identifier, kind, capabilities in entries:
+        choice = selected.get(identifier)
+        delta = choice.changes if choice else {}
+        notes.append({'id': identifier, 'kind': kind, 'status':'ELIGIBLE' if choice else 'REJECTED',
+                      'required_capability':required, 'effective_state':state,
+                      'reason':choice.reason if choice else 'No validated compatible change for the primary capability (or baseline/already satisfied).',
+                      'capability_delta':delta, 'declared_capabilities':capabilities})
+    if not choices:
+        notes.append({'status': 'UNKNOWN_NO_ACTION' if baseline.failure.failure_class == 'UNKNOWN' else 'NO_VALIDATED_CANDIDATE',
+                      'required_capability':required,'effective_state':state,
+                      'reason':'No validated repair matching primary evidence; no speculative retry.'})
+    return choices, notes
 
 
 def prefer_retry(outcome, current_outcome, retry, previous, kind):
@@ -133,9 +203,14 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         if not isinstance(timeout, (int, float)) or not 0 < timeout <= 120:
             raise ValueError('timeout must be within 0..120 seconds')
         oracle = load_oracle(oracle_path, policy)
+        if oracle and oracle['kind'] == 'window_image':
+            if not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
+                raise ValueError('window oracle requires a local capture tool')
+            if oracle['capture_seconds'][-1] >= timeout:
+                raise ValueError('all window captures must precede the process bound')
         manifests = runtime_manifests(catalog, output / 'version-probe-prefix')
         providers = legacy(1).load_providers(Path(catalog['providers_root'])) if catalog.get('providers_root') else []
-        backends = legacy(2).load_catalog(catalog['graphics_catalog']) if oracle and oracle['kind'] == 'graphics' and catalog.get('graphics_catalog') else []
+        backends = legacy(2).load_catalog(catalog['graphics_catalog']) if catalog.get('graphics_catalog') else []
         backend = None
         if oracle and oracle['kind'] == 'graphics':
             if not backends or not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
@@ -164,6 +239,7 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                                'providers': providers, 'graphics_candidates': backends, 'oracle': oracle, 'timeout_seconds': timeout,
                                'host': {'architecture': platform.machine(), 'macos': platform.mac_ver()[0]},
                                'code_sha256': code_identity(root),
+                               'symbol_tools':{k:{'path':p,'sha256':legacy(1).sha256_file(p)} if p else None for k,p in symbol_tools().items()},
                                'selection_inputs': 'observed failure, PE architecture, runtime/provider/backend capabilities only'}
         if source:
             result.source_before = fingerprint(source, output / 'source-before.json')
@@ -178,18 +254,31 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
 
         def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None):
             run_output = output / identifier
-            if selected_backend:
-                if plan:
-                    raise ValueError('provider mutation combined with graphics backend is not supported')
-                raw = legacy(2).run_graphics(selected_backend, seed, seed / relative, oracle, run_output, Path(catalog['capture_tool']), arguments)
-            else:
-                prefix = legacy(1).clone_prefix(seed, run_output)
-                if plan:
-                    legacy(1).apply_plan(prefix, prefix / relative, plan, providers)
-                raw = legacy(1).execute(selected_runtime, prefix, prefix / relative, run_output, list(arguments), timeout)
-            return normalized(raw, run_output, oracle, bool(selected_backend))
+            observer = None
+            try:
+                if selected_backend:
+                    if plan:
+                        raise ValueError('provider mutation combined with graphics backend is not supported')
+                    raw = legacy(2).run_graphics(selected_backend, seed, seed / relative, oracle, run_output, Path(catalog['capture_tool']), arguments)
+                else:
+                    prefix = legacy(1).clone_prefix(seed, run_output)
+                    if plan:
+                        legacy(1).apply_plan(prefix, prefix / relative, plan, providers)
+                    if oracle and oracle['kind'] == 'window_image':
+                        from .verification import WindowObserver
+                        observer = WindowObserver(oracle, Path(catalog['capture_tool']), run_output)
+                    raw = legacy(1).execute(selected_runtime, prefix, prefix / relative, run_output, list(arguments), timeout,
+                                            observer=observer, diagnostics=True)
+            finally:
+                if (run_output/'prefix').is_dir():
+                    cleanup = reap_detached(run_output/'prefix')
+                    legacy(1).write_json(run_output/'cleanup.json',cleanup)
+            return normalized(raw, run_output, oracle, bool(selected_backend), observer.result() if observer else None,
+                              run_output/'prefix'/relative)
 
         result.baseline = execute('baseline')
+        result.blocker_history.append({'run_id':'baseline','primary_incident':result.baseline.primary_incident,
+                                      'failure_class':result.baseline.failure.failure_class,'signatures':result.baseline.failure.signatures})
         if result.baseline.verified:
             result.outcome = Outcome.VERIFIED_SUCCESS
         else:
@@ -197,7 +286,11 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
             if backend:
                 choices = [c for c in choices if c.kind == 'graphics']
             result.candidates = choices[:policy['max_candidates']]
-            result.limitations.extend(notes)
+            result.candidate_decisions = notes
+            result.candidate_status = 'CANDIDATES_AVAILABLE' if choices else ('UNKNOWN_NO_ACTION' if result.baseline.failure.failure_class == 'UNKNOWN' else 'NO_VALIDATED_CANDIDATE')
+            for note in result.candidate_decisions:
+                if note.get('status') == 'ELIGIBLE' and note['id'] not in {c.id for c in result.candidates}:
+                    note.update(status='BUDGET_EXCLUDED',reason='Relevant candidate exceeds the registered experiment budget.')
             for index, candidate in enumerate(result.candidates):
                 if candidate.kind == 'provider':
                     retry = execute('retry-%d' % index, plan=candidate.payload)
@@ -208,6 +301,12 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                     retry = execute('retry-%d' % index, selected_backend=candidate.payload)
                 result.retries.append(retry)
                 outcome = compare(result.baseline, retry, policy['minimum_progress_seconds'], policy['graphics_progress_delta'])
+                retry.progress_result = {'status': outcome.value, 'baseline':result.baseline.id,
+                                         'previous_blocker':result.baseline.failure.signatures,'current_blocker':retry.failure.signatures}
+                legacy(1).write_json(output/retry.id/'record.json',to_dict(retry))
+                result.blocker_history.append({'run_id':retry.id,'parent_run':'baseline','primary_incident':retry.primary_incident,
+                                              'failure_class':retry.failure.failure_class,'signatures':retry.failure.signatures,
+                                              'transition':outcome.value})
                 result.comparisons.append({'candidate': candidate.id, 'run_id': retry.id, 'outcome': outcome})
                 # Keep the best evidence; measured graphics ties use stable manifest id ordering.
                 previous = next((r for c, r in zip(result.comparisons[:-1], result.retries[:-1]) if c['candidate'] == result.selected), None)

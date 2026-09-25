@@ -1,5 +1,5 @@
 """Shared records and conservative, application-independent outcome rules."""
-from dataclasses import asdict, dataclass, field, is_dataclass
+from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
 import math
 
@@ -13,7 +13,33 @@ class Outcome(str, Enum):
     UNKNOWN = 'UNKNOWN'
 
 
-SUPPORTED_FAILURES = {'TEXT_FONT', 'MISSING_DEPENDENCY', 'GRAPHICS_OUTPUT'}
+SUPPORTED_FAILURES = {'TEXT_FONT', 'MISSING_DEPENDENCY', 'GRAPHICS_OUTPUT',
+                      'AUDIO_INIT', 'GRAPHICS_SHADER_COMPILE', 'MANAGED_BOOTSTRAP'}
+
+
+@dataclass
+class Incident:
+    id: str
+    category: str
+    source: str
+    evidence_ref: str
+    order: int
+    raw_message: str
+    timestamp: object = None
+    process_id: object = None
+    thread_id: object = None
+    parent_id: object = None
+    process: object = None
+    module: object = None
+    address: object = None
+    rva: object = None
+    symbol: object = None
+    confidence: str = 'SUPPORTED'
+    causal_role: str = 'UNKNOWN'
+    required_capability: object = None
+    stage: str = 'unknown'
+    terminal: bool = False
+    contradictions: list = field(default_factory=list)
 
 
 @dataclass
@@ -52,6 +78,23 @@ class RunRecord:
     verification: dict = field(default_factory=lambda: {'status': 'UNAVAILABLE'})
     artifacts: dict = field(default_factory=dict)
     limitations: list = field(default_factory=list)
+    incidents: list = field(default_factory=list)
+    primary_incident: object = None
+    effective_capabilities: dict = field(default_factory=dict)
+    progress_result: dict = field(default_factory=lambda: {'status': 'NO_COMPARISON'})
+
+    @property
+    def process_result(self):
+        status = ('TIMEOUT' if self.timed_out else 'CRASHED' if self.signal is not None else
+                  'EXITED_0' if self.exit_code == 0 else 'EXITED_NONZERO' if self.exit_code is not None else 'UNKNOWN')
+        return {'status': status, 'exit_code': self.exit_code, 'signal': self.signal,
+                'scope': 'root host process; guest child failures are separate incidents'}
+
+    @property
+    def functional_result(self):
+        status = self.verification.get('status')
+        return {**self.verification, 'status': status if status in ('PASS', 'FAIL') else 'UNKNOWN',
+                'oracle_available': bool(self.verification.get('kind'))}
 
     @property
     def failed(self):
@@ -60,8 +103,10 @@ class RunRecord:
 
     @property
     def verified(self):
-        return (self.verification.get('status') == 'PASS' and self.exit_code == 0
-                and not self.timed_out and not self.failed)
+        observed_gui = (self.verification.get('kind') == 'window_image'
+                        and self.verification.get('observation_bound') is True and self.timed_out)
+        return (self.verification.get('status') == 'PASS' and not self.failed
+                and ((self.exit_code == 0 and not self.timed_out) or observed_gui))
 
 
 @dataclass
@@ -75,7 +120,7 @@ class Candidate:
 
 @dataclass
 class ExperimentResult:
-    schema_version: int = 1
+    schema_version: int = 2
     baseline: object = None
     candidates: list = field(default_factory=list)
     retries: list = field(default_factory=list)
@@ -89,11 +134,19 @@ class ExperimentResult:
     limitations: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     completed: bool = False
+    candidate_decisions: list = field(default_factory=list)
+    candidate_status: str = 'NOT_EVALUATED'
+    blocker_history: list = field(default_factory=list)
 
 
 def to_dict(value):
     if is_dataclass(value):
-        return to_dict(asdict(value))
+        result = {f.name: to_dict(getattr(value, f.name)) for f in fields(value)}
+        if isinstance(value, RunRecord):
+            result.update(process_result=value.process_result, functional_result=value.functional_result,
+                          secondary_incidents=[i.id for i in value.incidents if i.causal_role == 'SECONDARY'],
+                          required_capabilities=sorted({i.required_capability for i in value.incidents if i.required_capability}))
+        return result
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, dict):

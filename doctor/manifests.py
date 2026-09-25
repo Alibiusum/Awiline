@@ -69,7 +69,7 @@ def load_oracle(path, policy):
         expected = base64.b64decode(oracle['expected_base64'], validate=True)
         if len(expected) > 1_000_000:
             raise ValueError('stdout oracle exceeds 1 MB')
-    elif kind == 'graphics':
+    elif kind in ('graphics', 'window_image'):
         if oracle.get('fixed_scene') is not True or not oracle.get('source'):
             raise ValueError('graphics oracle requires an attributed fixed scene')
         oracle['reference'] = absolute(oracle['reference'], path.parent)
@@ -80,12 +80,30 @@ def load_oracle(path, policy):
         for key, setting in checks.items():
             if oracle.get(key) != policy[setting]:
                 raise ValueError('oracle differs from catalog policy: ' + key)
-        trigger = oracle.get('capture_trigger', {})
-        for key, setting in {'samples': 'graphics_samples', 'minimum_frames': 'graphics_minimum_frames', 'interval_seconds': 'graphics_interval_seconds'}.items():
-            if trigger.get(key) != policy[setting]:
-                raise ValueError('oracle capture trigger differs from policy')
+        if kind == 'graphics':
+            trigger = oracle.get('capture_trigger', {})
+            for key, setting in {'samples': 'graphics_samples', 'minimum_frames': 'graphics_minimum_frames', 'interval_seconds': 'graphics_interval_seconds'}.items():
+                if trigger.get(key) != policy[setting]:
+                    raise ValueError('oracle capture trigger differs from policy')
+        else:
+            if oracle.get('reference_layout') != 'raw_window' or oracle.get('crop') is not None:
+                raise ValueError('window_image requires raw_window reference coordinates; use explicit regions, not a global crop')
+            times = oracle.get('capture_seconds', [])
+            if (len(times) != 3 or any(isinstance(t,bool) or not isinstance(t,(int,float)) or not math.isfinite(t) or not 1 <= t <= 110 for t in times)
+                    or any(b-a < 1 for a,b in zip(times,times[1:])) or not oracle.get('scope')):
+                raise ValueError('window oracle needs three increasing bounded capture times and explicit scope')
+            if oracle.get('observation_bound') is not True:
+                raise ValueError('window oracle must explicitly permit observation-bound termination')
+            regions = oracle.get('regions', [])
+            if not isinstance(regions,list) or not 1 <= len(regions) <= 8:
+                raise ValueError('window oracle requires 1..8 explicit verification regions')
+            for region in regions:
+                crop=region.get('crop',[])
+                if (not region.get('id') or len(crop)!=4 or any(isinstance(n,bool) or not isinstance(n,int) for n in crop)
+                        or min(crop[:2])<0 or min(crop[2:])<2 or max(crop)>8192):
+                    raise ValueError('invalid verification region')
     else:
-        raise ValueError('only stdout_bytes and graphics oracles are supported')
+        raise ValueError('only stdout_bytes, graphics and window_image oracles are supported')
     return {**oracle, 'kind': kind, 'path': str(path), 'sha256': engine(1).sha256_file(path)}
 
 
