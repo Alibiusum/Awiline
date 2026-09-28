@@ -19,6 +19,7 @@ from .legacy import engine
 from .manifests import load_catalog, load_oracle
 from .models import to_dict
 from .incidents import symbol_tools
+from .benchmark_capture import preflight, capture_assessment
 
 
 def seal(data):
@@ -154,7 +155,7 @@ def runtime_dependencies(builds):
     return [p for p in roots if not any(parent in roots for parent in p.parents)]
 
 
-def freeze(root, catalog_path, output):
+def freeze(root, catalog_path, output, preflight_tool=None):
     if output.exists():
         raise ValueError('lock output already exists')
     catalog = load_catalog(catalog_path)
@@ -166,6 +167,13 @@ def freeze(root, catalog_path, output):
     files += [root / p for p in code_identity(root)]
     files += [root / '.awiline-dev/build/awiline-mvp/awiline']
     files += symbol_tool_dependencies()
+    visual_preflight = None
+    if preflight_tool is not None:
+        if not catalog.get('capture_tool'):
+            raise ValueError('visual preflight requires the existing capture tool')
+        visual_preflight = {'control_tool':str(Path(preflight_tool).resolve(strict=True)),
+                            'capture_tool':catalog['capture_tool']}
+        files += [Path(visual_preflight['control_tool']), root/'scripts/benchmark-control-window.swift']
     for key in ('providers_root', 'graphics_catalog', 'capture_tool'):
         if catalog.get(key):
             files.append(Path(catalog[key]))
@@ -194,6 +202,7 @@ def freeze(root, catalog_path, output):
             'repository_root': str(root), 'catalog': catalog, 'host': host_identity(),
             'git_head': subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip(),
             'code': code_identity(root), 'inventory': inventory(files + dependencies),
+            'visual_preflight':visual_preflight, 'held_out_launches':0,
             'limits': ['One fixed host; external network services are not frozen.',
                        'Trusted local executables only; bottle isolation is not a security sandbox.',
                        'Retain the SHA256 seal separately. Changing code, catalogs or thresholds requires a new study.']}
@@ -225,7 +234,7 @@ def register(lock, digest, suite_path, output):
         if not re.fullmatch('[A-Za-z0-9_-]+', case['id']) or case['id'] in ids:
             raise ValueError('case ids must be unique safe directory names')
         ids.add(case['id'])
-        if set(case) - {'id', 'executable', 'source_prefix', 'app_root', 'baseline_id', 'oracle_path', 'arguments', 'expected_outcome', 'provenance'}:
+        if set(case) - {'id', 'executable', 'source_prefix', 'app_root', 'baseline_id', 'oracle_path', 'arguments', 'expected_outcome', 'provenance', 'visual'}:
             raise ValueError('unsupported suite case fields')
         if not case.get('provenance'):
             raise ValueError('case provenance and held-out selection must be recorded')
@@ -244,6 +253,10 @@ def register(lock, digest, suite_path, output):
             if (source.parent / 'metadata.conf').is_file():
                 inputs.append(source.parent / 'metadata.conf')
         oracle = load_oracle(case.get('oracle_path'), lock['catalog']['policy'])
+        if 'visual' in case and not isinstance(case['visual'],bool):
+            raise ValueError('visual must be a boolean')
+        if (case.get('visual') or (oracle and oracle['kind'] in ('graphics','window_image'))) and not lock.get('visual_preflight'):
+            raise ValueError('visual case requires a frozen control-window preflight')
         if not case.get('baseline_id'):
             if oracle and oracle['kind'] == 'graphics':
                 raise ValueError('graphics cases must preregister their baseline backend')
@@ -271,20 +284,30 @@ def run_suite(lock, digest, registration, registration_seal, output):
     validate_output(output, lock['inventory'], registration['inputs'], registration['prefix_inputs'])
     output.mkdir(parents=True)
     summary = {'schema_version': 1, 'lock_seal': digest, 'registration_seal': registration_seal,
-               'completed': False, 'results': [], 'errors': []}
+               'completed': False, 'results': [], 'errors': [], 'preflights': [], 'sample_launch_attempts':0}
     try:
         for case in registration['suite']['cases']:
             verify(lock, digest)
             assert_inventory(registration['inputs'])
             assert_inventory(registration['prefix_inputs'])
             params = {k: v for k, v in case.items() if k in {'source_prefix', 'app_root', 'baseline_id', 'oracle_path', 'arguments'}}
+            oracle = load_oracle(case.get('oracle_path'), lock['catalog']['policy'])
+            if case.get('visual') or (oracle and oracle['kind'] in ('graphics','window_image')):
+                if not lock.get('visual_preflight'):
+                    raise ValueError('INFRASTRUCTURE_FAILURE: frozen control-window preflight missing')
+                control = preflight(lock['visual_preflight'], output/('preflight-'+case['id']))
+                summary['preflights'].append({'id':case['id'], **control})
+                if control['status'] != 'PASS':
+                    raise ValueError('INFRASTRUCTURE_FAILURE: control-window preflight failed; sample not launched')
+            summary['sample_launch_attempts'] += 1
             result = run_program(case['executable'], repository_root=lock['repository_root'], output=output / case['id'],
                                  catalog_path=lock['catalog']['path'], **params)
             verify(lock, digest)
             assert_inventory(registration['inputs'])
             assert_inventory(registration['prefix_inputs'])
             summary['results'].append({'id': case['id'], 'outcome': result.outcome.value, 'completed': result.completed,
-                                       'report': str(output / case['id'] / 'report.json'), 'errors': result.errors})
+                                       'report': str(output / case['id'] / 'report.json'), 'errors': result.errors,
+                                       'sample_used':True, 'assessment':capture_assessment(result)})
             if any(e.startswith('Cancelled') for e in result.errors):
                 raise KeyboardInterrupt()
             if not result.completed:
@@ -302,6 +325,7 @@ def main(root, argv):
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('freeze', help='seal evaluator and all local payloads; no Windows launches')
     p.add_argument('--catalog', type=Path, required=True);p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--preflight-tool', type=Path, help='native benchmark control binary to freeze for visual cases')
     for name in ('verify', 'register', 'run'):
         p = sub.add_parser(name)
         p.add_argument('--lock', type=Path, required=True);p.add_argument('--seal', required=True)
@@ -313,7 +337,7 @@ def main(root, argv):
     args = parser.parse_args(argv)
     try:
         if args.command == 'freeze':
-            digest = freeze(root.resolve(), args.catalog.resolve(), args.output.resolve())
+            digest = freeze(root.resolve(), args.catalog.resolve(), args.output.resolve(), args.preflight_tool)
             print(json.dumps({'lock': str(args.output.resolve()), 'seal': digest, 'programs_run': 0}))
         else:
             lock = json.loads(args.lock.read_text())
