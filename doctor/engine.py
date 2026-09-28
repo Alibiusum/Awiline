@@ -10,7 +10,7 @@ from .isolation import contains, fingerprint, make_seed, stage_source
 from .legacy import engine as legacy
 from .manifests import load_catalog, load_oracle, runtime_manifests, runtime_record
 from .models import Candidate, EnvironmentFingerprint, ExperimentResult, FailureEvidence, Outcome, RunRecord, compare, to_dict
-from .models import Incident
+from .models import Incident, SUPPORTED_FAILURES
 from .capabilities import clr_metadata, effective_capabilities
 from .incidents import collect_sources, normalize_sources, primary_failure, process_incidents, symbol_tools
 from .processes import reap_detached
@@ -71,9 +71,10 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
         record.environment_after = EnvironmentFingerprint(raw['environment_after'], str(output / 'environment-after.json'))
         if oracle and oracle['kind'] == 'stdout_bytes':
             expected = base64.b64decode(oracle['expected_base64'], validate=True)
-            actual = Path(raw['stdout']).read_bytes()
+            with Path(raw['stdout']).open('rb') as stream:
+                actual = stream.read(len(expected)+1)
             record.verification = {'status': 'PASS' if actual == expected else 'FAIL', 'kind': 'stdout_bytes',
-                                   'oracle_sha256': oracle['sha256'], 'actual_sha256': hashlib.sha256(actual).hexdigest(),
+                                   'oracle_sha256': oracle['sha256'], 'actual_sha256': legacy(1).sha256_file(raw['stdout']),
                                    'scope': 'exact bytes from the registered invocation'}
     if not oracle:
         record.limitations.append('No functional oracle; process exit and blocker removal cannot verify success.')
@@ -82,12 +83,42 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
     if executable and pe.get('clr_header'):
         record.executable = {**pe, 'clr_metadata': clr_metadata(executable)}
     sources, notes = collect_sources(raw)
+    record.limitations.extend(raw.get('diagnostic_notes', []))
     record.limitations.extend(notes)
-    record.artifacts['ingested_sources'] = [{'path': s['path'], 'origin': s['origin'],'byte_offset':s['byte_offset']} for s in sources]
+    record.artifacts['ingested_sources'] = [{k:v for k,v in s.items() if k != 'text'} for s in sources]
     record.artifacts['cleanup'] = str(output/'cleanup.json')
     record.artifacts['fresh_files'] = raw.get('new_artifacts', [])
+    target_pid = raw.get('target_guest_pid')
+    if executable and not target_pid:
+        import re
+        target_name = Path(executable).name.casefold()
+        owners = set()
+        for source in sources:
+            if source.get('origin') != 'wine_log':
+                continue
+            for line in source['text'].splitlines():
+                loaded = re.search(r'Loaded L?"([^"]+)" at', line)
+                from .incidents import ownership
+                pid, _ = ownership(line)
+                if loaded and pid and loaded[1].replace('\\','/').rsplit('/',1)[-1].casefold() == target_name:
+                    owners.add(pid)
+        if len(owners) == 1:
+            target_pid = next(iter(owners))
     record.incidents = normalize_sources(sources, pe=record.executable, runtime=runtime,
-                                        oracle_passed=record.verification.get('status') == 'PASS')
+                                        oracle_passed=record.verification.get('status') == 'PASS',
+                                        failed=record.exit_code not in (0, None) or record.timed_out or bool(record.signal),
+                                        target_process_id=target_pid)
+    from .evidence import open_regular
+    for item in record.incidents:
+        identity = item.details.get('requested_identity')
+        if identity and identity.lower().startswith('c:\\') and raw.get('prefix'):
+            relative = identity[3:].replace('\\', '/')
+            if not Path(relative).is_absolute() and '..' not in Path(relative).parts:
+                try:
+                    with open_regular(Path(raw['prefix'])/'drive_c'/relative) as stream:
+                        item.details['physical_file'] = 'PRESENT'
+                except OSError:
+                    pass
     primary = primary_failure(record.incidents)
     # Preserve the existing v0/v1/v2 evidence adapters where no stronger incident exists.
     if primary is None and not any(i.terminal for i in record.incidents) and evidence.failure_class != 'UNKNOWN':
@@ -98,16 +129,20 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
         record.incidents.append(primary)
     if primary:
         record.primary_incident = primary.id
-        record.failure.failure_class = primary.category
+        if primary.category in SUPPORTED_FAILURES:
+            record.failure.failure_class = primary.category
         record.failure.observations.append({'primary_incident': primary.id, 'evidence_ref': primary.evidence_ref})
         # Stable across ASLR and variants of a caught/uncaught representation.
-        record.failure.signatures = ['%s:%s:%s!%s'%(primary.category,primary.required_capability,primary.module or '',primary.symbol or primary.rva or primary.stage)]
-        if primary.category != 'MISSING_DEPENDENCY':
+        record.failure.signatures = ['%s:%s:%s!%s'%(primary.category,primary.required_capability,primary.module or '',primary.symbol or primary.rva or primary.details.get('exception_type') or primary.details.get('mechanism') or primary.stage)]
+        if record.failure.failure_class != 'MISSING_DEPENDENCY':
             record.failure.missing_components = []
-    elif any(i.terminal for i in record.incidents):
-        record.failure.failure_class = 'UNKNOWN'
+    elif any(i.terminal and i.target_scope != 'CHILD' and i.stage != 'diagnostic-cascade' for i in record.incidents):
         record.failure.signatures = ['unresolved-terminal-incident']
         record.limitations.append('Terminal evidence exists but causal attribution is unresolved.')
+    elif record.failure.failure_class == 'UNKNOWN' and any(i.target_scope == 'CHILD' for i in record.incidents):
+        record.failure.signatures = []
+    if len(record.incidents) >= 512:
+        record.limitations.append('INCOMPLETE_EVIDENCE: incident count limit reached.')
     record.incidents += process_incidents(raw, len(record.incidents))
     overrides = raw.get('effective_environment', runtime.get('graphics_backend',{}).get('environment',legacy(1).OVERRIDES)).get('WINEDLLOVERRIDES','')
     record.effective_capabilities = effective_capabilities(runtime, output/'prefix', record.executable, overrides, record.incidents)
@@ -137,12 +172,56 @@ def _eligible_candidates(baseline, source, relative, catalog, manifests, provide
         api = baseline.graphics.get('graphics', {}).get('api_detected')
         if api:
             ranked = legacy(2).graphics.rank_graphics_candidates(backend, backends, api, baseline.executable['architecture'], platform.machine())
-            return [Candidate(b['id'], 'graphics', 'Observed graphics output failure; compatible API, guest architecture and host', b.get('changes', {}), b) for b in ranked], []
+            return [Candidate(b['id'], 'graphics', 'Observed graphics output failure; compatible API, guest architecture and host', {key:[backend.get('changes', {}).get(key), value] for key,value in b.get('changes', {}).items() if backend.get('changes', {}).get(key) != value}, b) for b in ranked], []
     return [], []
 
 
+REPAIR_CAPABILITIES = {'TEXT_FONT': 'TEXT_RASTERIZER', 'MISSING_DEPENDENCY': 'DLL_PROVIDER',
+                       'GRAPHICS_OUTPUT': 'GRAPHICS_RENDERER'}
+
+
+def candidate_gate(baseline, candidate=None):
+    primary = next((i for i in baseline.incidents if i.id == baseline.primary_incident), None)
+    if any('INCOMPLETE_EVIDENCE' in note for note in baseline.limitations):
+        return False
+    if not (primary and primary.causal_role == 'PRIMARY' and primary.terminal
+            and primary.category == baseline.failure.failure_class
+            and REPAIR_CAPABILITIES.get(primary.category) == primary.required_capability
+            and primary.required_capability and primary.capability_inference == 'KNOWN_REQUIRED'
+            and primary.evidence_ref and not primary.contradictions):
+        return False
+    if candidate is None:
+        return True
+    if candidate.payload.get('validated') is not True:
+        return False
+    delta = candidate.changes
+    if primary.category == 'TEXT_FONT':
+        return candidate.kind == 'runtime' and delta.get('freetype') == [False, True]
+    if primary.category == 'MISSING_DEPENDENCY':
+        change = delta.get('DLL_PROVIDER', {})
+        return candidate.kind == 'provider' and change.get('before') == 'MISSING' and change.get('planned') == 'AVAILABLE' and bool(change.get('components'))
+    renderer = delta.get('renderer')
+    return candidate.kind == 'graphics' and isinstance(renderer, list) and len(renderer) == 2 and renderer[0] != renderer[1]
+
+
+def candidate_status(baseline, choices):
+    if not baseline.primary_incident:
+        return 'NOT_EVALUATED'
+    if choices:
+        return 'CANDIDATE_AVAILABLE'
+    primary = next(i for i in baseline.incidents if i.id == baseline.primary_incident)
+    return 'DIAGNOSED_NO_ACTIONABLE_CAPABILITY' if primary.capability_inference != 'KNOWN_REQUIRED' else 'DIAGNOSED_NO_CANDIDATE'
+
+
 def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend):
-    choices, notes = _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend)
+    if candidate_gate(baseline):
+        choices, notes = _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend)
+        for choice in choices:
+            # Only the existing manifest validators/rankers may stamp this token.
+            choice.payload = {**choice.payload, 'validated': True}
+        choices = [choice for choice in choices if candidate_gate(baseline, choice)]
+    else:
+        choices, notes = [], []
     required = next((i.required_capability for i in baseline.incidents if i.id == baseline.primary_incident), None)
     required = required or {'TEXT_FONT':'TEXT_RASTERIZER', 'MISSING_DEPENDENCY':'DLL_PROVIDER',
                            'GRAPHICS_OUTPUT':'GRAPHICS_RENDERER', 'AUDIO_INIT':'AUDIO_ENDPOINTS',
@@ -287,11 +366,13 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                 choices = [c for c in choices if c.kind == 'graphics']
             result.candidates = choices[:policy['max_candidates']]
             result.candidate_decisions = notes
-            result.candidate_status = 'CANDIDATES_AVAILABLE' if choices else ('UNKNOWN_NO_ACTION' if result.baseline.failure.failure_class == 'UNKNOWN' else 'NO_VALIDATED_CANDIDATE')
+            result.candidate_status = candidate_status(result.baseline, choices)
             for note in result.candidate_decisions:
                 if note.get('status') == 'ELIGIBLE' and note['id'] not in {c.id for c in result.candidates}:
                     note.update(status='BUDGET_EXCLUDED',reason='Relevant candidate exceeds the registered experiment budget.')
             for index, candidate in enumerate(result.candidates):
+                if not candidate_gate(result.baseline, candidate):
+                    raise ValueError("Candidate gate refused retry")
                 if candidate.kind == 'provider':
                     retry = execute('retry-%d' % index, plan=candidate.payload)
                 elif candidate.kind == 'runtime':

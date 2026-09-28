@@ -205,6 +205,9 @@ class ReviewRegressionTests(unittest.TestCase):
         wrong=cls('wrong','wine-11.0',Path('/wrong/wine'),{'x86':False,'x64':True,'freetype':True})
         right=cls('right','wine-11.0',Path('/right/wine'),{'x86':True,'freetype':True})
         record=RunRecord('baseline',{'architecture':'x86'},baseline.serializable(),EnvironmentFingerprint('x','x'),failure=FailureEvidence('TEXT_FONT'))
+        from doctor.models import Incident
+        record.incidents=[Incident('font','TEXT_FONT','wine.log','wine.log:1',1,'direct font fault',terminal=True,required_capability='TEXT_RASTERIZER',causal_role='PRIMARY')]
+        record.primary_incident='font'
         choices,_=candidates_for(record,Path('/unused'),Path('x.exe'),{},[baseline,wrong,right],[],[],None)
         self.assertEqual([c.id for c in choices],['right'])
 

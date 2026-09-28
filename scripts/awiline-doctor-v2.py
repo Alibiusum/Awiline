@@ -15,6 +15,8 @@ from PIL import Image
 
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from doctor.evidence import bounded_text
 import awiline_doctor_graphics as graphics
 _spec=importlib.util.spec_from_file_location('doctor_v1_graphics_base',Path(__file__).with_name('awiline-doctor-v1.py'))
 v1=importlib.util.module_from_spec(_spec);sys.modules[_spec.name]=v1;_spec.loader.exec_module(v1)
@@ -138,9 +140,9 @@ def run_graphics(backend,source,executable,oracle,output,capture_tool,arguments=
     signals.update(capture_available=score is not None,visible_window=any(c.get('on_screen',True) for c in good),capture_count=len(good))
     classification=graphics.classify_graphics(signals,score,oracle)
     if scores and max(scores)-min(scores)>oracle['max_score_spread']:classification='UNRELIABLE_CAPTURE'
-    failure=v1.diagnose(log.read_text(errors='replace'),v1.analyze_pe(target))
+    failure=v1.diagnose(bounded_text(log),v1.analyze_pe(target))
     if failure['failure_class']=='MISSING_DEPENDENCY':classification='MISSING_DEPENDENCY'
-    elif code not in (0,None) or v1.v0.UNHANDLED_WINE_TEXT.search(log.read_text(errors='replace')):classification='PROCESS_FAILURE'
+    elif code not in (0,None) or v1.v0.UNHANDLED_WINE_TEXT.search(bounded_text(log)):classification='PROCESS_FAILURE'
     if timed_out:classification='PROCESS_TIMEOUT'
     record={'id':backend['id'],'score':score,'classification':classification,'graphics':signals,'captures':captures,'capture_attempts':capture_attempts,
             'within_run_scores':scores,'within_run_spread':max(scores)-min(scores) if scores else None,

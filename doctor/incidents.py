@@ -36,17 +36,19 @@ def symbol_tools():
 
 
 def collect_sources(raw):
-    paths = [(raw[k], k) for k in ('wine_log','stdout') if raw.get(k)]
-    prefix = Path(raw.get('prefix', '/nonexistent')).resolve()
+    from .evidence import open_regular, EXTENSIONS
+    import os
+    paths = [(raw[k], k) for k in ('wine_log', 'stdout') if raw.get(k)]
+    prefix = Path(raw.get('prefix', '/nonexistent')).absolute()
     for relative in sorted(raw.get('new_artifacts', [])):
         path = prefix / 'drive_c' / relative
-        if path.suffix.lower() not in ('.txt','.log','.json','.xml'):
-            continue
-        if prefix in path.resolve().parents:
+        scopes = raw.get('diagnostic_scopes')
+        scoped = scopes is None or any(Path(relative).is_relative_to(Path(scope)) for scope in scopes)
+        if scoped and path.suffix.lower() in EXTENSIONS and '..' not in path.parts and path.is_relative_to(prefix / 'drive_c'):
             paths.append((str(path), 'fresh_artifact'))
     for crash in raw.get('crash_artifacts', []):
-        path = Path(crash['path'])
-        if path.suffix.lower() not in ('.dmp','.mdmp') and prefix in path.resolve().parents:
+        path = Path(crash['path']).absolute()
+        if path.suffix.lower() not in ('.dmp', '.mdmp') and path.is_relative_to(prefix):
             paths.append((str(path), 'crash_artifact'))
     sources, notes, seen, total = [], [], set(), 0
     for name, origin in paths:
@@ -54,32 +56,41 @@ def collect_sources(raw):
             continue
         seen.add(name)
         if len(sources) >= MAX_SOURCES or total >= MAX_TOTAL_BYTES:
-            notes.append('Evidence ingestion limit reached; raw files retained.')
+            notes.append('INCOMPLETE_EVIDENCE: ingestion limit reached; raw files retained.')
             break
         path = Path(name)
+        offset, freshness = 0, 'CAPTURED'
+        owner = 'CAPTURED_STREAM'
         try:
-            limit = min(MAX_SOURCE_BYTES, MAX_TOTAL_BYTES-total)
-            offset = 0
-            if origin in ('fresh_artifact','crash_artifact'):
-                previous = raw.get('diagnostic_files_before',{}).get(str(path.relative_to(prefix/'drive_c')))
-                if previous:
-                    if previous.get('sha256') is None:
-                        notes.append('Existing log freshness unresolved; skipped: '+name)
-                        continue
-                    with path.open('rb') as stream:
-                        old_part=stream.read(previous['size'])
-                    if hashlib.sha256(old_part).hexdigest()==previous['sha256']:
-                        offset=previous['size']
-            with path.open('rb') as stream:
+            with open_regular(path) as stream:
+                metadata = os.fstat(stream.fileno())
+                if origin in ('fresh_artifact', 'crash_artifact'):
+                    owner, freshness = 'FRESH_SCOPED_FILE', 'NEW'
+                    previous = raw.get('diagnostic_files_before', {}).get(str(path.relative_to(prefix/'drive_c')))
+                    if previous:
+                        freshness = 'UNRESOLVED'
+                        size = previous.get('size', MAX_SOURCE_BYTES+1)
+                        if previous.get('sha256') is not None and size <= MAX_SOURCE_BYTES:
+                            old_part = stream.read(size)
+                            if hashlib.sha256(old_part).hexdigest() == previous['sha256']:
+                                offset, freshness = size, 'APPENDED'
+                            else:
+                                freshness = 'REWRITTEN'
+                        if freshness in ('UNRESOLVED', 'REWRITTEN'):
+                            owner = 'UNATTRIBUTED'
                 stream.seek(offset)
-                data = stream.read(limit)
+                data = stream.read(min(MAX_SOURCE_BYTES, MAX_TOTAL_BYTES-total))
             total += len(data)
-            if path.stat().st_size > offset+len(data):
-                notes.append('Evidence text truncated: ' + name)
-            if b'\0' in data[:4096]:
-                continue  # Never interpret minidumps/binary blobs as text.
-            sources.append({'path': name, 'text': data.decode('utf-8', errors='replace'), 'origin': origin, 'byte_offset':offset})
-        except OSError as error:
+            truncated = metadata.st_size > offset+len(data)
+            if truncated:
+                notes.append('INCOMPLETE_EVIDENCE: text truncated: ' + name)
+            if b'\0' in data:
+                notes.append('Binary diagnostic skipped: ' + name)
+                continue
+            sources.append({'path': name, 'text': data.decode('utf-8', errors='surrogateescape'), 'origin': origin,
+                            'byte_offset': offset, 'byte_range': [offset, offset+len(data)],
+                            'freshness': freshness, 'ownership': owner, 'truncated': truncated})
+        except (OSError, ValueError) as error:
             notes.append('Cannot read evidence: ' + str(error))
     return sources, notes
 
@@ -142,7 +153,7 @@ def locate(address, mappings, runtime, cache):
     return None, None, None
 
 
-def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False):
+def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False, failed=None, target_process_id=None):
     pe, runtime = pe or {}, runtime or {}
     incidents, cache = [], {}
     # Address spaces remain local to a source and (when known) guest process.
@@ -190,6 +201,7 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False):
                 stages[key]['stop'].append(n)
             if re.search(r'(?:frames_presented|frames rendered)\s*[=:]\s*[1-9]\d*',l,re.I):
                 stages[key]['progress'].append(n)
+        repeated_observations = {}
         debugger_started=False
         console_failure_threads=set()
         for order, line in enumerate(lines,1):
@@ -243,6 +255,14 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False):
             elif re.search(r'import_dll Library .* not found|LoadLibrary.*failed.*(?:126|0x7e)',line,re.I):
                 category,capability,stage,terminal='MISSING_DEPENDENCY','DLL_PROVIDER','loader',True
             if category:
+                # Retain one observation per scoped handled fault, with a count.
+                # The complete bounded stream is still scanned for terminal lines.
+                key = (category, pid, tid, address, stage)
+                if category == 'EXCEPTION' and not terminal:
+                    if key in repeated_observations:
+                        item = repeated_observations[key]
+                        item.details['observation_count'] = item.details.get('observation_count', 1) + 1
+                        continue
                 stamp=re.match(r'(\d{4}[/.-]\d{1,2}[/.-]\d{1,2}[@T ][\d:.]+)',line)
                 reference=source['path']+':'+str(order)
                 if source.get('byte_offset'):
@@ -252,6 +272,8 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False):
                     module=module, address=hex(address) if address is not None else None,rva=rva,symbol=symbol,
                     required_capability=capability,stage=stage,terminal=terminal,
                     confidence='DIRECT' if terminal else 'OBSERVED'))
+                if category == 'EXCEPTION' and not terminal:
+                    repeated_observations[key] = incidents[-1]
     incidents.extend(structured)
     # A supplied functional oracle can contradict a compiler probe failure/fallback.
     if oracle_passed:
@@ -259,6 +281,9 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False):
             if incident.category == 'GRAPHICS_SHADER_COMPILE':
                 incident.terminal = False
                 incident.contradictions.append('Supplied functional oracle passed; shader error may belong to a fallback/probe.')
+    from .application import application_incidents
+    incidents = application_incidents(sources, incidents, failed=failed, oracle_passed=oracle_passed,
+                                     target_process_id=target_process_id, limit=MAX_INCIDENTS)
     return incidents
 
 
@@ -273,7 +298,23 @@ def primary_failure(incidents):
         if item.stage=='diagnostic-cascade':
             item.causal_role='SECONDARY'
             item.contradictions.append('Follows debugger launch and a same-thread console font failure; diagnostic cascade, not the initial blocker.')
-    candidates=[i for i in incidents if i.terminal and i.stage!='diagnostic-cascade' and i.category in SUPPORTED_FAILURES | {'EXCEPTION'}]
+    candidates=[i for i in incidents if i.terminal and i.stage!='diagnostic-cascade' and i.target_scope != 'CHILD' and i.category in SUPPORTED_FAILURES | {'EXCEPTION', 'APPLICATION_FATAL', 'MANAGED_EXCEPTION', 'NATIVE_EXCEPTION'}]
+    if not candidates:
+        return None
+    # A PID-less scoped crash report can corroborate a directly owned fault.
+    # Keep its evidence and unknown PID; never merge two known address spaces.
+    corroborated = set()
+    for item in candidates:
+        if item.ownership != 'FRESH_SCOPED_FILE' or item.process_id is not None or not item.address:
+            continue
+        matches = [other for other in candidates if other.ownership in ('PROCESS_ATTRIBUTED', 'CAPTURED_STREAM') and other.address == item.address
+                   and (item.module is None or item.module == other.module)
+                   and (item.category == 'EXCEPTION' or item.category == other.category)]
+        if matches and len({other.process_id or ('stream',other.source) for other in matches}) == 1:
+            item.causal_role = 'SECONDARY'
+            item.details['corroborates'] = [other.id for other in matches]
+            corroborated.add(item.id)
+    candidates = [item for item in candidates if item.id not in corroborated]
     if not candidates:
         return None
     # Multiple records of one fault are corroboration, not competing failures.
@@ -290,13 +331,13 @@ def primary_failure(incidents):
         if same_owner(primary,other):
             if other.order < primary.order:
                 primary=other
-        elif other.category != primary.category or other.required_capability != primary.required_capability:
+        else:
             conflicts.append(other)
     if conflicts:
         for item in [primary,*conflicts]:
             item.contradictions.append('Competing terminal incident without proven cross-stream/process causal ordering.')
         return None
-    if primary.category not in SUPPORTED_FAILURES:
+    if primary.category not in SUPPORTED_FAILURES | {'APPLICATION_FATAL', 'MANAGED_EXCEPTION', 'NATIVE_EXCEPTION'}:
         return None
     primary.causal_role='PRIMARY'
     for item in incidents:

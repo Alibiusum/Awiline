@@ -1,5 +1,5 @@
 """Shared records and conservative, application-independent outcome rules."""
-from dataclasses import dataclass, field, fields, is_dataclass
+from dataclasses import dataclass, field, fields, is_dataclass, InitVar
 from enum import Enum
 import math
 
@@ -38,8 +38,25 @@ class Incident:
     causal_role: str = 'UNKNOWN'
     required_capability: object = None
     stage: str = 'unknown'
-    terminal: bool = False
+    terminal: InitVar[bool] = False
+    disposition: str = "UNKNOWN"
+    details: dict = field(default_factory=dict)
+    evidence: dict = field(default_factory=dict)
+    capability_inference: object = None
+    ownership: str = "UNATTRIBUTED"
+    target_scope: str = "UNKNOWN"
     contradictions: list = field(default_factory=list)
+
+    def __post_init__(self, terminal):
+        if terminal and self.disposition == 'UNKNOWN':
+            self.disposition = 'TERMINAL'
+        if self.capability_inference is None:
+            self.capability_inference = ('KNOWN_REQUIRED' if self.required_capability and self.category in SUPPORTED_FAILURES and self.terminal else 'UNKNOWN')
+
+
+# Compatibility accessors: disposition remains the only stored terminal state.
+Incident.terminal = property(lambda self: self.disposition == 'TERMINAL',
+                            lambda self, value: setattr(self, 'disposition', 'TERMINAL' if value else 'UNKNOWN'))
 
 
 @dataclass
@@ -84,6 +101,10 @@ class RunRecord:
     progress_result: dict = field(default_factory=lambda: {'status': 'NO_COMPARISON'})
 
     @property
+    def diagnosis_status(self):
+        return 'DIAGNOSED' if self.primary_incident else 'UNKNOWN'
+
+    @property
     def process_result(self):
         status = ('TIMEOUT' if self.timed_out else 'CRASHED' if self.signal is not None else
                   'EXITED_0' if self.exit_code == 0 else 'EXITED_NONZERO' if self.exit_code is not None else 'UNKNOWN')
@@ -98,7 +119,7 @@ class RunRecord:
 
     @property
     def failed(self):
-        return (self.failure.failure_class != 'UNKNOWN' or bool(self.failure.signatures)
+        return (any(i.terminal and i.target_scope != 'CHILD' for i in self.incidents) or self.failure.failure_class != 'UNKNOWN' or bool(self.failure.signatures)
                 or self.exit_code not in (0, None) or self.signal is not None)
 
     @property
@@ -106,6 +127,7 @@ class RunRecord:
         observed_gui = (self.verification.get('kind') == 'window_image'
                         and self.verification.get('observation_bound') is True and self.timed_out)
         return (self.verification.get('status') == 'PASS' and not self.failed
+                and not any('INCOMPLETE_EVIDENCE' in note for note in self.limitations)
                 and ((self.exit_code == 0 and not self.timed_out) or observed_gui))
 
 
@@ -142,7 +164,16 @@ class ExperimentResult:
 def to_dict(value):
     if is_dataclass(value):
         result = {f.name: to_dict(getattr(value, f.name)) for f in fields(value)}
+        if isinstance(value, Incident):
+            result["terminal"] = value.terminal
         if isinstance(value, RunRecord):
+            result["diagnosis_status"] = value.diagnosis_status
+            primary = next((i for i in value.incidents if i.id == value.primary_incident), None)
+            result['legacy_repair_class'] = value.failure.failure_class
+            result['causal_diagnosis'] = {'incident': primary.id, 'category': primary.category,
+                                        'details': to_dict(primary.details)} if primary else None
+            result['capability_inference'] = {'status': primary.capability_inference,
+                                             'required': primary.required_capability} if primary else {'status':'UNKNOWN','required':None}
             result.update(process_result=value.process_result, functional_result=value.functional_result,
                           secondary_incidents=[i.id for i in value.incidents if i.causal_role == 'SECONDARY'],
                           required_capabilities=sorted({i.required_capability for i in value.incidents if i.required_capability}))

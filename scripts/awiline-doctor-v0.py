@@ -11,9 +11,12 @@ import shutil
 import signal
 import subprocess
 import time
+import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from doctor.evidence import open_regular, bounded_text
 
 
 # Capability descriptions, independent of programs and executable names.
@@ -165,7 +168,8 @@ def artifact_snapshot(roots):
                     stat = path.stat()
                     if stat.st_size > 64 * 1024 * 1024:
                         continue
-                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    with open_regular(path) as stream:
+                        digest = hashlib.sha256(stream.read(2_000_000)).hexdigest()
                     snapshot[path] = (stat.st_mtime_ns, stat.st_size, digest)
                 except OSError:
                     continue
@@ -214,7 +218,8 @@ def symbolize(module, runtime_address, mapped_base, build_directory):
 
 def parse_crash_artifact(path, build_directory, *, text=None):
     if text is None:
-        text = path.read_text(errors="replace")[:2_000_000]
+        from doctor.evidence import bounded_text
+        text = bounded_text(path)
     exception = "access_violation" if re.search(r"access violation|page fault", text, re.I) else "fatal_exception"
     address_match = re.search(r"(?:Occured at address|at address)\s+0x([0-9A-Fa-f]+)", text, re.I)
     address = int(address_match.group(1), 16) if address_match else None
@@ -348,13 +353,15 @@ def run_in_clone(manifest, source_prefix, source_executable, output, timeout_sec
     crashes = []
     for path in changed:
         try:
-            content = path.read_text(errors="replace")[:2_000_000]
+            from doctor.evidence import bounded_text
+            content = bounded_text(path)
             if FATAL_TEXT.search(content) or path.suffix.lower() in {".dmp", ".mdmp"}:
                 crashes.append(parse_crash_artifact(path, manifest.wine_path.parent))
         except OSError:
             continue
     try:
-        if UNHANDLED_WINE_TEXT.search(log.read_text(errors="replace")) and not crashes:
+        from doctor.evidence import bounded_text
+        if UNHANDLED_WINE_TEXT.search(bounded_text(log)) and not crashes:
             crashes.append(parse_crash_artifact(log, manifest.wine_path.parent))
     except OSError:
         pass
