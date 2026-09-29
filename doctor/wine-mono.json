@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "wine-mono-10.4.1",
+  "kind": "wine_mono",
+  "version": "10.4.1",
+  "source": "https://dl.winehq.org/wine/wine-mono/10.4.1/wine-mono-10.4.1-x86.msi",
+  "license": "Mixed MIT/X11, LGPL, GPL with exceptions, MS-PL, zlib and BSD; see upstream COPYING",
+  "license_source": "https://raw.githubusercontent.com/wine-mono/wine-mono/wine-mono-10.4.1/COPYING",
+  "package": "../.awiline-dev/cache/dependencies/wine-mono-10.4.1-x86.msi",
+  "sha256": "071f4b2887e1c97a11d791ff3d65be9429eed6dec4c2708888bfd546ba358e23",
+  "host_architecture": "arm64",
+  "guest_architecture": "x86",
+  "requires_32bit": true,
+  "runtime": {
+    "wine_version": "wine-11.0",
+    "wine_sha256": "d3bce0b58b03796a54b77a7727842e2fe301f24a8e193f7857fe55fc08f95fe5",
+    "config_sha256": "f46dca0ad22d2fb8206ebf797f6979bfe259fca753d3587c6d797a250cbd61f6"
+  },
+  "installed_files": {
+    "drive_c/windows/mono/mono-2.0/bin/libmono-2.0-x86.dll": "9b28d9d58a3c660b551647e06ccf0ef87153d1ae7e3b20c48a91409d6f091097",
+    "drive_c/windows/mono/mono-2.0/lib/mono/4.5/mscorlib.dll": "d4ed0cf603c199051b31bf00d5df06e6a326b5f3665cc9a61f03e16da384bb65"
+  }
+}

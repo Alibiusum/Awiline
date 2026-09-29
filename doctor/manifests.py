@@ -22,7 +22,7 @@ def load_catalog(path):
     data = read_json(path)
     if data.get('schema_version') != 1 or not data.get('runtimes'):
         raise ValueError('catalog needs schema_version=1 and runtimes')
-    allowed = {'schema_version', 'default_runtime', 'runtimes', 'providers_root', 'graphics_catalog', 'capture_tool', 'policy', 'freeze_dependencies'}
+    allowed = {'schema_version', 'default_runtime', 'runtimes', 'providers_root', 'graphics_catalog', 'capture_tool', 'policy', 'freeze_dependencies', 'managed_provider'}
     if set(data) - allowed:
         raise ValueError('unsupported catalog fields')
     ids = []
@@ -35,7 +35,7 @@ def load_catalog(path):
         ids.append(runtime['id'])
     if len(ids) != len(set(ids)) or data['default_runtime'] not in ids:
         raise ValueError('duplicate or missing default runtime')
-    for key in ('providers_root', 'graphics_catalog', 'capture_tool'):
+    for key in ('providers_root', 'graphics_catalog', 'capture_tool', 'managed_provider'):
         if data.get(key):
             data[key] = absolute(data[key], path.parent)
     data['freeze_dependencies'] = [absolute(p, path.parent) for p in data.get('freeze_dependencies', [])]

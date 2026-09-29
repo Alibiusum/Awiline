@@ -325,9 +325,13 @@ def stop_prefix_server(server, env):
             result.check_returncode()
 
 
-def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observer=None, diagnostics=False):
+def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observer=None, diagnostics=False,
+            enable_builtin_clr=False):
     env = isolated_env(sandbox)
     overrides = dict(OVERRIDES)
+    if enable_builtin_clr:
+        overrides['WINEDLLOVERRIDES'] = 'mscoree=b;mshtml='
+        env.update(overrides)
     if diagnostics:
         overrides['WINEDEBUG'] += ',+pid,+mmdevapi,+xaudio2'
         env.update(overrides)

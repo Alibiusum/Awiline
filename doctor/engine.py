@@ -153,6 +153,9 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
 def _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend):
     """Only observed evidence and manifest capabilities enter this decision."""
     v1 = legacy(1)
+    if baseline.failure.failure_class == 'MANAGED_BOOTSTRAP':
+        from .managed import candidate_for
+        return candidate_for(baseline, source, catalog.get('managed_provider'))
     if baseline.failure.failure_class == 'MISSING_DEPENDENCY':
         raw = json.loads(Path(baseline.artifacts['raw_record']).read_text())
         failure = raw.get('failure', raw.get('loader_failure'))
@@ -177,7 +180,7 @@ def _eligible_candidates(baseline, source, relative, catalog, manifests, provide
 
 
 REPAIR_CAPABILITIES = {'TEXT_FONT': 'TEXT_RASTERIZER', 'MISSING_DEPENDENCY': 'DLL_PROVIDER',
-                       'GRAPHICS_OUTPUT': 'GRAPHICS_RENDERER'}
+                       'GRAPHICS_OUTPUT': 'GRAPHICS_RENDERER', 'MANAGED_BOOTSTRAP': 'CLR_BOOTSTRAP'}
 
 
 def candidate_gate(baseline, candidate=None):
@@ -200,6 +203,12 @@ def candidate_gate(baseline, candidate=None):
     if primary.category == 'MISSING_DEPENDENCY':
         change = delta.get('DLL_PROVIDER', {})
         return candidate.kind == 'provider' and change.get('before') == 'MISSING' and change.get('planned') == 'AVAILABLE' and bool(change.get('components'))
+    if primary.category == 'MANAGED_BOOTSTRAP':
+        change = delta.get('CLR_BOOTSTRAP', {})
+        return (candidate.kind == 'managed_provider' and candidate.payload.get('kind') == 'wine_mono'
+                and change.get('before') == 'DISABLED' and change.get('planned') == 'AVAILABLE'
+                and delta.get('MANAGED_RUNTIME') == {'before': 'MISSING', 'planned': 'AVAILABLE'}
+                and candidate.payload.get('enable_builtin_clr') is True)
     renderer = delta.get('renderer')
     return candidate.kind == 'graphics' and isinstance(renderer, list) and len(renderer) == 2 and renderer[0] != renderer[1]
 
@@ -331,7 +340,7 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         result.limitations.extend(excluded)
         write_report(output, result)
 
-        def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None):
+        def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None, managed_plan=None):
             run_output = output / identifier
             observer = None
             try:
@@ -343,11 +352,15 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                     prefix = legacy(1).clone_prefix(seed, run_output)
                     if plan:
                         legacy(1).apply_plan(prefix, prefix / relative, plan, providers)
+                    if managed_plan:
+                        from .managed import install
+                        install(managed_plan, selected_runtime, prefix, run_output)
                     if oracle and oracle['kind'] == 'window_image':
                         from .verification import WindowObserver
                         observer = WindowObserver(oracle, Path(catalog['capture_tool']), run_output)
+                    options = {'enable_builtin_clr': True} if managed_plan else {}
                     raw = legacy(1).execute(selected_runtime, prefix, prefix / relative, run_output, list(arguments), timeout,
-                                            observer=observer, diagnostics=True)
+                                            observer=observer, diagnostics=True, **options)
             finally:
                 if (run_output/'prefix').is_dir():
                     cleanup = reap_detached(run_output/'prefix')
@@ -375,6 +388,8 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                     raise ValueError("Candidate gate refused retry")
                 if candidate.kind == 'provider':
                     retry = execute('retry-%d' % index, plan=candidate.payload)
+                elif candidate.kind == 'managed_provider':
+                    retry = execute('retry-%d' % index, managed_plan=candidate.payload)
                 elif candidate.kind == 'runtime':
                     new_runtime = runtime_record(next(m for m in manifests if m.runtime_id == candidate.id))
                     retry = execute('retry-%d' % index, selected_runtime=new_runtime, selected_backend=None)
