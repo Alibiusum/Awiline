@@ -17,6 +17,7 @@ struct CliContext {
     bottle::BottleManager& bottleManager;
     runtime::IRuntimeController& runtimeController;
     process::IProcessRunner* processRunner = nullptr;
+    std::filesystem::path cliExecutable{};
 };
 
 int Run(

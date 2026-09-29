@@ -90,6 +90,7 @@ int Usage(std::ostream& error)
         << "  awiline bottle create <id>\n"
         << "  awiline bottle list\n"
         << "  awiline bottle inspect <id>\n"
+        << "  awiline launch --bottle <game-uuid> [--cwd <path>] <windows-executable> [-- args...]\n"
         << "  awiline run --bottle <id> [--cwd <path>] <windows-executable> [-- args...]\n";
     return 2;
 }
@@ -339,8 +340,9 @@ int RunDoctorCommand(
     std::ostream& output,
     std::ostream& error)
 {
+    const bool product = arguments[0] == "launch";
     const std::filesystem::path script =
-        context.paths.RepositoryRoot() / "scripts" / "awiline-doctor.py";
+        context.paths.RepositoryRoot() / "scripts" / (product ? "awiline-launch.py" : "awiline-doctor.py");
     std::error_code script_error;
     if (!std::filesystem::is_regular_file(script, script_error)) {
         return ReportStatus(
@@ -357,6 +359,13 @@ int RunDoctorCommand(
         {"-B", script.string(), "--repository-root", context.paths.RepositoryRoot().string()},
         runtime::BuildControlledHostEnvironment(),
     };
+    if (product) {
+        if (context.cliExecutable.empty()) {
+            return ReportStatus(core::Status{core::ErrorCode::InvalidArgument,
+                                            "Product launch requires the native helper path"}, error);
+        }
+        spec.arguments.insert(spec.arguments.end(), {"--cli", context.cliExecutable.string()});
+    }
     spec.arguments.insert(spec.arguments.end(), arguments.begin() + 1, arguments.end());
     spec.cancellationGracePeriod = std::chrono::seconds{30};
     spec.handleSigtermCancellation = true;
@@ -471,6 +480,9 @@ int Run(
         return Doctor(context, output, error);
     }
     if (arguments.size() >= 2 && arguments[0] == "doctor") {
+        return RunDoctorCommand(arguments, context, output, error);
+    }
+    if (!arguments.empty() && arguments[0] == "launch") {
         return RunDoctorCommand(arguments, context, output, error);
     }
     if (arguments.size() >= 2 && arguments[0] == "bottle") {

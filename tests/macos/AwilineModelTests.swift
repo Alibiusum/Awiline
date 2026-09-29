@@ -39,15 +39,25 @@ struct AwilineModelTests {
         let arguments = LaunchConfiguration.arguments(for: game)
         try expect(
             arguments == [
-                "run",
+                "launch",
                 "--bottle",
-                "runtime-promotion-smoke",
+                "game-\(game.id.uuidString.lowercased())",
                 "--cwd",
                 "/tmp/Demo Games",
                 "/tmp/Demo Games/Awiline Smoke.exe",
             ],
             "launch arguments must preserve spaces without shell interpolation"
         )
+
+        let other = try GameEntry(executableURL: URL(fileURLWithPath: "/tmp/Other/Awiline Smoke.exe"))
+        try expect(LaunchConfiguration.bottleID(for: game) != LaunchConfiguration.bottleID(for: other),
+                   "same-name executables must get different bottles")
+        try expect(LaunchConfiguration.bottleID(for: GameStore(defaults: defaults).load()!) == LaunchConfiguration.bottleID(for: game),
+                   "saved UUID must preserve bottle identity after restart")
+        defaults.set(Data(#"{"name":"Legacy","executablePath":"/tmp/Legacy.exe"}"#.utf8), forKey: "selectedGame")
+        let legacy = store.load()
+        try expect(legacy != nil, "legacy records without a UUID must migrate")
+        try expect(GameStore(defaults: defaults).load()?.id == legacy?.id, "migration must persist its UUID once")
 
         let trackManiaURL = URL(fileURLWithPath:
             "/tmp/Awiline/.awiline-dev/state/bottles/trackmania-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe"
@@ -66,6 +76,13 @@ struct AwilineModelTests {
             "official TrackMania should launch with its isolated bottle"
         )
 
+        try expect(LaunchStatus.productEvent(#"{"event":"diagnosing"}"#) == .diagnosing,
+                   "Doctor phase should appear in the existing status badge")
+        try expect(LaunchStatus.productEvent(#"{"event":"finished","status":"repaired_progressed"}"#) == .repairedProgressed,
+                   "progress must not be presented as verified success")
+        try expect(LaunchStatus.productEvent(#"{"event":"finished","status":"compatibility_problem"}"#) == .compatibilityProblem,
+                   "compatibility and infrastructure failures must differ")
+        try expect(LaunchStatus.productEvent("raw Wine error") == nil, "raw errors must not become UI status")
         print("AwilineModelTests: PASS")
     }
 }

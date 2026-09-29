@@ -18,10 +18,11 @@ final class LibraryViewModel: ObservableObject {
     }
 
     var canLaunch: Bool {
-        game != nil && status != .launching && status != .running
+        game != nil && !status.isBusy
     }
 
     func chooseGame() {
+        guard !status.isBusy else { return }
         let panel = NSOpenPanel()
         panel.title = "Add a Windows game"
         panel.message = "Choose a Windows executable to add to your Awiline library."
@@ -58,16 +59,26 @@ final class LibraryViewModel: ObservableObject {
         cli.launch(
             game: game,
             onStarted: { [weak self] in
-                self?.status = .running
+                self?.status = LaunchConfiguration.bottleID(for: game) == LaunchConfiguration.trackManiaBottleID ? .running : .launching
             },
+            onProgress: { [weak self] status in self?.status = status },
             completion: { [weak self] result in
                 guard let self else { return }
                 switch result {
                 case .success(let processResult) where processResult.exitCode == 0:
-                    self.status = .ready
+                    if ![.repairedProgressed, .repairedLaunched].contains(self.status) {
+                        self.status = .launched
+                    }
                 case .success(let processResult):
-                    self.status = .error
-                    self.presentedError = "The Windows program exited with code \(processResult.exitCode)."
+                    if processResult.exitCode == 20 {
+                        self.status = .compatibilityProblem
+                        self.presentedError = "Awiline could not find a safe repair for this game's compatibility problem."
+                    } else if processResult.exitCode == 130 {
+                        self.status = .ready
+                    } else {
+                        self.status = .error
+                        self.presentedError = "Awiline could not complete the launch. Diagnostic details are available in the developer logs."
+                    }
                 case .failure(let error):
                     self.status = .error
                     self.presentedError = error.localizedDescription
@@ -276,13 +287,13 @@ struct ContentView: View {
 
     private var statusColor: Color {
         switch viewModel.status {
-        case .ready:
+        case .ready, .launched, .repairedProgressed, .repairedLaunched:
             return Color(red: 0.38, green: 0.83, blue: 0.58)
-        case .launching:
+        case .launching, .diagnosing, .repairing, .retrying:
             return Color(red: 0.98, green: 0.71, blue: 0.28)
-        case .running:
+        case .running, .repairedRunning:
             return Color(red: 0.36, green: 0.69, blue: 0.98)
-        case .error:
+        case .error, .compatibilityProblem:
             return Color(red: 0.98, green: 0.39, blue: 0.38)
         }
     }

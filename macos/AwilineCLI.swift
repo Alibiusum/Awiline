@@ -37,6 +37,7 @@ final class AwilineCLI {
     func launch(
         game: GameEntry,
         onStarted: @escaping StartedHandler,
+        onProgress: @escaping (LaunchStatus) -> Void,
         completion: @escaping CompletionHandler
     ) {
         let cliURL = self.cliURL
@@ -71,14 +72,33 @@ final class AwilineCLI {
             do {
                 let stdoutHandle = try FileHandle(forWritingTo: stdoutURL)
                 let stderrHandle = try FileHandle(forWritingTo: stderrURL)
+                defer { try? stdoutHandle.close(); try? stderrHandle.close() }
+                let outputPipe = Pipe()
                 let process = Process()
                 process.executableURL = cliURL
                 process.arguments = LaunchConfiguration.arguments(for: game)
-                process.standardOutput = stdoutHandle
+                process.standardOutput = outputPipe
                 process.standardError = stderrHandle
 
                 try process.run()
                 DispatchQueue.main.async(execute: onStarted)
+                var pending = Data()
+                let isProductLaunch = LaunchConfiguration.arguments(for: game).first == "launch"
+                while true {
+                    let chunk = outputPipe.fileHandleForReading.availableData
+                    if chunk.isEmpty { break }
+                    try stdoutHandle.write(contentsOf: chunk)
+                    if isProductLaunch {
+                        pending.append(chunk)
+                        while let newline = pending.firstIndex(of: 10) {
+                            let line = String(decoding: pending[..<newline], as: UTF8.self)
+                            pending.removeSubrange(...newline)
+                            if let status = LaunchStatus.productEvent(line) {
+                                DispatchQueue.main.async { onProgress(status) }
+                            }
+                        }
+                    }
+                }
                 process.waitUntilExit()
 
                 try stdoutHandle.close()

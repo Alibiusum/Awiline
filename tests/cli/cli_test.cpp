@@ -476,6 +476,21 @@ void TestDoctorRunsWithDefaultProcessRunner(std::vector<std::string>& failures)
 
 void RunCliTests(std::vector<std::string>& failures)
 {
+    {
+        CliFixture fixture{"product-launch"};
+        fixture.context.cliExecutable = fixture.root / "awiline";
+        std::filesystem::create_directories(fixture.root / "scripts");
+        std::ofstream(fixture.root / "scripts/awiline-launch.py") << "# product helper\n";
+        const auto invocation = Invoke(fixture, {"launch", "--bottle", "game-uuid", "--cwd", "/app folder", "/app folder/program.exe"});
+        Expect(invocation.exitCode == 0, "product launch routes to its coordinator", failures);
+        Expect(fixture.processRunner.Calls().size() == 1, "product coordinator runs once", failures);
+        if (!fixture.processRunner.Calls().empty()) {
+            const auto& args = fixture.processRunner.Calls()[0].arguments;
+            Expect(args.size() == 11 && args[1] == (fixture.root / "scripts/awiline-launch.py").string()
+                       && args[4] == "--cli" && args.back() == "/app folder/program.exe",
+                   "product bridge forwards native CLI identity and literal arguments", failures);
+        }
+    }
     TestVersionAndInvalidInput(failures);
     TestBottleCreateListInspect(failures);
     TestRunParsingAndExitBehavior(failures);

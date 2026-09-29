@@ -9,9 +9,17 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <mach-o/dyld.h>
+#include <limits.h>
 
 int main(int argc, char* argv[])
 {
+    char executable_path[PATH_MAX];
+    uint32_t executable_size = sizeof(executable_path);
+    if (_NSGetExecutablePath(executable_path, &executable_size) != 0) {
+        std::cerr << "Could not resolve Awiline helper path.\n";
+        return 1;
+    }
     const awiline::core::Paths paths = awiline::core::Paths::Development();
     const awiline::runtime::RuntimeCatalog runtime_catalog =
         awiline::runtime::RuntimeCatalog::Development(paths);
@@ -29,6 +37,7 @@ int main(int argc, char* argv[])
         bottle_manager,
         runtime_controller,
         &process_runner,
+        std::filesystem::canonical(executable_path),
     };
 
     std::vector<std::string> arguments;
