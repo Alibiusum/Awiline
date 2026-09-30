@@ -2,10 +2,12 @@
   "schema_version": 1,
   "default_runtime": "wine-11.0-rosetta",
   "managed_provider": "wine-mono.json",
+  "graphics_provider": "graphics-provider.json",
   "freeze_dependencies": ["wine-mono.json", "../.awiline-dev/cache/dependencies/wine-mono-10.4.1-x86.msi"],
   "runtimes": [
     {"id": "wine-11.0-rosetta", "build": "../.awiline-dev/build/wine-11.0-rosetta", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later"},
-    {"id": "wine-11.0-freetype", "build": "../.awiline-dev/build/wine-11.0-freetype", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later; FreeType license"}
+    {"id": "wine-11.0-freetype", "build": "../.awiline-dev/build/wine-11.0-freetype", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later; FreeType license"},
+    {"id": "wine-11.0-ft-vulkan", "build": "../.awiline-dev/build/wine-11.0-ft-vulkan", "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz", "license": "LGPL-2.1-or-later; FreeType license", "optional": true}
   ],
   "policy": {
     "max_candidates": 3,

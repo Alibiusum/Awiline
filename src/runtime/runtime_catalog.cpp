@@ -15,6 +15,11 @@ bottle::RuntimeId TrackManiaRuntimeId()
     return bottle::RuntimeId::Parse("wine-11.0-freetype").value();
 }
 
+bottle::RuntimeId VulkanRuntimeId()
+{
+    return bottle::RuntimeId::Parse("wine-11.0-ft-vulkan").value();
+}
+
 }  // namespace
 
 RuntimeCatalog::RuntimeCatalog(std::vector<RuntimeDescriptor> descriptors)
@@ -52,6 +57,15 @@ RuntimeCatalog RuntimeCatalog::Development(const core::Paths& paths)
         RuntimeDescriptor{
             TrackManiaRuntimeId(),
             paths.TrackManiaWineExecutable(),
+            "arm64",
+            "x86_64",
+            true,
+            true,
+            "Rosetta",
+        },
+        RuntimeDescriptor{
+            VulkanRuntimeId(),
+            paths.VulkanWineExecutable(),
             "arm64",
             "x86_64",
             true,

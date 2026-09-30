@@ -20,7 +20,7 @@ printf '[PASS] Awiline app, CLI, runtime and game files\n'
 
 test "$("${wine}" --version)" = 'wine-11.0' || fail 'TrackMania Wine version changed'
 test "$(shasum -a 256 "${wine}" | cut -d ' ' -f 1)" = \
-    'e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c' \
+    'b75003c284dc9ac5582762c05def6ec2b5fd4f85a295fd388940f219a5ae5e80' \
     || fail 'TrackMania Wine build changed'
 test "$(shasum -a 256 "${game}" | cut -d ' ' -f 1)" = \
     '3847cf9f20bfc63914450060ed528c12104f743d96ad23d6e76abd178de8c84f' \

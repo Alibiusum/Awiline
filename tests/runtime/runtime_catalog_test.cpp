@@ -101,4 +101,14 @@ void RunRuntimeCatalogTests(std::vector<std::string>& failures)
             "TrackMania runtime uses its isolated Wine build",
             failures);
     }
+
+    const auto vulkan = development.Find(RequireRuntimeId("wine-11.0-ft-vulkan", failures));
+    Expect(vulkan.ok(), "development catalog exposes Vulkan-capable graphics retry runtime", failures);
+    if (vulkan.ok()) {
+        Expect(vulkan.value().wineExecutable
+                   == repository_root / ".awiline-dev/build/wine-11.0-ft-vulkan/wine",
+               "graphics retry runtime uses its isolated Wine build", failures);
+        Expect(vulkan.value().guestX64Supported && vulkan.value().guestX86Supported,
+               "graphics retry runtime supports both guest architectures", failures);
+    }
 }

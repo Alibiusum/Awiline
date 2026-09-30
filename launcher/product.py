@@ -18,6 +18,7 @@ from doctor.isolation import sanitize
 from doctor.legacy import engine
 from doctor.models import SUPPORTED_FAILURES, to_dict
 from doctor.processes import reap_detached
+from doctor.graphics_provider import USER_GRAPHICS_REPORT
 from .promotion import accepted_retry, promote
 
 
@@ -113,7 +114,7 @@ def prepare(bottle, executable, cli, output, native, emit, quiesce, root):
 def stop_source(bottle, root):
     metadata = dict(line.split('=', 1) for line in (bottle / 'metadata.conf').read_text().splitlines())
     runtime = metadata['runtime_id']
-    if runtime not in ('wine-11.0-rosetta', 'wine-11.0-freetype'):
+    if runtime not in ('wine-11.0-rosetta', 'wine-11.0-freetype', 'wine-11.0-ft-vulkan'):
         raise ValueError('Unsupported product runtime')
     server = root / '.awiline-dev/build' / runtime / 'server/wineserver'
     engine(1).stop_prefix_server(server, {**os.environ, 'WINEPREFIX': str(bottle / 'prefix')})
@@ -124,7 +125,7 @@ def discard_trials(output):
     # Only this launch's disposable clones; reports/logs and rollback survive.
     for directory in (output / 'doctor').iterdir():
         if directory.name == 'seed' or re.fullmatch(r'baseline|retry-\d+', directory.name):
-            for name in ('prefix', 'external', 'home', 'temp'):
+            for name in ('prefix', 'external', 'home', 'temp', 'awiline-support'):
                 path = directory / name
                 if path.is_dir() and not path.is_symlink():
                     shutil.rmtree(path)
@@ -136,8 +137,10 @@ def failure_status(code, directory):
     return 'internal_failure' if 'error[' in bounded_text(directory / 'stderr.log') else 'compatibility_problem'
 
 
-def launch(root, cli, bottle_id, executable, output, *, arguments=(), emit=lambda phase: None,
+def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_report=None, emit=lambda phase: None,
            native=run_native, diagnose=run_program, quiesce=stop_source):
+    if user_report is not None and user_report != USER_GRAPHICS_REPORT:
+        raise ValueError('Unsupported user-attributed report')
     root, output = Path(root).resolve(), Path(output).resolve()
     executable = Path(executable).resolve(strict=True)
     if not re.fullmatch(r'game-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', bottle_id):
@@ -150,6 +153,23 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), emit=lambd
         # Lock lives outside the exchanged bottle and spans the final game run.
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         target = prepare(bottle, executable, cli, output, native, emit, quiesce, root)
+        if user_report:
+            quiesce(bottle, root)
+            if shutil.disk_usage(root).free < 2 * 1024 ** 3:
+                raise OSError('At least 2 GiB free space is required for isolated repair')
+            emit('diagnosing')
+            result = to_dict(diagnose(target, repository_root=root, bottle=bottle_id,
+                                      output=output / 'doctor', arguments=arguments,
+                                      timeout=90, user_report=user_report))
+            if result.get('errors') or not result.get('completed'):
+                return {'status': 'internal_failure', 'report': str(output / 'doctor/report.json')}
+            try:
+                accepted_retry(result, output / 'doctor')
+            except (ValueError, KeyError, OSError):
+                discard_trials(output)
+                return {'status': 'compatibility_problem', 'outcome': result['outcome']}
+            return {'status': 'awaiting_visual_confirmation', 'outcome': result['outcome'],
+                    'doctor_report': str(output / 'doctor/report.json')}
         args = ['run', '--bottle', bottle_id, '--cwd', str(target.parent), str(target)]
         if arguments:
             args += ['--', *arguments]
@@ -165,13 +185,19 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), emit=lambd
         code = native(cli, args, output / 'ordinary', ordinary_emit)
         if code in (130, 143):
             return {'status': 'cancelled', 'exit_code': code}
-        if code == 0 or ordinary_running:
+        if code == 0:
             return {
                 'status': 'launched',
                 'exit_code': code,
                 'session_reached_running': ordinary_running,
             }
         if not compatibility_failure(output / 'ordinary'):
+            if ordinary_running:
+                return {
+                    'status': 'launched',
+                    'exit_code': code,
+                    'session_reached_running': True,
+                }
             return {'status': failure_status(code, output / 'ordinary'), 'exit_code': code}
         quiesce(bottle, root)
         if shutil.disk_usage(root).free < 2 * 1024 ** 3:
@@ -211,16 +237,62 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), emit=lambd
         return {'status': status, 'exit_code': code, 'repair': repair}
 
 
+def confirm_graphics_repair(root, bottle_id, run_id, executable, *, quiesce=stop_source):
+    if not re.fullmatch(r'game-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', bottle_id):
+        raise ValueError('Invalid bottle ID')
+    if not re.fullmatch(r'[0-9a-f]{32}', run_id):
+        raise ValueError('Invalid pending repair run ID')
+    root = Path(root).resolve(strict=True)
+    run_path = root / '.awiline-dev/product/runs' / run_id
+    if run_path.is_symlink():
+        raise ValueError('Pending repair run must not be a symlink')
+    output = run_path.resolve()
+    bottle = root / '.awiline-dev/state/bottles' / bottle_id
+    pending = output / 'result.json'
+    report = output / 'doctor/report.json'
+    if (output.is_symlink() or not output.is_dir() or pending.is_symlink() or not pending.is_file()
+            or report.is_symlink() or not report.is_file() or (output / 'doctor').is_symlink()):
+        raise ValueError('No pending graphics repair exists for this run')
+    launch_result = json.loads(pending.read_text())
+    if (launch_result.get('status') != 'awaiting_visual_confirmation'
+            or Path(launch_result.get('doctor_report', '')).resolve() != report):
+        raise ValueError('Run is not awaiting visual confirmation')
+    if (bottle.is_symlink() or not bottle.is_dir()
+            or Path(json.loads((bottle / 'product.json').read_text())['source_executable']).resolve()
+            != Path(executable).resolve(strict=True)):
+        raise ValueError('Pending graphics repair belongs to another game')
+    result = json.loads(report.read_text())
+    selected = next((item for item in result.get('candidates', []) if item.get('id') == result.get('selected')), None)
+    if (result.get('registration', {}).get('user_report') != USER_GRAPHICS_REPORT
+            or result['registration'].get('source_bottle_id') != bottle_id
+            or not selected or selected.get('kind') != 'graphics_provider'):
+        raise ValueError('Pending report is not a user-attributed graphics repair')
+    lock_path = root / '.awiline-dev/state/launch-locks' / bottle_id
+    with lock_path.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        quiesce(bottle, root)
+        confirmation = {'attribution': 'USER', 'graphics_output': 'PLAYABLE_3D'}
+        repair = promote(bottle, result, output / 'doctor', visual_confirmation=confirmation)
+        discard_trials(output)
+        outcome = {'status': 'repair_promoted', 'repair': repair}
+        (output / 'promotion.json').write_text(json.dumps(outcome, indent=2) + '\n')
+        return outcome
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='awiline launch')
     parser.add_argument('--repository-root', required=True, type=Path)
     parser.add_argument('--cli', required=True, type=Path)
     parser.add_argument('--bottle', required=True)
+    repair_mode = parser.add_mutually_exclusive_group()
+    repair_mode.add_argument('--report-graphics-output-broken', action='store_true')
+    repair_mode.add_argument('--confirm-graphics-run')
     parser.add_argument('--cwd', type=Path)
     parser.add_argument('executable', type=Path)
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     output = args.repository_root / '.awiline-dev/product/runs' / uuid4().hex
+    report_path = output / 'result.json'
     def emit(phase):
         print(json.dumps({'event': phase}), flush=True)
     def cancel(signum, frame):
@@ -233,12 +305,23 @@ def main(argv=None):
         if args.cwd and args.cwd.resolve() != args.executable.resolve().parent:
             raise ValueError('Working directory must be the selected application folder')
         arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
-        result = launch(args.repository_root, args.cli, args.bottle, args.executable, output, arguments=arguments, emit=emit)
+        if args.confirm_graphics_run:
+            result = confirm_graphics_repair(args.repository_root, args.bottle, args.confirm_graphics_run,
+                                             args.executable)
+            report_path = (args.repository_root / '.awiline-dev/product/runs' /
+                           args.confirm_graphics_run / 'promotion.json')
+        else:
+            result = launch(args.repository_root, args.cli, args.bottle, args.executable, output,
+                            arguments=arguments,
+                            user_report=USER_GRAPHICS_REPORT if args.report_graphics_output_broken else None,
+                            emit=emit)
+            report_path = output / 'result.json'
     except KeyboardInterrupt:
         result = {'status': 'cancelled', 'exit_code': 130}
     except Exception as error:
         result = {'status': 'internal_failure', 'error': type(error).__name__ + ': ' + str(error)}
-    if output.is_dir():
+    if output.is_dir() and not args.confirm_graphics_run:
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps({'event': 'finished', **result, 'report': str(output / 'result.json')}), flush=True)
-    return 0 if result['status'] in ('launched', 'repaired_launched', 'repaired_progressed') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 21
+    print(json.dumps({'event': 'finished', **result, 'report': str(report_path)}), flush=True)
+    return 0 if result['status'] in ('launched', 'repaired_launched', 'repaired_progressed',
+                                      'awaiting_visual_confirmation', 'repair_promoted') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 21

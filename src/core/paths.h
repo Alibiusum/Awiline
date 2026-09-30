@@ -17,6 +17,7 @@ public:
     [[nodiscard]] std::filesystem::path WineExecutable() const;
     [[nodiscard]] std::filesystem::path LegacyWineExecutable() const;
     [[nodiscard]] std::filesystem::path TrackManiaWineExecutable() const;
+    [[nodiscard]] std::filesystem::path VulkanWineExecutable() const;
 
 private:
     std::filesystem::path repository_root_;

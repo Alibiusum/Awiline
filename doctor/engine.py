@@ -14,6 +14,7 @@ from .models import Incident, SUPPORTED_FAILURES
 from .capabilities import clr_metadata, effective_capabilities
 from .incidents import collect_sources, normalize_sources, primary_failure, process_incidents, symbol_tools
 from .processes import reap_detached
+from . import graphics_provider as graphics_provider_module
 
 
 def write_report(output, result):
@@ -83,6 +84,8 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
     if executable and pe.get('clr_header'):
         record.executable = {**pe, 'clr_metadata': clr_metadata(executable)}
     sources, notes = collect_sources(raw)
+    if not graphics:
+        record.graphics.update(graphics_provider_module.observe_capability(sources))
     record.limitations.extend(raw.get('diagnostic_notes', []))
     record.limitations.extend(notes)
     record.artifacts['ingested_sources'] = [{k:v for k,v in s.items() if k != 'text'} for s in sources]
@@ -150,12 +153,18 @@ def normalized(raw, output, oracle=None, graphics=False, verification=None, exec
     return record
 
 
-def _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend):
-    """Only observed evidence and manifest capabilities enter this decision."""
+def _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend,
+                         graphics_provider_record=None, user_report=None):
+    """Observed evidence or an explicit user report enters this decision."""
     v1 = legacy(1)
     if baseline.failure.failure_class == 'MANAGED_BOOTSTRAP':
         from .managed import candidate_for
         return candidate_for(baseline, source, catalog.get('managed_provider'))
+    if (baseline.failure.failure_class == 'GRAPHICS_INIT'
+            or (baseline.failure.failure_class == 'UNKNOWN' and graphics_provider_module.user_attributed(user_report))):
+        candidate = graphics_provider_module.candidate_for(baseline, graphics_provider_record,
+                                                             [runtime_record(m) for m in manifests], user_report)
+        return ([candidate], []) if candidate else ([], [])
     if baseline.failure.failure_class == 'MISSING_DEPENDENCY':
         raw = json.loads(Path(baseline.artifacts['raw_record']).read_text())
         failure = raw.get('failure', raw.get('loader_failure'))
@@ -180,13 +189,24 @@ def _eligible_candidates(baseline, source, relative, catalog, manifests, provide
 
 
 REPAIR_CAPABILITIES = {'TEXT_FONT': 'TEXT_RASTERIZER', 'MISSING_DEPENDENCY': 'DLL_PROVIDER',
-                       'GRAPHICS_OUTPUT': 'GRAPHICS_RENDERER', 'MANAGED_BOOTSTRAP': 'CLR_BOOTSTRAP'}
+                       'GRAPHICS_OUTPUT': 'GRAPHICS_RENDERER', 'GRAPHICS_INIT': 'D3D11_FEATURE_LEVEL_11_0',
+                       'MANAGED_BOOTSTRAP': 'CLR_BOOTSTRAP'}
 
 
-def candidate_gate(baseline, candidate=None):
+def candidate_gate(baseline, candidate=None, *, user_report=None):
     primary = next((i for i in baseline.incidents if i.id == baseline.primary_incident), None)
     if any('INCOMPLETE_EVIDENCE' in note for note in baseline.limitations):
         return False
+    if (graphics_provider_module.user_attributed(user_report)
+            and baseline.failure.failure_class == 'UNKNOWN' and baseline.primary_incident is None
+            and not baseline.verified
+            and not any(i.terminal and i.target_scope != 'CHILD' for i in baseline.incidents)):
+        if candidate is None:
+            return True
+        change = candidate.changes.get('D3D11_FEATURE_LEVEL_11_0', {})
+        return (candidate.kind == 'graphics_provider' and candidate.payload.get('validated') is True
+                and candidate.payload.get('provider_id') == graphics_provider_module.PROVIDER_ID
+                and change == {'before': 'UNKNOWN', 'planned': 'AVAILABLE'})
     if not (primary and primary.causal_role == 'PRIMARY' and primary.terminal
             and primary.category == baseline.failure.failure_class
             and REPAIR_CAPABILITIES.get(primary.category) == primary.required_capability
@@ -209,31 +229,40 @@ def candidate_gate(baseline, candidate=None):
                 and change.get('before') == 'DISABLED' and change.get('planned') == 'AVAILABLE'
                 and delta.get('MANAGED_RUNTIME') == {'before': 'MISSING', 'planned': 'AVAILABLE'}
                 and candidate.payload.get('enable_builtin_clr') is True)
+    if primary.category == 'GRAPHICS_INIT':
+        change = delta.get('D3D11_FEATURE_LEVEL_11_0', {})
+        return (candidate.kind == 'graphics_provider' and change.get('before') == 'UNAVAILABLE'
+                and change.get('planned') == 'AVAILABLE'
+                and candidate.payload.get('provider_id') == graphics_provider_module.PROVIDER_ID)
     renderer = delta.get('renderer')
     return candidate.kind == 'graphics' and isinstance(renderer, list) and len(renderer) == 2 and renderer[0] != renderer[1]
 
 
-def candidate_status(baseline, choices):
-    if not baseline.primary_incident:
+def candidate_status(baseline, choices, user_report=None):
+    if not baseline.primary_incident and not graphics_provider_module.user_attributed(user_report):
         return 'NOT_EVALUATED'
     if choices:
         return 'CANDIDATE_AVAILABLE'
+    if not baseline.primary_incident:
+        return 'NO_VALIDATED_CANDIDATE'
     primary = next(i for i in baseline.incidents if i.id == baseline.primary_incident)
     return 'DIAGNOSED_NO_ACTIONABLE_CAPABILITY' if primary.capability_inference != 'KNOWN_REQUIRED' else 'DIAGNOSED_NO_CANDIDATE'
 
 
-def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend):
-    if candidate_gate(baseline):
-        choices, notes = _eligible_candidates(baseline, source, relative, catalog, manifests, providers, backends, backend)
+def candidates_for(baseline, source, relative, catalog, manifests, providers, backends, backend,
+                   graphics_provider_record=None, user_report=None):
+    if candidate_gate(baseline, user_report=user_report):
+        choices, notes = _eligible_candidates(baseline, source, relative, catalog, manifests, providers,
+                                              backends, backend, graphics_provider_record, user_report)
         for choice in choices:
             # Only the existing manifest validators/rankers may stamp this token.
             choice.payload = {**choice.payload, 'validated': True}
-        choices = [choice for choice in choices if candidate_gate(baseline, choice)]
+        choices = [choice for choice in choices if candidate_gate(baseline, choice, user_report=user_report)]
     else:
         choices, notes = [], []
     required = next((i.required_capability for i in baseline.incidents if i.id == baseline.primary_incident), None)
     required = required or {'TEXT_FONT':'TEXT_RASTERIZER', 'MISSING_DEPENDENCY':'DLL_PROVIDER',
-                           'GRAPHICS_OUTPUT':'GRAPHICS_RENDERER', 'AUDIO_INIT':'AUDIO_ENDPOINTS',
+                           'GRAPHICS_OUTPUT':'GRAPHICS_RENDERER', 'GRAPHICS_INIT':'D3D11_FEATURE_LEVEL_11_0', 'AUDIO_INIT':'AUDIO_ENDPOINTS',
                            'GRAPHICS_SHADER_COMPILE':'SHADER_COMPILER', 'MANAGED_BOOTSTRAP':'CLR_BOOTSTRAP'}.get(baseline.failure.failure_class)
     state = baseline.effective_capabilities.get(required,{}).get('state','UNKNOWN')
     if required == 'TEXT_RASTERIZER' and state in ('AVAILABLE','DISABLED'):
@@ -242,6 +271,8 @@ def candidates_for(baseline, source, relative, catalog, manifests, providers, ba
     entries = [(m.runtime_id,'runtime',m.features) for m in manifests]
     entries += [('provider:'+p['id'],'provider',{'provides':p.get('provides',[])}) for p in providers]
     entries += [(b['id'],'graphics',b.get('changes',{})) for b in backends]
+    if graphics_provider_record:
+        entries.append((graphics_provider_module.PROVIDER_ID, 'graphics_provider', graphics_provider_record))
     # Provider closures carry the full install delta rather than pretending each DLL is independent.
     for choice in choices:
         if choice.id not in {e[0] for e in entries}:
@@ -270,7 +301,9 @@ def prefer_retry(outcome, current_outcome, retry, previous, kind):
 
 
 def run_program(executable, *, repository_root, output, source_prefix=None, bottle=None, catalog_path=None,
-                baseline_id=None, oracle_path=None, app_root=None, arguments=(), timeout=None):
+                baseline_id=None, oracle_path=None, app_root=None, arguments=(), timeout=None, user_report=None):
+    if user_report is not None and not graphics_provider_module.user_attributed(user_report):
+        raise ValueError('unsupported user-attributed report')
     root = Path(repository_root).resolve(strict=True)
     output = Path(output).resolve()
     # Refuse overwrite even on errors: evidence from an earlier run is immutable.
@@ -299,6 +332,13 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         manifests = runtime_manifests(catalog, output / 'version-probe-prefix')
         providers = legacy(1).load_providers(Path(catalog['providers_root'])) if catalog.get('providers_root') else []
         backends = legacy(2).load_catalog(catalog['graphics_catalog']) if catalog.get('graphics_catalog') else []
+        graphics_provider_record = None
+        graphics_provider_error = None
+        if catalog.get('graphics_provider'):
+            try:
+                graphics_provider_record = graphics_provider_module.load(catalog['graphics_provider'])
+            except (OSError, ValueError, TypeError, KeyError) as error:
+                graphics_provider_error = type(error).__name__ + ': ' + str(error)
         backend = None
         if oracle and oracle['kind'] == 'graphics':
             if not backends or not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
@@ -325,10 +365,16 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         result.registration = {'created_at': datetime.now(timezone.utc).isoformat(), 'executable': legacy(1).analyze_pe(executable),
                                'arguments': list(arguments), 'catalog': catalog, 'runtimes': [runtime_record(m) for m in manifests],
                                'providers': providers, 'graphics_candidates': backends, 'oracle': oracle, 'timeout_seconds': timeout,
+                               'graphics_provider': ({key: graphics_provider_record[key] for key in
+                                   ('provider_id', 'moltenvk_version', 'moltenvk_sha256', 'dxvk_version',
+                                    'dxvk_source', 'dxvk_license', 'dxvk_license_source',
+                                    'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source')}
+                                   if graphics_provider_record else None),
                                'host': {'architecture': platform.machine(), 'macos': platform.mac_ver()[0]},
                                'code_sha256': code_identity(root),
                                'symbol_tools':{k:{'path':p,'sha256':legacy(1).sha256_file(p)} if p else None for k,p in symbol_tools().items()},
-                               'selection_inputs': 'observed failure, PE architecture, runtime/provider/backend capabilities only'}
+                               'selection_inputs': 'observed failure, explicit user report when supplied, PE architecture, runtime/provider/backend capabilities',
+                               'user_report': user_report, 'source_bottle_id': bottle}
         if source:
             result.source_before = fingerprint(source, output / 'source-before.json')
             seed, excluded = stage_source(source, output)
@@ -340,7 +386,8 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         result.limitations.extend(excluded)
         write_report(output, result)
 
-        def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None, managed_plan=None):
+        def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None, managed_plan=None,
+                    graphics_plan=None):
             run_output = output / identifier
             observer = None
             try:
@@ -355,10 +402,17 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                     if managed_plan:
                         from .managed import install
                         install(managed_plan, selected_runtime, prefix, run_output)
+                    graphics_environment = None
+                    if graphics_plan:
+                        graphics_environment, _ = graphics_provider_module.install(
+                            graphics_plan, prefix, prefix / relative, run_output,
+                            baseline_wine_path=runtime['wine_path'])
                     if oracle and oracle['kind'] == 'window_image':
                         from .verification import WindowObserver
                         observer = WindowObserver(oracle, Path(catalog['capture_tool']), run_output)
                     options = {'enable_builtin_clr': True} if managed_plan else {}
+                    if graphics_environment:
+                        options['environment_overrides'] = graphics_environment
                     raw = legacy(1).execute(selected_runtime, prefix, prefix / relative, run_output, list(arguments), timeout,
                                             observer=observer, diagnostics=True, **options)
             finally:
@@ -374,17 +428,21 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         if result.baseline.verified:
             result.outcome = Outcome.VERIFIED_SUCCESS
         else:
-            choices, notes = candidates_for(result.baseline, output / 'baseline/prefix', relative, catalog, manifests, providers, backends, backend)
+            choices, notes = candidates_for(result.baseline, output / 'baseline/prefix', relative, catalog, manifests,
+                                            providers, backends, backend, graphics_provider_record, user_report)
+            if graphics_provider_error and (result.baseline.failure.failure_class == 'GRAPHICS_INIT'
+                                            or graphics_provider_module.user_attributed(user_report)):
+                notes.append({'status': 'PROVIDER_REJECTED', 'reason': graphics_provider_error})
             if backend:
                 choices = [c for c in choices if c.kind == 'graphics']
             result.candidates = choices[:policy['max_candidates']]
             result.candidate_decisions = notes
-            result.candidate_status = candidate_status(result.baseline, choices)
+            result.candidate_status = candidate_status(result.baseline, choices, user_report)
             for note in result.candidate_decisions:
                 if note.get('status') == 'ELIGIBLE' and note['id'] not in {c.id for c in result.candidates}:
                     note.update(status='BUDGET_EXCLUDED',reason='Relevant candidate exceeds the registered experiment budget.')
             for index, candidate in enumerate(result.candidates):
-                if not candidate_gate(result.baseline, candidate):
+                if not candidate_gate(result.baseline, candidate, user_report=user_report):
                     raise ValueError("Candidate gate refused retry")
                 if candidate.kind == 'provider':
                     retry = execute('retry-%d' % index, plan=candidate.payload)
@@ -393,10 +451,17 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                 elif candidate.kind == 'runtime':
                     new_runtime = runtime_record(next(m for m in manifests if m.runtime_id == candidate.id))
                     retry = execute('retry-%d' % index, selected_runtime=new_runtime, selected_backend=None)
+                elif candidate.kind == 'graphics_provider':
+                    retry = execute('retry-%d' % index, selected_runtime=candidate.payload['runtime'],
+                                    selected_backend=None, graphics_plan=candidate.payload)
                 else:
                     retry = execute('retry-%d' % index, selected_backend=candidate.payload)
                 result.retries.append(retry)
-                outcome = compare(result.baseline, retry, policy['minimum_progress_seconds'], policy['graphics_progress_delta'])
+                outcome = (graphics_provider_module.user_report_progress(result.baseline, retry,
+                           policy['minimum_progress_seconds'])
+                           if candidate.kind == 'graphics_provider' and graphics_provider_module.user_attributed(user_report)
+                           and result.baseline.failure.failure_class == 'UNKNOWN'
+                           else compare(result.baseline, retry, policy['minimum_progress_seconds'], policy['graphics_progress_delta']))
                 retry.progress_result = {'status': outcome.value, 'baseline':result.baseline.id,
                                          'previous_blocker':result.baseline.failure.signatures,'current_blocker':retry.failure.signatures}
                 legacy(1).write_json(output/retry.id/'record.json',to_dict(retry))

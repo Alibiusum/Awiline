@@ -47,4 +47,9 @@ std::filesystem::path Paths::TrackManiaWineExecutable() const
     return DevRoot() / "build" / "wine-11.0-freetype" / "wine";
 }
 
+std::filesystem::path Paths::VulkanWineExecutable() const
+{
+    return DevRoot() / "build" / "wine-11.0-ft-vulkan" / "wine";
+}
+
 }  // namespace awiline::core

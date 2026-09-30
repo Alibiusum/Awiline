@@ -13,7 +13,7 @@ class Outcome(str, Enum):
     UNKNOWN = 'UNKNOWN'
 
 
-SUPPORTED_FAILURES = {'TEXT_FONT', 'MISSING_DEPENDENCY', 'GRAPHICS_OUTPUT',
+SUPPORTED_FAILURES = {'TEXT_FONT', 'MISSING_DEPENDENCY', 'GRAPHICS_OUTPUT', 'GRAPHICS_INIT',
                       'AUDIO_INIT', 'GRAPHICS_SHADER_COMPILE', 'MANAGED_BOOTSTRAP'}
 
 
@@ -204,6 +204,12 @@ def compare(old, new, minimum_progress_seconds=5, graphics_progress_delta=.02):
             return Outcome.SAME_FAILURE
         if b.failure_class == 'UNKNOWN':
             return Outcome.DIFFERENT_FAILURE if new.failed else Outcome.UNKNOWN
+    if a.failure_class == 'GRAPHICS_INIT' and b.failure_class == 'UNKNOWN':
+        if (new.graphics.get('d3d11_feature_level') in ('11_0', '11_1')
+                and not any(i.terminal and i.target_scope != 'CHILD' for i in new.incidents)
+                and not new.failed):
+            return Outcome.PROGRESSED
+        return Outcome.UNKNOWN
     if a.failure_class != 'UNKNOWN' and b.failure_class != 'UNKNOWN':
         if a.failure_class != b.failure_class:
             return Outcome.DIFFERENT_FAILURE

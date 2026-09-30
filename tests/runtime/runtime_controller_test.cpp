@@ -106,6 +106,7 @@ awiline::core::Environment ContaminatedBaseEnvironment()
     environment.Set("WINEARCH", "win32");
     environment.Set("WINEDLLOVERRIDES", "bad=value");
     environment.Set("WINEDEBUG", "+all");
+    environment.Set("DYLD_LIBRARY_PATH", "/untrusted/global/injection");
     return environment;
 }
 
@@ -274,6 +275,8 @@ void TestNormalRunPolicyAndPreservation(std::vector<std::string>& failures)
             "normal run does not retain bootstrap-only overrides",
             failures);
         Expect(!call.environment.Contains("WINEDEBUG"), "normal run drops inherited WINEDEBUG", failures);
+        Expect(!call.environment.Contains("DYLD_LIBRARY_PATH"),
+               "normal run drops inherited global MoltenVK injection", failures);
         Expect(call.cancellationCleanup.has_value(),
                "normal run configures bottle-scoped cancellation cleanup", failures);
         if (call.cancellationCleanup) {
@@ -303,6 +306,54 @@ void TestNormalRunPolicyAndPreservation(std::vector<std::string>& failures)
     std::filesystem::remove(executable, ignored);
     RemoveTree(prefix);
     RemoveTree(working_directory);
+}
+
+void TestBottleGraphicsSupportIsScopedAndHashVerified(std::vector<std::string>& failures)
+{
+    const std::filesystem::path bottle = TemporaryPath("graphics-support");
+    const std::filesystem::path prefix = bottle / "prefix";
+    const std::filesystem::path graphics = bottle / "awiline-support/graphics";
+    const std::filesystem::path executable = bottle / "game.exe";
+    RemoveTree(bottle);
+    std::filesystem::create_directories(prefix);
+    std::filesystem::create_directories(graphics / "moltenvk");
+    WriteFile(executable);
+    {
+        std::ofstream library(graphics / "moltenvk/libMoltenVK.dylib", std::ios::binary);
+        library << "graphics test dylib\n";
+        std::ofstream provider(graphics / "provider.json");
+        provider << "{\"provider_id\":\"graphics:dxvk-macos-moltenvk\"}\n";
+        std::ofstream config(graphics / "runtime.conf");
+        config << "schema_version=1\n"
+               << "dll_overrides=d3d11=n;d3d10core=n\n"
+               << "moltenvk_sha256=3d56876dd7d35057391622a4459f8bc8dd7d90663163f08d527412d5c5834690\n";
+    }
+
+    RuntimeCatalog catalog{{Descriptor("selected-runtime", "/tmp/selected/wine")}};
+    awiline::test::FakeProcessRunner runner;
+    RuntimeController controller{catalog, runner, ContaminatedBaseEnvironment()};
+    const auto result = controller.Run(Metadata("selected-runtime"), prefix, executable, {}, std::nullopt);
+    Expect(result.ok(), "self-contained graphics bottle launches", failures);
+    if (!runner.Calls().empty()) {
+        const auto& environment = runner.Calls().front().environment;
+        Expect(environment.Get("DYLD_LIBRARY_PATH") == (graphics / "moltenvk").string(),
+               "MoltenVK injection is scoped to the bottle support directory", failures);
+        Expect(environment.Get("WINEDLLOVERRIDES") == "d3d11=n;d3d10core=n",
+               "graphics bottle applies only required DXVK native overrides", failures);
+        Expect(runner.Calls().front().cancellationCleanup.has_value()
+                   && !runner.Calls().front().cancellationCleanup->environment.Contains("DYLD_LIBRARY_PATH"),
+               "bottle-scoped wineserver cleanup does not receive MoltenVK injection", failures);
+    }
+
+    std::ofstream corrupt(graphics / "moltenvk/libMoltenVK.dylib", std::ios::binary | std::ios::trunc);
+    corrupt << "changed";
+    corrupt.close();
+    const auto rejected = controller.Run(Metadata("selected-runtime"), prefix, executable, {}, std::nullopt);
+    Expect(!rejected.ok(), "modified bottle-local MoltenVK is rejected", failures);
+    Expect(runner.Calls().size() == 1, "hash failure prevents launching Wine", failures);
+    std::error_code ignored;
+    std::filesystem::remove(executable, ignored);
+    RemoveTree(bottle);
 }
 
 void TestTrackManiaRunKeepsWorkingAddonPolicy(std::vector<std::string>& failures)
@@ -432,6 +483,7 @@ void RunRuntimeControllerTests(std::vector<std::string>& failures)
     TestDefaultBootstrapPolicyDoesNotOverride(failures);
     TestNormalRunPolicyAndPreservation(failures);
     TestTrackManiaRunKeepsWorkingAddonPolicy(failures);
+    TestBottleGraphicsSupportIsScopedAndHashVerified(failures);
     TestUnknownRuntimeAndBootstrapFailure(failures);
     TestHealthCheck(failures);
     TestReadOnlyRuntimeProbe(failures);

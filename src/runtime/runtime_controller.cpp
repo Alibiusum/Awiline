@@ -1,8 +1,12 @@
 #include "runtime/runtime_controller.h"
 
+#include <CommonCrypto/CommonDigest.h>
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <fstream>
+#include <iomanip>
+#include <sstream>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -27,6 +31,7 @@ constexpr std::array<std::string_view, 4> kWinePolicyVariables{
     "WINEDLLOVERRIDES",
     "WINEDEBUG",
 };
+constexpr std::string_view kDyldInjectionVariable = "DYLD_LIBRARY_PATH";
 
 core::Status InvalidPath(std::string message)
 {
@@ -136,6 +141,107 @@ core::Status ValidateWindowsExecutable(const std::filesystem::path& executable)
     return core::Status::Ok();
 }
 
+core::StatusOr<std::string> Sha256File(const std::filesystem::path& path)
+{
+    std::ifstream input(path, std::ios::binary);
+    if (!input) {
+        return NotReady("graphics provider library cannot be read: '" + path.string() + "'");
+    }
+    CC_SHA256_CTX context;
+    CC_SHA256_Init(&context);
+    std::array<char, 1024 * 1024> buffer{};
+    while (input) {
+        input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+        const std::streamsize count = input.gcount();
+        if (count > 0) {
+            CC_SHA256_Update(&context, buffer.data(), static_cast<CC_LONG>(count));
+        }
+    }
+    if (!input.eof()) {
+        return NotReady("graphics provider library read failed: '" + path.string() + "'");
+    }
+    std::array<unsigned char, CC_SHA256_DIGEST_LENGTH> digest{};
+    CC_SHA256_Final(digest.data(), &context);
+    std::ostringstream text;
+    text << std::hex << std::setfill('0');
+    for (const unsigned char byte : digest) {
+        text << std::setw(2) << static_cast<unsigned int>(byte);
+    }
+    return text.str();
+}
+
+core::Status ApplyBottleGraphicsSupport(
+    const std::filesystem::path& prefix,
+    std::string_view runtime_id,
+    core::Environment& environment)
+{
+    const std::filesystem::path support = prefix.parent_path() / "awiline-support";
+    std::error_code error;
+    const auto support_status = std::filesystem::symlink_status(support, error);
+    if (error == std::errc::no_such_file_or_directory) {
+        return core::Status::Ok();
+    }
+    if (error || std::filesystem::is_symlink(support_status)
+        || !std::filesystem::is_directory(support_status)) {
+        return NotReady("bottle support directory is invalid: '" + support.string() + "'");
+    }
+    const std::filesystem::path graphics = support / "graphics";
+    error.clear();
+    const auto graphics_status = std::filesystem::symlink_status(graphics, error);
+    if (error == std::errc::no_such_file_or_directory) {
+        return core::Status::Ok();
+    }
+    if (error || std::filesystem::is_symlink(graphics_status)
+        || !std::filesystem::is_directory(graphics_status)) {
+        return NotReady("bottle graphics support directory is invalid: '" + graphics.string() + "'");
+    }
+
+    const std::filesystem::path config = graphics / "runtime.conf";
+    const std::filesystem::path provider = graphics / "provider.json";
+    const std::filesystem::path library_directory = graphics / "moltenvk";
+    const std::filesystem::path library = library_directory / "libMoltenVK.dylib";
+    for (const auto& item : {std::pair{config, "graphics runtime configuration"},
+                             std::pair{provider, "graphics provider metadata"},
+                             std::pair{library_directory, "MoltenVK directory"},
+                             std::pair{library, "MoltenVK library"}}) {
+        error.clear();
+        const auto status = std::filesystem::symlink_status(item.first, error);
+        const bool directory = item.first == library_directory;
+        if (error || std::filesystem::is_symlink(status)
+            || (directory ? !std::filesystem::is_directory(status) : !std::filesystem::is_regular_file(status))) {
+            return NotReady(std::string{item.second} + " is missing or invalid: '" + item.first.string() + "'");
+        }
+    }
+
+    std::ifstream input(config, std::ios::binary);
+    std::string schema, overrides, expected_hash, extra;
+    if (!std::getline(input, schema) || !std::getline(input, overrides)
+        || !std::getline(input, expected_hash) || std::getline(input, extra)
+        || schema != "schema_version=1"
+        || overrides != "dll_overrides=d3d11=n;d3d10core=n"
+        || !std::string_view{expected_hash}.starts_with("moltenvk_sha256=")
+        || expected_hash.size() != std::string_view{"moltenvk_sha256="}.size() + 64) {
+        return NotReady("bottle graphics runtime configuration is malformed");
+    }
+    const std::string expected = expected_hash.substr(std::string{"moltenvk_sha256="}.size());
+    if (!std::all_of(expected.begin(), expected.end(), [](unsigned char c) {
+            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+        })) {
+        return NotReady("bottle graphics runtime hash is malformed");
+    }
+    const auto actual = Sha256File(library);
+    if (!actual.ok() || actual.value() != expected) {
+        return NotReady("bottle MoltenVK library failed SHA-256 verification");
+    }
+
+    const std::string prior = environment.Get("WINEDLLOVERRIDES").value_or(
+        runtime_id == "wine-11.0-freetype" ? "mscoree,mshtml=" : "");
+    environment.Set("WINEDLLOVERRIDES", prior.empty() ? "d3d11=n;d3d10core=n"
+                                                        : prior + ";d3d11=n;d3d10core=n");
+    environment.Set("DYLD_LIBRARY_PATH", library_directory.string());
+    return core::Status::Ok();
+}
+
 }  // namespace
 
 core::Environment BuildControlledHostEnvironment()
@@ -151,6 +257,7 @@ core::Environment BuildControlledHostEnvironment()
     for (const std::string_view key : kWinePolicyVariables) {
         environment.Remove(key);
     }
+    environment.Remove(kDyldInjectionVariable);
     return environment;
 }
 
@@ -165,6 +272,7 @@ RuntimeController::RuntimeController(
     for (const std::string_view key : kWinePolicyVariables) {
         base_environment_.Remove(key);
     }
+    base_environment_.Remove(kDyldInjectionVariable);
 }
 
 core::Environment RuntimeController::WineEnvironment(
@@ -176,6 +284,7 @@ core::Environment RuntimeController::WineEnvironment(
     for (const std::string_view key : kWinePolicyVariables) {
         environment.Remove(key);
     }
+    environment.Remove(kDyldInjectionVariable);
     environment.Set("WINEPREFIX", prefix.string());
     if (bootstrap) {
         environment.Set("WINEARCH", "wow64");
@@ -340,6 +449,13 @@ core::StatusOr<process::ProcessResult> RuntimeController::Run(
     if (metadata.runtimeId.Value() == "wine-11.0-freetype") {
         run_environment.Set("WINEDLLOVERRIDES", "mscoree,mshtml=");
     }
+    const core::Status graphics_status = ApplyBottleGraphicsSupport(
+        prefix, metadata.runtimeId.Value(), run_environment);
+    if (!graphics_status.ok()) {
+        return graphics_status;
+    }
+    core::Environment cleanup_environment = run_environment;
+    cleanup_environment.Remove(kDyldInjectionVariable);
     return process_runner_.Run(process::ProcessSpec{
         descriptor.value().wineExecutable,
         std::move(wine_arguments),
@@ -348,7 +464,7 @@ core::StatusOr<process::ProcessResult> RuntimeController::Run(
         process::ProcessCleanupSpec{
             descriptor.value().wineExecutable.parent_path() / "server/wineserver",
             {"-k"},
-            std::move(run_environment),
+            std::move(cleanup_environment),
             std::nullopt,
         },
     });

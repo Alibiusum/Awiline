@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "provider_id": "graphics:dxvk-macos-moltenvk",
+  "dxvk_version": "1.10.3-20230507-async",
+  "dxvk_source": "https://github.com/Gcenx/DXVK-macOS/releases/tag/v1.10.3-20230507-repack",
+  "dxvk_license": "zlib/libpng",
+  "dxvk_license_source": "https://github.com/doitsujin/dxvk/blob/v1.10.3/LICENSE",
+  "moltenvk_version": "1.4.2",
+  "moltenvk_source": "https://github.com/KhronosGroup/MoltenVK/tree/v1.4.2",
+  "moltenvk_license": "Apache-2.0",
+  "moltenvk_license_source": "https://github.com/KhronosGroup/MoltenVK/blob/v1.4.2/LICENSE",
+  "moltenvk_path": "../.awiline-dev/experiments/moltenvk-1.4.2-ue4-workaround-x86_64-ci-36601202990/libMoltenVK.dylib",
+  "moltenvk_sha256": "cd6335d19b54904fefed3ba5f01f68889953dcf9ca9cda803da6233a3b8e6c36",
+  "host_architectures": ["x86_64", "arm64"],
+  "dxvk_files": [
+    {
+      "path": "../.awiline-dev/experiments/dxvk-macos-1.10.3/pkg/dxvk-macOS-async-v1.10.3-20230507-repack/x64/d3d11.dll",
+      "name": "d3d11.dll",
+      "architecture": "x64",
+      "sha256": "0ff0b0835dde29556bd01dfce7b1ae348d7f229cb1e1a37cc71ea1a028beeca4"
+    },
+    {
+      "path": "../.awiline-dev/experiments/dxvk-macos-1.10.3/pkg/dxvk-macOS-async-v1.10.3-20230507-repack/x64/d3d10core.dll",
+      "name": "d3d10core.dll",
+      "architecture": "x64",
+      "sha256": "0fa08bba860c63e3abeeabfc96d0e7aa327411a975f8f23d2dc63594ef5f796e"
+    },
+    {
+      "path": "../.awiline-dev/experiments/dxvk-macos-1.10.3/pkg/dxvk-macOS-async-v1.10.3-20230507-repack/x32/d3d11.dll",
+      "name": "d3d11.dll",
+      "architecture": "x86",
+      "sha256": "f79d417f675d00008375eb4ea2318af6fcd0b27971d604d3cf345a0dcfa998a0"
+    },
+    {
+      "path": "../.awiline-dev/experiments/dxvk-macos-1.10.3/pkg/dxvk-macOS-async-v1.10.3-20230507-repack/x32/d3d10core.dll",
+      "name": "d3d10core.dll",
+      "architecture": "x86",
+      "sha256": "2277187a4e13fc2049fe28cb8dd05b34b48c68031c386c3597ba0e18b0c3d327"
+    }
+  ],
+  "dll_overrides": "d3d11=n;d3d10core=n"
+}

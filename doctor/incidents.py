@@ -243,6 +243,13 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False, fa
                 category,capability,stage,terminal='AUDIO_INIT','AUDIO_ENDPOINTS','audio-endpoints',False
             elif re.search(r'(?:CreateMasteringVoice|CreateSourceVoice|FAudio).*?(?:failed|88960001|E_INVALID_CALL)',line,re.I):
                 category,capability,stage,terminal='AUDIO_INIT','AUDIO_ENDPOINTS','audio-voice',True
+            elif re.search(r'(?:D3D11-compatible GPU.*Feature Level\s*11[._]0.*required|'
+                           r'(?:D3D11|D3D10).*?(?:device creation|CreateDevice).*?(?:failed|failure)|'
+                           r'(?:failed|unable).*?(?:create|creating).*?D3D11 device)', line, re.I):
+                category,capability,stage,terminal=('GRAPHICS_INIT','D3D11_FEATURE_LEVEL_11_0','graphics-init',True)
+            elif re.search(r'wined3d_select_feature_level None of the requested D3D feature levels is supported', line, re.I):
+                # Wine can emit this probe warning and still run the game through another path.
+                category,capability,stage,terminal=('GRAPHICS_INIT','D3D11_FEATURE_LEVEL_11_0','graphics-init',False)
             elif re.search(r'(?:pixel|fragment|vertex|shader).*?shader.*?(?:error|compilation failed)|shader (?:error|compilation failed)',line,re.I):
                 category,capability,stage='GRAPHICS_SHADER_COMPILE','SHADER_COMPILER','shader'
                 signals=stages[owner]
@@ -271,7 +278,7 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False, fa
                     line[:4096], timestamp=stamp.group(1) if stamp else None, process_id=pid,thread_id=tid,
                     module=module, address=hex(address) if address is not None else None,rva=rva,symbol=symbol,
                     required_capability=capability,stage=stage,terminal=terminal,
-                    confidence='DIRECT' if terminal else 'OBSERVED'))
+                    confidence='DIRECT' if terminal else 'OBSERVED', ownership=source.get('ownership', 'UNATTRIBUTED')))
                 if category == 'EXCEPTION' and not terminal:
                     repeated_observations[key] = incidents[-1]
     incidents.extend(structured)

@@ -1,5 +1,8 @@
 """Product orchestration and real filesystem promotion with synthetic games."""
 import copy
+from contextlib import redirect_stdout
+import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -13,8 +16,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from launcher.product import launch, compatibility_failure
+from launcher.product import launch, compatibility_failure, confirm_graphics_repair, main
 from launcher.promotion import promote
+from doctor.graphics_provider import USER_GRAPHICS_REPORT
 from doctor.isolation import fingerprint
 
 
@@ -45,7 +49,8 @@ class ProductTests(unittest.TestCase):
             return 0
         self.assertEqual(args[:3], ['run', '--bottle', self.id])
         self.assertTrue(Path(args[5]).is_file())
-        repaired = (self.bottle / 'prefix/.doctor-managed.json').exists()
+        repaired = ((self.bottle / 'prefix/.doctor-managed.json').exists()
+                    or (self.bottle / 'awiline-support/graphics/provider.json').is_file())
         (directory / 'stderr.log').write_text('' if repaired or self.ordinary_success else 'err:mscoree:CLRRuntimeInfo_GetRuntimeHost Wine Mono is not installed\n')
         (directory / 'stdout.log').write_text('')
         return 0 if repaired or self.ordinary_success else 53
@@ -114,6 +119,142 @@ class ProductTests(unittest.TestCase):
         self.ordinary_success = True
         self.run_product()
         self.doctor(self.bottle / 'prefix/drive_c/awiline-app' / self.exe.name, output=self.root / 'doctor')
+
+    def prepared_graphics(self):
+        self.prepared()
+        result, output = self.result, self.doctor_output
+        retry = output / 'retry-0'
+        (retry / 'prefix/.doctor-managed.json').unlink()
+        dxvk_files = []
+        for windows in ('system32', 'syswow64'):
+            for name in ('d3d11.dll', 'd3d10core.dll'):
+                target = retry / 'prefix/drive_c/windows' / windows / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(('synthetic ' + windows + name).encode())
+                dxvk_files.append({'name': name, 'path':str(target.relative_to(retry / 'prefix')),
+                                   'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
+        support = retry / 'awiline-support/graphics'
+        (support / 'moltenvk').mkdir(parents=True)
+        library = support / 'moltenvk/libMoltenVK.dylib'
+        library.write_bytes(b'synthetic self-contained MoltenVK')
+        library_hash = hashlib.sha256(library.read_bytes()).hexdigest()
+        metadata = {'schema_version':1, 'provider_id':'graphics:dxvk-macos-moltenvk',
+            'moltenvk_version':'1.4.2', 'moltenvk_sha256':library_hash,
+            'dxvk_version':'1.10.3-20230507-async', 'dll_overrides':'d3d11=n;d3d10core=n',
+            'moltenvk_source':'https://github.com/KhronosGroup/MoltenVK/tree/v1.4.2',
+            'moltenvk_license':'Apache-2.0',
+            'moltenvk_license_source':'https://github.com/KhronosGroup/MoltenVK/blob/v1.4.2/LICENSE',
+            'dxvk_source':'https://github.com/Gcenx/DXVK-macOS/releases/tag/v1.10.3-20230507-repack',
+            'dxvk_license':'zlib/libpng',
+            'dxvk_license_source':'https://github.com/doitsujin/dxvk/blob/v1.10.3/LICENSE',
+            'dxvk_files':dxvk_files}
+        (support / 'provider.json').write_text(json.dumps(metadata))
+        (support / 'runtime.conf').write_text('schema_version=1\ndll_overrides=' + metadata['dll_overrides']
+            + '\nmoltenvk_sha256=' + library_hash + '\n')
+        result.update(selected='graphics:dxvk-macos-moltenvk', outcome='PROGRESSED')
+        result['candidates'] = [dict(id=result['selected'], kind='graphics_provider', payload={
+            **{k:v for k,v in metadata.items() if k != 'dxvk_files'}, 'validated':True})]
+        result['comparisons'] = [dict(candidate=result['selected'], run_id='retry-0', outcome='PROGRESSED')]
+        result['baseline']['failure']['failure_class'] = 'GRAPHICS_INIT'
+        result['retries'][0]['graphics'] = {'d3d11_feature_level':'11_0'}
+        result['retries'][0]['duration_seconds'] = 24
+        self.result = result
+
+    def test_graphics_progress_copies_support_and_second_launch_reuses_it(self):
+        self.prepared_graphics()
+        source_hash = fingerprint(self.bottle / 'prefix', self.root / 'source-hash.json').sha256
+        repair = promote(self.bottle, self.result, self.doctor_output)
+        support = self.bottle / 'awiline-support/graphics'
+        provider = json.loads((support / 'provider.json').read_text())
+        self.assertEqual(provider['provider_id'], 'graphics:dxvk-macos-moltenvk')
+        self.assertEqual(repair['graphics_provider']['moltenvk_version'], '1.4.2')
+        self.assertEqual(hashlib.sha256((support / 'moltenvk/libMoltenVK.dylib').read_bytes()).hexdigest(),
+                         provider['moltenvk_sha256'])
+        self.assertTrue((support / 'runtime.conf').is_file())
+        self.assertTrue((Path(repair['rollback_bottle']) / 'prefix/drive_c/original').is_file())
+        self.assertEqual(self.run_product('graphics-second')['status'], 'launched')
+        self.assertEqual(self.diagnoses, 1)
+        self.assertEqual(fingerprint(Path(repair['rollback_bottle']) / 'prefix',
+                                     self.root / 'rollback-hash.json').sha256, source_hash)
+
+    def test_graphics_progress_rejects_missing_capability_or_bad_hash(self):
+        self.prepared_graphics()
+        data = copy.deepcopy(self.result)
+        del data['retries'][0]['graphics']['d3d11_feature_level']
+        with self.assertRaisesRegex(ValueError, 'D3D11 capability'):
+            promote(self.bottle, data, self.doctor_output)
+        library = self.doctor_output / 'retry-0/awiline-support/graphics/moltenvk/libMoltenVK.dylib'
+        library.write_bytes(b'changed after retry')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            promote(self.bottle, self.result, self.doctor_output)
+        self.assertFalse((self.bottle / 'repair.json').exists())
+        self.assertTrue((self.bottle / 'prefix/drive_c/original').is_file())
+
+    def test_user_report_keeps_unknown_baseline_and_defers_promotion(self):
+        self.prepared_graphics()
+        self.result['baseline']['failure']['failure_class'] = 'UNKNOWN'
+        self.result['registration']['user_report'] = USER_GRAPHICS_REPORT
+        self.result['registration']['source_bottle_id'] = self.id
+        native_calls = len(self.calls)
+        source_hash = fingerprint(self.bottle / 'prefix', self.root / 'user-source-before.json').sha256
+
+        def reported_doctor(executable, **kwargs):
+            self.assertEqual(kwargs['user_report'], USER_GRAPHICS_REPORT)
+            shutil.copytree(self.doctor_output, kwargs['output'])
+            return self.result
+
+        with patch.object(self, 'doctor', side_effect=reported_doctor):
+            result = self.run_product('reported', user_report=USER_GRAPHICS_REPORT)
+        self.assertEqual(result['status'], 'awaiting_visual_confirmation')
+        self.assertEqual(len(self.calls), native_calls, 'reported repair must skip the ordinary game launch')
+        self.assertFalse((self.bottle / 'repair.json').exists())
+        self.assertEqual(fingerprint(self.bottle / 'prefix', self.root / 'user-source-after.json').sha256, source_hash)
+        with self.assertRaisesRegex(ValueError, 'visual confirmation'):
+            promote(self.bottle, self.result, self.root / 'reported/doctor')
+        repair = promote(self.bottle, self.result, self.root / 'reported/doctor',
+                         visual_confirmation={'attribution': 'USER', 'graphics_output': 'PLAYABLE_3D'})
+        self.assertEqual(repair['visual_confirmation']['graphics_output'], 'PLAYABLE_3D')
+        self.assertIn('user confirmed', repair['acceptance'])
+
+    def test_unreported_unknown_graphics_stays_unpromoted(self):
+        self.prepared_graphics()
+        self.result['baseline']['failure']['failure_class'] = 'UNKNOWN'
+        self.result['registration']['user_report'] = None
+        with self.assertRaises(ValueError):
+            promote(self.bottle, self.result, self.doctor_output,
+                    visual_confirmation={'attribution': 'USER', 'graphics_output': 'PLAYABLE_3D'})
+
+    def test_confirm_pending_graphics_repair_promotes_only_its_report(self):
+        self.prepared_graphics()
+        self.result['baseline']['failure']['failure_class'] = 'UNKNOWN'
+        self.result['registration']['user_report'] = USER_GRAPHICS_REPORT
+        self.result['registration']['source_bottle_id'] = self.id
+        run_id = 'a' * 32
+        output = self.root / '.awiline-dev/product/runs' / run_id
+        output.mkdir(parents=True)
+        shutil.copytree(self.doctor_output, output / 'doctor')
+        (output / 'doctor/report.json').write_text(json.dumps(self.result))
+        (output / 'result.json').write_text(json.dumps({
+            'status':'awaiting_visual_confirmation',
+            'doctor_report':str(output / 'doctor/report.json')}))
+        with self.assertRaisesRegex(ValueError, 'pending'):
+            confirm_graphics_repair(self.root, self.id, 'b' * 32, self.exe,
+                                    quiesce=lambda bottle, root: None)
+        self.assertFalse((self.bottle / 'repair.json').exists())
+        outcome = confirm_graphics_repair(self.root, self.id, run_id, self.exe,
+                                          quiesce=lambda bottle, root: None)
+        self.assertEqual(outcome['status'], 'repair_promoted')
+        self.assertEqual(outcome['repair']['visual_confirmation']['graphics_output'], 'PLAYABLE_3D')
+        self.assertTrue((self.bottle / 'awiline-support/graphics/moltenvk/libMoltenVK.dylib').is_file())
+        self.assertEqual(self.run_product('confirmed-second')['status'], 'launched')
+
+    def test_confirm_cli_reports_missing_pending_run_cleanly(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = main(['--repository-root', str(self.root), '--cli', '/synthetic/awiline',
+                         '--bottle', self.id, '--confirm-graphics-run', 'b' * 32, str(self.exe)])
+        self.assertEqual(code, 21)
+        self.assertEqual(json.loads(output.getvalue())['status'], 'internal_failure')
 
     def test_rejects_unsafe_progress(self):
         self.prepared()
@@ -272,6 +413,42 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(result['status'], 'launched')
         self.assertEqual(result['exit_code'], 255)
         self.assertTrue(result['session_reached_running'])
+        self.assertEqual(self.diagnoses, 0)
+
+    def test_running_session_with_mono_failure_still_runs_doctor(self):
+        native = self.native
+
+        def running_then_mono_failure(cli, args, directory, emit):
+            code = native(cli, args, directory, emit)
+            if directory.name == 'ordinary':
+                emit('running')
+            return code
+
+        with patch.object(self, 'native', side_effect=running_then_mono_failure):
+            result = self.run_product()
+
+        self.assertEqual(result['status'], 'repaired_progressed')
+        self.assertEqual(self.diagnoses, 1)
+
+    def test_running_session_with_wined3d_probe_warning_skips_doctor(self):
+        native = self.native
+
+        def running_with_probe_warning(cli, args, directory, emit):
+            if args[:2] == ['bottle', 'create']:
+                return native(cli, args, directory, emit)
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text(
+                '0020:0024:fixme:winediag:wined3d_select_feature_level '
+                'None of the requested D3D feature levels is supported on this GPU '
+                'with the current shader backend.\n')
+            emit('running')
+            return 255
+
+        with patch.object(self, 'native', side_effect=running_with_probe_warning):
+            result = self.run_product()
+
+        self.assertEqual(result['status'], 'launched')
         self.assertEqual(self.diagnoses, 0)
 
     def test_repaired_running_session_nonzero_exit_remains_successful_repair(self):

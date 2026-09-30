@@ -326,12 +326,25 @@ def stop_prefix_server(server, env):
 
 
 def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observer=None, diagnostics=False,
-            enable_builtin_clr=False):
+            enable_builtin_clr=False, environment_overrides=None):
     env = isolated_env(sandbox)
     overrides = dict(OVERRIDES)
     if enable_builtin_clr:
         overrides['WINEDLLOVERRIDES'] = 'mscoree=b;mshtml='
         env.update(overrides)
+    if environment_overrides:
+        if set(environment_overrides) != {'DYLD_LIBRARY_PATH', 'WINEDLLOVERRIDES'}:
+            raise ValueError('graphics retry environment contains unsupported variables')
+        expected_library = (Path(sandbox) / 'awiline-support/graphics/moltenvk').resolve()
+        if (Path(environment_overrides['DYLD_LIBRARY_PATH']).resolve() != expected_library
+                or not (expected_library / 'libMoltenVK.dylib').is_file()):
+            raise ValueError('MoltenVK injection must resolve inside this retry')
+        if environment_overrides['WINEDLLOVERRIDES'] != 'd3d11=n;d3d10core=n':
+            raise ValueError('graphics retry DLL override policy is unsupported')
+        existing = overrides.get('WINEDLLOVERRIDES', '')
+        overrides['WINEDLLOVERRIDES'] = ';'.join(x for x in (existing, environment_overrides['WINEDLLOVERRIDES']) if x)
+        env.update(overrides)
+        env['DYLD_LIBRARY_PATH'] = str(expected_library)
     if diagnostics:
         overrides['WINEDEBUG'] += ',+pid,+mmdevapi,+xaudio2'
         env.update(overrides)
