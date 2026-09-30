@@ -38,7 +38,32 @@ promotion. A later ordinary launch loaded the library from the promoted
 scratch bottle and did not invoke Doctor. That ordinary session was stopped
 deliberately after this check; its cancellation status is not a game crash.
 
-The provider manifest currently references local development assets for the
-initial repair. Promotion is self-contained, but a clean end-user installation
-still needs a distribution mechanism for DXVK and MoltenVK. No graphics binary
-is committed to Git, and no shared dependency store is introduced here.
+The subsequent dependency acquisition change pins the same DXVK-macOS
+`1.10.3-20230507-async` DLLs and patched MoltenVK `1.4.2` library in
+`doctor/graphics-provider.json`. The DXVK release archive has SHA-256
+`acd1520ad105d8ef124a09c8e11a259a5dc8bdc565ad18e0e52693f9807b2477`;
+the four extracted DLL hashes remain individually pinned in the manifest.
+The MoltenVK dylib retains the SHA-256 above and both host architectures.
+Its patch provenance is the public `build-moltenvk-ue4.yml` workflow, which
+checks out the Khronos `v1.4.2` tag and inserts the historical UE4 shader
+workaround before the macOS build. Awiline does not build it on the user's Mac.
+
+After an eligible graphics baseline or an explicit user-attributed graphics
+report, Doctor downloads the two pinned artifacts over HTTPS into a temporary directory
+under `~/Library/Application Support/Awiline/dependencies`, verifies the archive,
+the individual DLLs, the dylib and its architectures, then atomically publishes
+one versioned cache entry. It revalidates cached files on each use. A failed
+download leaves no published entry. The cache can serve later game repairs
+offline. The existing provider copies the validated payloads into a disposable
+retry; promotion copies the dylib into the bottle and retains DXVK DLLs in the
+prefix. The bottle also receives the upstream DXVK and MoltenVK license texts,
+source URLs, download URLs, hashes and patch provenance. Ordinary launches use
+only the bottle-local runtime dependency.
+
+DXVK-macOS is a public fork of DXVK under the zlib/libpng license. MoltenVK
+`v1.4.2` is Apache-2.0; the pinned license texts are in `doctor/licenses/`.
+The patched dylib is hosted as a versioned asset in the public
+[Awiline graphics dependencies repository](https://github.com/Alibiusum/awiline-graphics-dependencies/releases/tag/graphics-deps-1.4.2-1).
+That repository also retains the build workflow, upstream license texts, and
+source links. The short-lived GitHub Actions artifact is not the production
+download URL.

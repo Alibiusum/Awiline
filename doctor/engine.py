@@ -238,6 +238,22 @@ def candidate_gate(baseline, candidate=None, *, user_report=None):
     return candidate.kind == 'graphics' and isinstance(renderer, list) and len(renderer) == 2 and renderer[0] != renderer[1]
 
 
+def needs_graphics_provider(baseline, user_report):
+    return (not baseline.verified and candidate_gate(baseline, user_report=user_report)
+            and (baseline.failure.failure_class == 'GRAPHICS_INIT'
+                 or (baseline.failure.failure_class == 'UNKNOWN'
+                     and graphics_provider_module.user_attributed(user_report))))
+
+
+def load_eligible_graphics_provider(catalog, baseline, user_report):
+    if not catalog.get('graphics_provider') or not needs_graphics_provider(baseline, user_report):
+        return None, None
+    try:
+        return graphics_provider_module.load(catalog['graphics_provider']), None
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        return None, type(error).__name__ + ': ' + str(error)
+
+
 def candidate_status(baseline, choices, user_report=None):
     if not baseline.primary_incident and not graphics_provider_module.user_attributed(user_report):
         return 'NOT_EVALUATED'
@@ -334,11 +350,6 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         backends = legacy(2).load_catalog(catalog['graphics_catalog']) if catalog.get('graphics_catalog') else []
         graphics_provider_record = None
         graphics_provider_error = None
-        if catalog.get('graphics_provider'):
-            try:
-                graphics_provider_record = graphics_provider_module.load(catalog['graphics_provider'])
-            except (OSError, ValueError, TypeError, KeyError) as error:
-                graphics_provider_error = type(error).__name__ + ': ' + str(error)
         backend = None
         if oracle and oracle['kind'] == 'graphics':
             if not backends or not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
@@ -365,11 +376,7 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         result.registration = {'created_at': datetime.now(timezone.utc).isoformat(), 'executable': legacy(1).analyze_pe(executable),
                                'arguments': list(arguments), 'catalog': catalog, 'runtimes': [runtime_record(m) for m in manifests],
                                'providers': providers, 'graphics_candidates': backends, 'oracle': oracle, 'timeout_seconds': timeout,
-                               'graphics_provider': ({key: graphics_provider_record[key] for key in
-                                   ('provider_id', 'moltenvk_version', 'moltenvk_sha256', 'dxvk_version',
-                                    'dxvk_source', 'dxvk_license', 'dxvk_license_source',
-                                    'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source')}
-                                   if graphics_provider_record else None),
+                               'graphics_provider': None,
                                'host': {'architecture': platform.machine(), 'macos': platform.mac_ver()[0]},
                                'code_sha256': code_identity(root),
                                'symbol_tools':{k:{'path':p,'sha256':legacy(1).sha256_file(p)} if p else None for k,p in symbol_tools().items()},
@@ -425,6 +432,13 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         result.baseline = execute('baseline')
         result.blocker_history.append({'run_id':'baseline','primary_incident':result.baseline.primary_incident,
                                       'failure_class':result.baseline.failure.failure_class,'signatures':result.baseline.failure.signatures})
+        graphics_provider_record, graphics_provider_error = load_eligible_graphics_provider(
+            catalog, result.baseline, user_report)
+        if graphics_provider_record:
+            result.registration['graphics_provider'] = {key: graphics_provider_record[key] for key in
+                ('provider_id', 'moltenvk_version', 'moltenvk_sha256', 'dxvk_version',
+                 'dxvk_source', 'dxvk_license', 'dxvk_license_source',
+                 'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source')}
         if result.baseline.verified:
             result.outcome = Outcome.VERIFIED_SUCCESS
         else:

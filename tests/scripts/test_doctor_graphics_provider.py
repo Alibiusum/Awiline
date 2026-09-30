@@ -14,7 +14,7 @@ from doctor import graphics_provider
 from doctor.models import Candidate, FailureEvidence, Incident, RunRecord, EnvironmentFingerprint, compare
 from doctor.incidents import normalize_sources, primary_failure
 from doctor.models import Outcome
-from doctor.engine import candidates_for, candidate_gate
+from doctor.engine import candidates_for, candidate_gate, needs_graphics_provider, load_eligible_graphics_provider
 
 
 class GraphicsProviderTests(unittest.TestCase):
@@ -135,6 +135,48 @@ class GraphicsProviderTests(unittest.TestCase):
         baseline.incidents.append(Incident('fatal', 'APPLICATION_FATAL', 'log', 'log:1', 1, 'fatal', terminal=True))
         self.assertIsNone(graphics_provider.candidate_for(baseline, provider, [runtime], report))
 
+    def test_acquisition_waits_for_an_actionable_graphics_baseline(self):
+        baseline = RunRecord('baseline', {'architecture': 'x64'}, {}, EnvironmentFingerprint('a', 'a'),
+                             FailureEvidence('UNKNOWN'), timed_out=True, duration_seconds=25)
+        report = graphics_provider.USER_GRAPHICS_REPORT
+        self.assertFalse(needs_graphics_provider(baseline, None))
+        self.assertTrue(needs_graphics_provider(baseline, report))
+        baseline.verification = {'status': 'PASS'}
+        baseline.exit_code = 0
+        baseline.timed_out = False
+        self.assertFalse(needs_graphics_provider(baseline, report))
+        baseline.verification = {'status': 'UNAVAILABLE'}
+        baseline.failure.failure_class = 'MISSING_DEPENDENCY'
+        self.assertFalse(needs_graphics_provider(baseline, report))
+        baseline.failure.failure_class = 'GRAPHICS_INIT'
+        incident = Incident('graphics', 'GRAPHICS_INIT', 'wine.log', 'wine.log:1', 1,
+                            'D3D11 device creation failed', terminal=True,
+                            required_capability='D3D11_FEATURE_LEVEL_11_0', causal_role='PRIMARY')
+        baseline.incidents = [incident]
+        baseline.primary_incident = 'graphics'
+        self.assertTrue(needs_graphics_provider(baseline, None))
+
+    def test_orchestrator_skips_graphics_load_for_unrelated_and_unattributed_unknown(self):
+        baseline = RunRecord('baseline', {'architecture': 'x64'}, {}, EnvironmentFingerprint('a', 'a'),
+                             FailureEvidence('MISSING_DEPENDENCY'), timed_out=True, duration_seconds=25)
+        catalog = {'graphics_provider': '/pinned/provider.json'}
+        with patch('doctor.engine.graphics_provider_module.load', return_value={'validated': True}) as load:
+            self.assertEqual(load_eligible_graphics_provider(catalog, baseline, None), (None, None))
+            baseline.failure.failure_class = 'UNKNOWN'
+            self.assertEqual(load_eligible_graphics_provider(catalog, baseline, None), (None, None))
+            load.assert_not_called()
+            self.assertEqual(load_eligible_graphics_provider(catalog, baseline,
+                             graphics_provider.USER_GRAPHICS_REPORT)[0], {'validated': True})
+            self.assertEqual(load.call_count, 1)
+            incident = Incident('graphics', 'GRAPHICS_INIT', 'wine.log', 'wine.log:1', 1,
+                                'D3D11 device creation failed', terminal=True,
+                                required_capability='D3D11_FEATURE_LEVEL_11_0', causal_role='PRIMARY')
+            baseline.failure.failure_class = 'GRAPHICS_INIT'
+            baseline.incidents = [incident]
+            baseline.primary_incident = 'graphics'
+            self.assertEqual(load_eligible_graphics_provider(catalog, baseline, None)[0], {'validated': True})
+            self.assertEqual(load.call_count, 2)
+
     def test_user_graphics_report_progress_needs_capability_and_sustained_retry(self):
         baseline = RunRecord('baseline', {'architecture': 'x64'}, {}, EnvironmentFingerprint('a', 'a'),
                              FailureEvidence('UNKNOWN'), timed_out=True, duration_seconds=25)
@@ -210,6 +252,8 @@ class GraphicsProviderTests(unittest.TestCase):
                          (retry / 'awiline-support/graphics/moltenvk').resolve())
         self.assertEqual(env['WINEDLLOVERRIDES'], 'd3d11=n;d3d10core=n')
         self.assertTrue((retry / 'awiline-support/graphics/moltenvk/libMoltenVK.dylib').is_file())
+        self.assertIn('Apache License', (retry / 'awiline-support/graphics/licenses/MoltenVK-LICENSE').read_text())
+        self.assertIn('zlib/libpng license', (retry / 'awiline-support/graphics/licenses/DXVK-LICENSE').read_text())
         self.assertEqual(len(receipt['dxvk_files']), 4)
         self.assertEqual((prefix / 'drive_c/windows/system32/d3d11.dll').read_bytes(),
                          (self.dxvk / 'x64/d3d11.dll').read_bytes())

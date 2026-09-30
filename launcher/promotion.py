@@ -110,8 +110,20 @@ def accepted_retry(result, output):
         expected = {key: provider[key] for key in ('provider_id', 'moltenvk_version', 'moltenvk_sha256',
                     'dxvk_version', 'dll_overrides', 'moltenvk_source', 'moltenvk_license',
                     'moltenvk_license_source', 'dxvk_source', 'dxvk_license', 'dxvk_license_source')}
+        if 'acquisition' in provider:
+            expected.update(moltenvk_patch_source=provider['acquisition']['patch_source'],
+                            moltenvk_download_url=provider['acquisition']['moltenvk_url'],
+                            dxvk_download_url=provider['acquisition']['dxvk_url'],
+                            dxvk_archive_sha256=provider['acquisition']['dxvk_archive_sha256'])
         if any(metadata.get(key) != value for key, value in expected.items()):
             raise ValueError('graphics provider metadata differs from its validated manifest')
+        if 'acquisition' in provider:
+            for name in ('DXVK-LICENSE', 'MoltenVK-LICENSE'):
+                license_file = support / 'licenses' / name
+                packaged = Path(__file__).resolve().parent.parent / 'doctor/licenses' / name
+                if (license_file.is_symlink() or not license_file.is_file()
+                        or engine(1).sha256_file(license_file) != engine(1).sha256_file(packaged)):
+                    raise ValueError('graphics dependency license is missing or changed')
         library = support / 'moltenvk/libMoltenVK.dylib'
         if (library.is_symlink() or not library.is_file()
                 or engine(1).sha256_file(library) != provider['moltenvk_sha256']):
@@ -189,6 +201,10 @@ def promote(bottle, result, output, *, visual_confirmation=None):
                 ('provider_id', 'moltenvk_version', 'moltenvk_sha256', 'dxvk_version',
                  'dll_overrides', 'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source',
                  'dxvk_source', 'dxvk_license', 'dxvk_license_source')}
+            for key in ('moltenvk_patch_source', 'moltenvk_download_url',
+                        'dxvk_download_url', 'dxvk_archive_sha256'):
+                if key in graphics_metadata:
+                    repair['graphics_provider'][key] = graphics_metadata[key]
         if user_reported:
             repair['user_report'] = USER_GRAPHICS_REPORT
             repair['visual_confirmation'] = visual_confirmation

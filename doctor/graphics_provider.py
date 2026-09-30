@@ -8,6 +8,7 @@ import shutil
 import subprocess
 
 from .models import Candidate, Outcome
+from . import graphics_dependencies
 
 PROVIDER_ID = 'graphics:dxvk-macos-moltenvk'
 REQUIRED_OVERRIDES = 'd3d11=n;d3d10core=n'
@@ -45,7 +46,7 @@ def binary_architectures(path):
     return set(result.stdout.strip().split())
 
 
-def load(path):
+def load(path, *, cache_root=None):
     path = Path(path)
     if path.is_symlink():
         raise ValueError('graphics provider manifest must not be a symlink')
@@ -57,7 +58,9 @@ def load(path):
                 'dxvk_license_source', 'moltenvk_version', 'moltenvk_source', 'moltenvk_license',
                 'moltenvk_license_source', 'moltenvk_path',
                 'moltenvk_sha256', 'host_architectures', 'dxvk_files', 'dll_overrides'}
-    if (set(data) != required or data.get('schema_version') != 1 or data.get('provider_id') != PROVIDER_ID
+    acquired = 'acquisition' in data
+    if (set(data) != (required | {'acquisition'} if acquired else required)
+            or data.get('schema_version') != 1 or data.get('provider_id') != PROVIDER_ID
             or not all(isinstance(data.get(k), str) and data[k] for k in
                        ('dxvk_version', 'dxvk_source', 'dxvk_license', 'dxvk_license_source', 'moltenvk_version',
                         'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source'))):
@@ -70,18 +73,23 @@ def load(path):
         raise ValueError('MoltenVK artifact must include x86_64 and arm64')
     if not isinstance(data['dxvk_files'], list) or len(data['dxvk_files']) != 4:
         raise ValueError('graphics provider must register the required DXVK DLLs for both guest architectures')
+    base = path.parent
+    if acquired:
+        if cache_root is None:
+            cache_root = Path.home() / 'Library/Application Support/Awiline/dependencies'
+        base = graphics_dependencies.acquire(data, path, cache_root, binary_architectures)
     files = {'x64': {}, 'x86': {}}
     for item in data['dxvk_files']:
         if (not isinstance(item, dict) or set(item) != {'path', 'name', 'architecture', 'sha256'}
                 or item['architecture'] not in files or item['name'] not in REQUIRED_DLLS['x64']
                 or item['name'] in files[item['architecture']]):
             raise ValueError('invalid DXVK payload entry')
-        files[item['architecture']][item['name']] = _payload(path.parent / item['path'], item['sha256'], 'DXVK payload')
+        files[item['architecture']][item['name']] = _payload(base / item['path'], item['sha256'], 'DXVK payload')
     if any(set(files[arch]) != REQUIRED_DLLS[arch] for arch in files):
         raise ValueError('DXVK payload is incomplete')
     library_path = Path(data['moltenvk_path'])
     if not library_path.is_absolute():
-        library_path = path.parent / library_path
+        library_path = base / library_path
     library = _payload(library_path, data['moltenvk_sha256'], 'MoltenVK artifact')
     try:
         architectures = binary_architectures(library)
@@ -90,6 +98,7 @@ def load(path):
     if not {'x86_64', 'arm64'}.issubset(architectures):
         raise ValueError('MoltenVK artifact must contain x86_64 and arm64 architectures')
     return {**data, 'manifest_path': str(path), 'manifest_sha256': sha256_file(path),
+            'cache_root': str(cache_root) if acquired else None,
             'moltenvk_path': library, 'dxvk_files_resolved': files, 'validated': True}
 
 
@@ -152,9 +161,15 @@ def observe_capability(sources):
 
 
 def _metadata(provider):
-    return {key: provider[key] for key in ('provider_id', 'moltenvk_version', 'moltenvk_sha256',
+    result = {key: provider[key] for key in ('provider_id', 'moltenvk_version', 'moltenvk_sha256',
             'dxvk_version', 'dll_overrides', 'moltenvk_source', 'moltenvk_license',
             'moltenvk_license_source', 'dxvk_source', 'dxvk_license', 'dxvk_license_source')}
+    if 'acquisition' in provider:
+        result['moltenvk_patch_source'] = provider['acquisition']['patch_source']
+        result['moltenvk_download_url'] = provider['acquisition']['moltenvk_url']
+        result['dxvk_download_url'] = provider['acquisition']['dxvk_url']
+        result['dxvk_archive_sha256'] = provider['acquisition']['dxvk_archive_sha256']
+    return result
 
 
 def install(provider, prefix, executable, sandbox, *, baseline_wine_path):
@@ -165,7 +180,7 @@ def install(provider, prefix, executable, sandbox, *, baseline_wine_path):
             or not seed.is_dir() or not prefix.is_dir() or prefix == seed.resolve()
             or prefix not in executable.parents):
         raise ValueError('graphics installation requires an isolated retry clone')
-    current = load(provider['manifest_path'])
+    current = load(provider['manifest_path'], cache_root=provider.get('cache_root'))
     if (current['manifest_sha256'] != provider['manifest_sha256']
             or current['moltenvk_sha256'] != provider['moltenvk_sha256']
             or current['dxvk_files'] != provider['dxvk_files']):
@@ -208,6 +223,10 @@ def install(provider, prefix, executable, sandbox, *, baseline_wine_path):
     shutil.copyfile(current['moltenvk_path'], library)
     if sha256_file(library) != current['moltenvk_sha256']:
         raise ValueError('staged MoltenVK artifact SHA-256 mismatch')
+    licenses = support / 'licenses'
+    licenses.mkdir()
+    for name in ('DXVK-LICENSE', 'MoltenVK-LICENSE'):
+        shutil.copyfile(Path(__file__).with_name('licenses') / name, licenses / name)
     metadata = _metadata(current)
     metadata.update(schema_version=1, dxvk_files=installed)
     (support / 'provider.json').write_text(json.dumps(metadata, indent=2, sort_keys=True) + '\n')

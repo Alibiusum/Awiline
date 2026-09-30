@@ -190,6 +190,30 @@ class ProductTests(unittest.TestCase):
         self.assertFalse((self.bottle / 'repair.json').exists())
         self.assertTrue((self.bottle / 'prefix/drive_c/original').is_file())
 
+    def test_acquired_graphics_rejects_missing_license_before_promotion(self):
+        self.prepared_graphics()
+        acquisition = {'patch_source':'https://example.invalid/patch',
+                       'moltenvk_url':'https://example.invalid/moltenvk',
+                       'dxvk_url':'https://example.invalid/dxvk',
+                       'dxvk_archive_sha256':'a' * 64}
+        self.result['candidates'][0]['payload']['acquisition'] = acquisition
+        support = self.doctor_output / 'retry-0/awiline-support/graphics'
+        metadata_path = support / 'provider.json'
+        metadata = json.loads(metadata_path.read_text())
+        metadata.update(moltenvk_patch_source=acquisition['patch_source'],
+                        moltenvk_download_url=acquisition['moltenvk_url'],
+                        dxvk_download_url=acquisition['dxvk_url'],
+                        dxvk_archive_sha256=acquisition['dxvk_archive_sha256'])
+        metadata_path.write_text(json.dumps(metadata))
+        with self.assertRaisesRegex(ValueError, 'license'):
+            promote(self.bottle, self.result, self.doctor_output)
+        self.assertFalse((self.bottle / 'repair.json').exists())
+        shutil.copytree(Path(__file__).resolve().parents[2] / 'doctor/licenses', support / 'licenses')
+        repair = promote(self.bottle, self.result, self.doctor_output)
+        self.assertEqual(repair['graphics_provider']['moltenvk_patch_source'], acquisition['patch_source'])
+        self.assertTrue((self.bottle / 'awiline-support/graphics/licenses/MoltenVK-LICENSE').is_file())
+        self.assertEqual(self.run_product('acquired-second')['status'], 'launched')
+
     def test_user_report_keeps_unknown_baseline_and_defers_promotion(self):
         self.prepared_graphics()
         self.result['baseline']['failure']['failure_class'] = 'UNKNOWN'
