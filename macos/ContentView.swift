@@ -59,7 +59,7 @@ final class LibraryViewModel: ObservableObject {
         cli.launch(
             game: game,
             onStarted: { [weak self] in
-                self?.status = LaunchConfiguration.bottleID(for: game) == LaunchConfiguration.trackManiaBottleID ? .running : .launching
+                self?.status = .launching
             },
             onProgress: { [weak self] status in self?.status = status },
             completion: { [weak self] result in

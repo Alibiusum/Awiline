@@ -27,6 +27,11 @@ class ProductTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name).resolve()
+        # Product imports require 2 GiB free; these synthetic tests do not copy a real game.
+        disk = shutil.disk_usage(self.root)
+        free_space = patch('launcher.product.shutil.disk_usage', return_value=disk._replace(free=3 * 1024 ** 3))
+        free_space.start()
+        self.addCleanup(free_space.stop)
         self.id = 'game-12345678-1234-1234-1234-123456789abc'
         self.bottle = self.root / '.awiline-dev/state/bottles' / self.id
         self.app = self.root / 'input'
@@ -47,8 +52,9 @@ class ProductTests(unittest.TestCase):
             (self.bottle / 'metadata.conf').write_text('schema_version=1\nid=' + self.id +
                 '\nruntime_id=wine-11.0-rosetta\nprefix_mode=wow64\nbootstrap_addons=disabled_during_bootstrap\n')
             return 0
-        self.assertEqual(args[:3], ['run', '--bottle', self.id])
-        self.assertTrue(Path(args[5]).is_file())
+        self.assertEqual(args[:3], ['launch', '--bottle', self.id])
+        self.assertEqual(Path(args[3]), self.exe)
+        self.assertTrue((self.bottle / 'prefix/drive_c/awiline-app' / self.exe.name).is_file())
         repaired = ((self.bottle / 'prefix/.doctor-managed.json').exists()
                     or (self.bottle / 'awiline-support/graphics/provider.json').is_file())
         (directory / 'stderr.log').write_text('' if repaired or self.ordinary_success else 'err:mscoree:CLRRuntimeInfo_GetRuntimeHost Wine Mono is not installed\n')
@@ -107,6 +113,20 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(sum(c[:2] == ['bottle','create'] for c in self.calls), 1)
         self.assertEqual(self.exe.read_bytes(), b'MZ synthetic')
         self.assertTrue(all('Duck' not in str(c) for c in self.calls))
+
+    def test_promoted_failure_does_not_rerun_doctor(self):
+        self.assertEqual(self.run_product()['status'], 'repaired_progressed')
+        self.assertEqual(self.diagnoses, 1)
+        def failed_native(cli, args, directory, emit):
+            directory.mkdir(parents=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text('err:mscoree:CLRRuntimeInfo_GetRuntimeHost Wine Mono is not installed\n')
+            return 53
+        result = launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                        self.root / 'after-repair-failure', native=failed_native,
+                        diagnose=self.doctor, quiesce=lambda bottle, root: None)
+        self.assertEqual(result['status'], 'compatibility_problem')
+        self.assertEqual(self.diagnoses, 1)
 
     def test_unknown_and_failed_repairs_leave_source_untouched(self):
         for outcome in ('UNKNOWN', 'SAME_FAILURE', 'DIFFERENT_FAILURE', 'REGRESSED'):

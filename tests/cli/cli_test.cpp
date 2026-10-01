@@ -1,8 +1,10 @@
 #include "cli/cli.h"
+#include "launcher/launch_plan.h"
 #include "support/fake_process_runner.h"
 #include "support/fake_runtime_controller.h"
 
 #include <chrono>
+#include <cstdlib>
 #include <csignal>
 #include <filesystem>
 #include <fstream>
@@ -123,6 +125,135 @@ void TestVersionAndInvalidInput(std::vector<std::string>& failures)
 
     const Invocation unknown = Invoke(fixture, {"unknown"});
     Expect(unknown.exitCode != 0, "unknown command exits nonzero", failures);
+}
+
+void TestRegisteredProductLaunchUsesBottlePlan(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"registered-plan"};
+    const std::string id{"game-12345678-1234-1234-1234-123456789abc"};
+    const auto bottle = fixture.paths.BottlesRoot() / id;
+    const auto app = bottle / "prefix/drive_c/awiline-app";
+    std::filesystem::create_directories(app);
+    const auto source = fixture.root / "Steam/Game.exe";
+    std::filesystem::create_directories(source.parent_path());
+    std::ofstream(source) << "MZ";
+    std::ofstream(app / "Game.exe") << "MZ";
+    std::ofstream(bottle / "state") << "ready\n";
+    std::ofstream(bottle / "metadata.conf")
+        << "schema_version=1\nid=" << id << "\nruntime_id=wine-11.0-rosetta\n"
+           "prefix_mode=wow64\nbootstrap_addons=disabled_during_bootstrap\n";
+    std::ofstream(bottle / "product.json")
+        << "{\"schema_version\":1,\"source_executable\":\"" << source.string()
+        << "\",\"relative_executable\":\"drive_c/awiline-app/Game.exe\"}\n";
+    fixture.processRunner.SetResult(awiline::process::ProcessResult{
+        awiline::process::ProcessTerminationKind::Exited, 0, 0});
+    const auto result = Invoke(fixture, {"launch", "--bottle", id, source.string()});
+    Expect(result.exitCode == 0, "registered product launch succeeds: " + result.error, failures);
+    Expect(fixture.processRunner.Calls().size() == 1,
+           "registered product launch runs native plan once", failures);
+    if (!fixture.processRunner.Calls().empty()) {
+        const auto& call = fixture.processRunner.Calls().back();
+        Expect(call.executable == fixture.runtimeDescriptor.wineExecutable,
+               "plan uses catalog runtime", failures);
+        Expect(call.arguments.front() == (app / "Game.exe").string(),
+               "plan uses imported executable", failures);
+        Expect(call.environment.Get("WINEPREFIX") == (bottle / "prefix").string(),
+               "plan uses real prefix", failures);
+    }
+}
+
+void TestExternalProductRegistrationWithPrettyJson(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"external-plan"};
+    const std::string id{"game-12345678-1234-1234-1234-123456789abd"};
+    const auto bottle = fixture.paths.BottlesRoot() / id;
+    const auto app = bottle / "prefix/drive_c/Program Files/Game";
+    const auto source = fixture.root / "Steam/Game.exe";
+    std::filesystem::create_directories(app);
+    std::filesystem::create_directories(source.parent_path());
+    std::ofstream(source) << "MZ";
+    std::ofstream(app / "Game.exe") << "MZ";
+    std::ofstream(bottle / "state") << "ready\n";
+    std::ofstream(bottle / "metadata.conf")
+        << "schema_version=1\nid=" << id << "\nruntime_id=wine-11.0-rosetta\n"
+           "prefix_mode=wow64\nbootstrap_addons=disabled_during_bootstrap\n";
+    std::ofstream(bottle / "product.json")
+        << "{\n  \"source_executable\": \"" << source.string()
+        << "\",\n  \"relative_executable\": \"drive_c/Program Files/Game/Game.exe\",\n"
+           "  \"external\": true\n}\n";
+    fixture.processRunner.SetResult(awiline::process::ProcessResult{
+        awiline::process::ProcessTerminationKind::Exited, 0, 0});
+    const auto result = Invoke(fixture, {"launch", "--bottle", id, source.string()});
+    Expect(result.exitCode == 0, "pretty-printed external product launches: " + result.error, failures);
+    Expect(fixture.processRunner.Calls().size() == 1,
+           "external product uses registered launch plan", failures);
+    if (!fixture.processRunner.Calls().empty()) {
+        Expect(fixture.processRunner.Calls().back().arguments.front() == (app / "Game.exe").string(),
+               "external product uses its registered prefix executable", failures);
+    }
+}
+
+void TestGraphicsRepairPlan(std::vector<std::string>& failures)
+{
+    CliFixture fixture{"graphics-plan"};
+    const std::string id{"game-87654321-1234-1234-1234-123456789abc"};
+    const auto bottle = fixture.paths.BottlesRoot() / id;
+    const auto app = bottle / "prefix/drive_c/awiline-app";
+    const auto graphics = bottle / "awiline-support/graphics";
+    const auto source = fixture.root / "Steam/Generic.exe";
+    std::filesystem::create_directories(app);
+    std::filesystem::create_directories(graphics / "moltenvk");
+    std::filesystem::create_directories(source.parent_path());
+    std::ofstream(source) << "MZ";
+    std::ofstream(app / "Generic.exe") << "MZ";
+    std::ofstream(graphics / "moltenvk/libMoltenVK.dylib") << "synthetic";
+    std::ofstream(bottle / "state") << "ready\n";
+    std::ofstream(bottle / "metadata.conf")
+        << "schema_version=1\nid=" << id << "\nruntime_id=wine-11.0-ft-vulkan\n"
+           "prefix_mode=wow64\nbootstrap_addons=disabled_during_bootstrap\n";
+    std::ofstream(bottle / "product.json")
+        << "{\"source_executable\":\"" << source.string()
+        << "\",\"relative_executable\":\"drive_c/awiline-app/Generic.exe\"}\n";
+    std::ofstream(bottle / "repair.json")
+        << "{\"runtime_id\":\"wine-11.0-ft-vulkan\",\"selected\":"
+           "\"graphics:dxvk-macos-moltenvk\"}\n";
+    std::ofstream(graphics / "provider.json")
+        << "{\"provider_id\":\"graphics:dxvk-macos-moltenvk\","
+           "\"dll_overrides\":\"d3d11=n;d3d10core=n\"}\n";
+    std::ofstream(graphics / "runtime.conf")
+        << "dll_overrides=d3d11=n;d3d10core=n\n";
+    auto descriptor = fixture.runtimeDescriptor;
+    descriptor.id = awiline::bottle::RuntimeId::Parse("wine-11.0-ft-vulkan").value();
+    descriptor.wineExecutable = fixture.paths.DevRoot() / "build/wine-11.0-ft-vulkan/wine";
+    awiline::runtime::RuntimeCatalog catalog({descriptor});
+    awiline::cli::CliContext context{fixture.paths, catalog, fixture.manager,
+                                    fixture.runtimeController, &fixture.processRunner};
+    const char* host_prefix = std::getenv("WINEPREFIX");
+    const std::string original_prefix = host_prefix ? host_prefix : "";
+    std::ostringstream output;
+    std::ostringstream error;
+    const int result = awiline::cli::Run({"launch", "--bottle", id, source.string()},
+                                         context, output, error);
+    Expect(result == 0, "graphics repair launch succeeds: " + error.str(), failures);
+    Expect(fixture.processRunner.Calls().size() == 1,
+           "graphics repair uses one native launch", failures);
+    if (!fixture.processRunner.Calls().empty()) {
+        const auto& spec = fixture.processRunner.Calls().back();
+        Expect(spec.executable == descriptor.wineExecutable, "repair runtime ID selects Wine", failures);
+        Expect(spec.arguments.front() == (app / "Generic.exe").string(),
+               "repair uses internal executable", failures);
+        Expect(spec.workingDirectory == app, "repair uses internal working directory", failures);
+        Expect(spec.environment.Get("WINEPREFIX") == (bottle / "prefix").string(),
+               "repair uses prefix directory", failures);
+        Expect(spec.environment.Get("WINEDLLOVERRIDES")
+                   == "mscoree,mshtml=;d3d11=n;d3d10core=n",
+               "managed and graphics overrides merge", failures);
+        Expect(spec.environment.Get("DYLD_LIBRARY_PATH") == (graphics / "moltenvk").string(),
+               "repair uses bottle-local MoltenVK", failures);
+    }
+    const char* after_prefix = std::getenv("WINEPREFIX");
+    Expect(original_prefix == (after_prefix ? after_prefix : ""),
+           "launch does not mutate host WINEPREFIX", failures);
 }
 
 void TestBottleCreateListInspect(std::vector<std::string>& failures)
@@ -492,6 +623,9 @@ void RunCliTests(std::vector<std::string>& failures)
         }
     }
     TestVersionAndInvalidInput(failures);
+    TestRegisteredProductLaunchUsesBottlePlan(failures);
+    TestExternalProductRegistrationWithPrettyJson(failures);
+    TestGraphicsRepairPlan(failures);
     TestBottleCreateListInspect(failures);
     TestRunParsingAndExitBehavior(failures);
     TestDoctorIsReadOnly(failures);

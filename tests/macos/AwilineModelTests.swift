@@ -59,22 +59,10 @@ struct AwilineModelTests {
         try expect(legacy != nil, "legacy records without a UUID must migrate")
         try expect(GameStore(defaults: defaults).load()?.id == legacy?.id, "migration must persist its UUID once")
 
-        let trackManiaURL = URL(fileURLWithPath:
-            "/tmp/Awiline/.awiline-dev/state/bottles/trackmania-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe"
-        )
-        let trackMania = try GameEntry(executableURL: trackManiaURL)
-        let trackManiaArguments = LaunchConfiguration.arguments(for: trackMania)
-        try expect(
-            trackManiaArguments == [
-                "run",
-                "--bottle",
-                "trackmania-official",
-                "--cwd",
-                trackManiaURL.deletingLastPathComponent().path,
-                trackManiaURL.path,
-            ],
-            "official TrackMania should launch with its isolated bottle"
-        )
+        let selected = try GameEntry(executableURL: URL(fileURLWithPath:
+            "/tmp/Awiline/.awiline-dev/state/bottles/trackmania-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe"))
+        try expect(LaunchConfiguration.arguments(for: selected).first == "launch",
+                   "every GUI card must use the product launch coordinator")
 
         try expect(LaunchStatus.productEvent(#"{"event":"diagnosing"}"#) == .diagnosing,
                    "Doctor phase should appear in the existing status badge")

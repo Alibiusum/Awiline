@@ -30,7 +30,7 @@ def run_native(cli, arguments, directory, emit):
             try:
                 return process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                if arguments[0] == 'run':
+                if arguments[0] == 'launch':
                     emit('running')
                 return process.wait()
         finally:
@@ -152,7 +152,10 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
     with (locks / bottle_id).open('a') as lock:
         # Lock lives outside the exchanged bottle and spans the final game run.
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        target = prepare(bottle, executable, cli, output, native, emit, quiesce, root)
+        product_path = bottle / 'product.json'
+        external = product_path.is_file() and json.loads(product_path.read_text()).get('external') is True
+        target = (bottle / 'prefix' / json.loads(product_path.read_text())['relative_executable']
+                  if external else prepare(bottle, executable, cli, output, native, emit, quiesce, root))
         if user_report:
             quiesce(bottle, root)
             if shutil.disk_usage(root).free < 2 * 1024 ** 3:
@@ -170,7 +173,7 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
                 return {'status': 'compatibility_problem', 'outcome': result['outcome']}
             return {'status': 'awaiting_visual_confirmation', 'outcome': result['outcome'],
                     'doctor_report': str(output / 'doctor/report.json')}
-        args = ['run', '--bottle', bottle_id, '--cwd', str(target.parent), str(target)]
+        args = ['launch', '--bottle', bottle_id, str(executable)]
         if arguments:
             args += ['--', *arguments]
         emit('launching')
@@ -190,6 +193,7 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
                 'status': 'launched',
                 'exit_code': code,
                 'session_reached_running': ordinary_running,
+                'bottle_id': bottle_id,
             }
         if not compatibility_failure(output / 'ordinary'):
             if ordinary_running:
@@ -197,8 +201,11 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
                     'status': 'launched',
                     'exit_code': code,
                     'session_reached_running': True,
+                    'bottle_id': bottle_id,
                 }
             return {'status': failure_status(code, output / 'ordinary'), 'exit_code': code}
+        if external or (bottle / 'repair.json').is_file():
+            return {'status': 'compatibility_problem', 'exit_code': code, 'bottle_id': bottle_id}
         quiesce(bottle, root)
         if shutil.disk_usage(root).free < 2 * 1024 ** 3:
             raise OSError('At least 2 GiB free space is required for isolated repair')

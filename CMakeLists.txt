@@ -14,6 +14,7 @@ add_library(awiline_core STATIC
     src/bottle/bottle_state.cpp
     src/bottle/bottle_store.cpp
     src/bottle/bottle_manager.cpp
+    src/launcher/launch_plan.cpp
     src/runtime/runtime_descriptor.cpp
     src/runtime/runtime_catalog.cpp
     src/runtime/runtime_controller.cpp

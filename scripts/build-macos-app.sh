@@ -4,10 +4,30 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "${script_dir}/.." && pwd)"
 app="${repo_root}/dist/Awiline.app"
-contents="${app}/Contents"
-macos_dir="${contents}/MacOS"
-resources_dir="${contents}/Resources"
 cli="${repo_root}/.awiline-dev/build/awiline-mvp/awiline"
+
+app_is_running() {
+    local executable="${app}/Contents/MacOS/Awiline"
+    local pid process_path
+    while read -r pid; do
+        process_path="$(/bin/ps -p "${pid}" -o comm= 2>/dev/null)"
+        if test "${process_path}" = "${executable}"; then
+            return 0
+        fi
+    done < <(/usr/bin/pgrep -x Awiline)
+    return 1
+}
+
+if app_is_running; then
+    printf 'Awiline is running. Quit it before rebuilding the app.\n' >&2
+    exit 1
+fi
+
+signing_identity="${AWILINE_SIGNING_IDENTITY:-}"
+if test -z "${signing_identity}"; then
+    printf 'Set AWILINE_SIGNING_IDENTITY to a persistent code signing identity.\n' >&2
+    exit 1
+fi
 
 test -x "${cli}" || {
     printf 'Missing Awiline CLI: %s\n' "${cli}" >&2
@@ -15,7 +35,22 @@ test -x "${cli}" || {
     exit 1
 }
 
-rm -rf "${app}"
+mkdir -p "${repo_root}/dist"
+build_root="$(mktemp -d "${repo_root}/dist/.Awiline-build.XXXXXX")"
+staged_app="${build_root}/Awiline.app"
+previous_app="${build_root}/previous.app"
+cleanup() {
+    if test -d "${previous_app}" && ! test -e "${app}"; then
+        mv "${previous_app}" "${app}"
+    fi
+    if test -d "${build_root}"; then
+        /bin/rm -R -- "${build_root}"
+    fi
+}
+trap cleanup EXIT
+contents="${staged_app}/Contents"
+macos_dir="${contents}/MacOS"
+resources_dir="${contents}/Resources"
 mkdir -p "${macos_dir}" "${resources_dir}"
 
 /usr/bin/swiftc \
@@ -35,7 +70,17 @@ cp "${repo_root}/macos/Info.plist" "${contents}/Info.plist"
 cp "${cli}" "${resources_dir}/awiline"
 chmod 755 "${macos_dir}/Awiline" "${resources_dir}/awiline"
 
-/usr/bin/codesign --force --deep --sign - "${app}" >/dev/null
-/usr/bin/codesign --verify --deep --strict "${app}"
+/usr/bin/codesign --force --sign "${signing_identity}" "${resources_dir}/awiline" >/dev/null
+/usr/bin/codesign --force --sign "${signing_identity}" "${staged_app}" >/dev/null
+/usr/bin/codesign --verify --deep --strict "${staged_app}"
+
+if app_is_running; then
+    printf 'Awiline started during the build. Quit it before replacing the app.\n' >&2
+    exit 1
+fi
+if test -e "${app}"; then
+    mv "${app}" "${previous_app}"
+fi
+mv "${staged_app}" "${app}"
 
 printf 'Built %s\n' "${app}"

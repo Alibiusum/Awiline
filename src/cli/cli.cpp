@@ -1,4 +1,5 @@
 #include "cli/cli.h"
+#include "launcher/launch_plan.h"
 
 #include <algorithm>
 #include <chrono>
@@ -393,6 +394,70 @@ int RunDoctorCommand(
     return std::min(255, 128 + result.value().terminationSignal);
 }
 
+int RunRegisteredProduct(
+    const std::vector<std::string>& arguments,
+    CliContext& context,
+    std::ostream& output,
+    std::ostream& error)
+{
+    if (arguments.size() < 4 || arguments[1] != "--bottle") {
+        return Usage(error);
+    }
+    std::size_t index = 3;
+    if (index < arguments.size() && arguments[index] == "--cwd") {
+        if (index + 1 >= arguments.size()) {
+            return Usage(error);
+        }
+        index += 2;
+    }
+    if (index >= arguments.size()) {
+        return Usage(error);
+    }
+    const std::filesystem::path source{arguments[index++]};
+    if (!source.is_absolute()) {
+        return ReportStatus(core::Status{core::ErrorCode::InvalidArgument,
+                                         "Windows executable path must be absolute"}, error);
+    }
+    std::vector<std::string> child_arguments;
+    if (index < arguments.size()) {
+        if (arguments[index++] != "--") {
+            return Usage(error);
+        }
+        child_arguments.assign(arguments.begin() + static_cast<std::ptrdiff_t>(index), arguments.end());
+    }
+    const auto plan = launcher::ResolveRegisteredLaunch(
+        context.paths, context.bottleManager, context.runtimeCatalog, arguments[2], source,
+        child_arguments);
+    if (!plan.ok()) {
+        if (plan.status().code() == core::ErrorCode::NotFound) {
+            return RunDoctorCommand(arguments, context, output, error);
+        }
+        return ReportStatus(plan.status(), error);
+    }
+    process::PosixProcessRunner fallback_runner;
+    process::IProcessRunner& runner = context.processRunner != nullptr
+        ? *context.processRunner : fallback_runner;
+    output << "{\"event\":\"launching\",\"bottle_id\":\"" << plan.value().bottleId << "\"}\n";
+    output.flush();
+    const auto result = runner.Run(plan.value().process);
+    if (!result.ok()) {
+        return ReportStatus(result.status(), error);
+    }
+    if (result.value().termination == process::ProcessTerminationKind::Exited) {
+        if (result.value().exitCode == 0) {
+            output << "{\"event\":\"finished\",\"status\":\"launched\",\"bottle_id\":\""
+                   << plan.value().bottleId << "\"}\n";
+        }
+        return result.value().exitCode;
+    }
+    if (result.value().termination == process::ProcessTerminationKind::Cancelled) {
+        error << "Launch cancelled by signal " << result.value().terminationSignal << ".\n";
+        return 130;
+    }
+    error << "Game terminated by signal " << result.value().terminationSignal << ".\n";
+    return std::min(255, 128 + result.value().terminationSignal);
+}
+
 int RunWindowsProgram(
     const std::vector<std::string>& arguments,
     CliContext& context,
@@ -483,7 +548,7 @@ int Run(
         return RunDoctorCommand(arguments, context, output, error);
     }
     if (!arguments.empty() && arguments[0] == "launch") {
-        return RunDoctorCommand(arguments, context, output, error);
+        return RunRegisteredProduct(arguments, context, output, error);
     }
     if (arguments.size() >= 2 && arguments[0] == "bottle") {
         if (arguments.size() == 3 && arguments[1] == "create") {
