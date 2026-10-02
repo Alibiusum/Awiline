@@ -1,6 +1,7 @@
 """The GUI's launch path: ordinary native launch, isolated Doctor, promotion."""
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,10 +10,11 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from uuid import uuid4
 
 from doctor.engine import run_program
-from doctor.evidence import bounded_text
+from doctor.evidence import bounded_text, open_regular
 from doctor.incidents import normalize_sources
 from doctor.isolation import sanitize
 from doctor.legacy import engine
@@ -22,31 +24,141 @@ from doctor.graphics_provider import USER_GRAPHICS_REPORT
 from .promotion import accepted_retry, promote
 
 
-def run_native(cli, arguments, directory, emit):
+def crash_marker_since(path, offset, suffix):
+    """Scan appended stderr in fixed-size chunks, including boundary-spanning lines."""
+    found = False
+    with open_regular(path) as stream:
+        if os.fstat(stream.fileno()).st_size < offset:
+            offset, suffix = 0, b''
+        stream.seek(offset)
+        while chunk := stream.read(65_536):
+            found = found or bool(re.search(rb'wine:\s*Unhandled\b', suffix + chunk, re.I))
+            suffix = (suffix + chunk)[-64:]
+            offset += len(chunk)
+    return found, offset, suffix
+
+
+def run_native(cli, arguments, directory, emit, *, crash_probe=None):
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / 'stdout.log').open('wb') as out, (directory / 'stderr.log').open('wb') as err:
         process = subprocess.Popen([str(cli), *arguments], stdout=out, stderr=err, start_new_session=True)
         try:
-            try:
-                return process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                if arguments[0] == 'launch':
-                    emit('running')
-                return process.wait()
+            started = time.monotonic()
+            running = False
+            stderr_offset, stderr_suffix = 0, b''
+            last_probe = started
+            while True:
+                try:
+                    code = process.wait(timeout=.25)
+                except subprocess.TimeoutExpired:
+                    if arguments[0] != 'launch':
+                        continue
+                    if not running and time.monotonic() - started >= 5:
+                        running = True
+                        emit('running')
+                else:
+                    if arguments[0] != 'launch':
+                        return code
+                crashed, stderr_offset, stderr_suffix = crash_marker_since(
+                    directory / 'stderr.log', stderr_offset, stderr_suffix)
+                if crashed:
+                    emit('crashed')
+                    return 70
+                if (crash_probe is not None and process.poll() is None
+                        and time.monotonic() - last_probe >= 1):
+                    last_probe = time.monotonic()
+                    if crash_probe():
+                        emit('crashed')
+                        return 70
+                if process.poll() is not None:
+                    return process.returncode
         finally:
             if process.poll() is None:
                 # Native run owns prefix-scoped cancellation and child reaping.
                 process.send_signal(signal.SIGINT)
-                process.wait(timeout=30)
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
 
 
-def compatibility_failure(directory):
-    sources = [dict(path=str(directory / name), text=bounded_text(directory / name),
+def game_log_snapshot(prefix):
+    """Record only bounded, regular game logs under the bottle's users tree."""
+    users = prefix / 'drive_c/users'
+    snapshot = {}
+    if not users.is_dir() or users.is_symlink():
+        return snapshot
+    for directory, dirs, files in os.walk(users, followlinks=False):
+        dirs[:] = [name for name in dirs if not (Path(directory) / name).is_symlink()]
+        for name in files:
+            path = Path(directory) / name
+            if path.suffix.lower() not in ('.log', '.err', '.out', '.txt') or path.is_symlink():
+                continue
+            try:
+                with open_regular(path) as stream:
+                    stat = os.fstat(stream.fileno())
+                    length = min(stat.st_size, 2_000_000)
+                    stream.seek(stat.st_size - length)
+                    data = stream.read(length)
+                    if len(data) == length and os.fstat(stream.fileno()).st_mtime_ns == stat.st_mtime_ns:
+                        digest = hashlib.sha256(data).hexdigest()
+                        snapshot[path] = (stat.st_dev, stat.st_ino, stat.st_mtime_ns, stat.st_size, digest)
+            except OSError:
+                pass
+    return snapshot
+
+
+def changed_game_logs(prefix, before):
+    after = game_log_snapshot(prefix)
+    prior_hashes = {identity[-1] for identity in before.values()}
+    sources, total = [], 0
+    for path, identity in sorted(after.items()):
+        previous = before.get(path)
+        if (previous == identity or (previous is None and identity[-1] in prior_hashes)
+                or (previous is not None and previous[-1] == identity[-1])
+                or len(sources) >= 64):
+            continue
+        try:
+            with open_regular(path) as stream:
+                stat = os.fstat(stream.fileno())
+                if (stat.st_dev, stat.st_ino, stat.st_mtime_ns, stat.st_size) != identity[:4]:
+                    continue
+                offset, freshness = 0, 'NEW' if previous is None else 'REPLACED_IN_LAUNCH'
+                if previous is not None and stat.st_size >= previous[3]:
+                    old_length = min(previous[3], 2_000_000)
+                    stream.seek(previous[3] - old_length)
+                    old_part = stream.read(old_length)
+                    if hashlib.sha256(old_part).hexdigest() == previous[-1]:
+                        offset, freshness = previous[3], 'APPENDED'
+                size = stat.st_size - offset
+                if size == 0 or size > 2_000_000 or total + size > 12_000_000:
+                    continue
+                stream.seek(offset)
+                data = stream.read(size)
+                if (len(data) != size or os.fstat(stream.fileno()).st_mtime_ns != stat.st_mtime_ns
+                        or b'\0' in data):
+                    continue
+        except OSError:
+            continue
+        sources.append(dict(path=str(path), text=data.decode('utf-8', errors='replace'),
+                            ownership='FRESH_SCOPED_FILE', origin='fresh_artifact',
+                            freshness=freshness, byte_offset=offset))
+        total += size
+    return sources
+
+
+def compatibility_failure(directory, sources=()):
+    streams = [dict(path=str(directory / name), text=bounded_text(directory / name),
                     ownership='PROCESS_ATTRIBUTED', origin='wine_log')
                for name in ('stdout.log', 'stderr.log')]
-    if any('error[' in s['text'] for s in sources):
+    if any('error[' in s['text'] for s in streams):
         return False
-    incidents = normalize_sources(sources, failed=True)
+    return terminal_failure(streams + list(sources))
+
+
+def terminal_failure(sources):
+    incidents = normalize_sources(list(sources), failed=True)
     return any(i.terminal and i.category in SUPPORTED_FAILURES for i in incidents)
 
 
@@ -152,6 +264,11 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
     with (locks / bottle_id).open('a') as lock:
         # Lock lives outside the exchanged bottle and spans the final game run.
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        from .steam_environment import registered_game, launch_registered
+        if registered_game(root, bottle_id) is not None:
+            if user_report:
+                return {'status': 'compatibility_problem', 'reason': 'Shared Steam repairs require a game-local validated receipt'}
+            return launch_registered(root, bottle_id, executable, output, arguments, emit)
         product_path = bottle / 'product.json'
         external = product_path.is_file() and json.loads(product_path.read_text()).get('external') is True
         target = (bottle / 'prefix' / json.loads(product_path.read_text())['relative_executable']
@@ -178,24 +295,37 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
             args += ['--', *arguments]
         emit('launching')
         ordinary_running = False
+        ordinary_crashed = False
+        before_logs = game_log_snapshot(bottle / 'prefix')
 
         def ordinary_emit(phase):
-            nonlocal ordinary_running
+            nonlocal ordinary_running, ordinary_crashed
             if phase == 'running':
                 ordinary_running = True
+            elif phase == 'crashed':
+                ordinary_crashed = True
+                return
             emit(phase)
 
-        code = native(cli, args, output / 'ordinary', ordinary_emit)
-        if code in (130, 143):
+        ordinary_probe = lambda: terminal_failure(changed_game_logs(bottle / 'prefix', before_logs))
+        try:
+            code = (native(cli, args, output / 'ordinary', ordinary_emit, crash_probe=ordinary_probe)
+                    if native is run_native else native(cli, args, output / 'ordinary', ordinary_emit))
+        except KeyboardInterrupt:
+            quiesce(bottle, root)
+            raise
+        fresh_logs = changed_game_logs(bottle / 'prefix', before_logs)
+        failure = ordinary_crashed or compatibility_failure(output / 'ordinary', fresh_logs)
+        if code in (130, 143) and not ordinary_crashed:
             return {'status': 'cancelled', 'exit_code': code}
-        if code == 0:
+        if code == 0 and not failure:
             return {
                 'status': 'launched',
                 'exit_code': code,
                 'session_reached_running': ordinary_running,
                 'bottle_id': bottle_id,
             }
-        if not compatibility_failure(output / 'ordinary'):
+        if not failure:
             if ordinary_running:
                 return {
                     'status': 'launched',
@@ -205,6 +335,7 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
                 }
             return {'status': failure_status(code, output / 'ordinary'), 'exit_code': code}
         if external or (bottle / 'repair.json').is_file():
+            quiesce(bottle, root)
             return {'status': 'compatibility_problem', 'exit_code': code, 'bottle_id': bottle_id}
         quiesce(bottle, root)
         if shutil.disk_usage(root).free < 2 * 1024 ** 3:
@@ -225,17 +356,32 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
         discard_trials(output)
         emit('retrying')
         promoted_running = False
+        promoted_crashed = False
+        before_promoted_logs = game_log_snapshot(bottle / 'prefix')
 
         def promoted_emit(phase):
-            nonlocal promoted_running
+            nonlocal promoted_running, promoted_crashed
             if phase == 'running':
                 promoted_running = True
                 emit('repaired_running')
+            elif phase == 'crashed':
+                promoted_crashed = True
             else:
                 emit(phase)
 
-        code = native(cli, args, output / 'promoted', promoted_emit)
-        if code in (130, 143):
+        promoted_probe = lambda: terminal_failure(changed_game_logs(bottle / 'prefix', before_promoted_logs))
+        try:
+            code = (native(cli, args, output / 'promoted', promoted_emit, crash_probe=promoted_probe)
+                    if native is run_native else native(cli, args, output / 'promoted', promoted_emit))
+        except KeyboardInterrupt:
+            quiesce(bottle, root)
+            raise
+        promoted_failure = promoted_crashed or compatibility_failure(
+            output / 'promoted', changed_game_logs(bottle / 'prefix', before_promoted_logs))
+        if promoted_failure:
+            quiesce(bottle, root)
+            status = 'compatibility_problem'
+        elif code in (130, 143):
             status = 'cancelled'
         elif code == 0 or promoted_running:
             status = 'repaired_progressed' if result['outcome'] == 'PROGRESSED' else 'repaired_launched'
@@ -294,8 +440,11 @@ def main(argv=None):
     repair_mode = parser.add_mutually_exclusive_group()
     repair_mode.add_argument('--report-graphics-output-broken', action='store_true')
     repair_mode.add_argument('--confirm-graphics-run')
+    parser.add_argument('--register', action='store_true')
+    parser.add_argument('--migrate-steam', action='store_true')
+    parser.add_argument('--stop-steam', action='store_true')
     parser.add_argument('--cwd', type=Path)
-    parser.add_argument('executable', type=Path)
+    parser.add_argument('executable', type=Path, nargs='?')
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     output = args.repository_root / '.awiline-dev/product/runs' / uuid4().hex
@@ -309,10 +458,18 @@ def main(argv=None):
     signal.signal(signal.SIGINT, cancel)
     signal.signal(signal.SIGTERM, cancel)
     try:
+        if not args.stop_steam and args.executable is None:
+            raise ValueError('Selected executable is required')
         if args.cwd and args.cwd.resolve() != args.executable.resolve().parent:
             raise ValueError('Working directory must be the selected application folder')
-        arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
-        if args.confirm_graphics_run:
+        arguments = args.arguments[1:] if args.arguments[:1] in (['--'], ['--args']) else args.arguments
+        if args.stop_steam:
+            from .steam_environment import SteamEnvironment
+            result = SteamEnvironment(args.repository_root).stop()
+        elif args.register:
+            from .steam_environment import register_game
+            result = {'status':'registered', 'game':register_game(args.repository_root, args.bottle, args.executable, migrate=args.migrate_steam)}
+        elif args.confirm_graphics_run:
             result = confirm_graphics_repair(args.repository_root, args.bottle, args.confirm_graphics_run,
                                              args.executable)
             report_path = (args.repository_root / '.awiline-dev/product/runs' /
@@ -327,8 +484,9 @@ def main(argv=None):
         result = {'status': 'cancelled', 'exit_code': 130}
     except Exception as error:
         result = {'status': 'internal_failure', 'error': type(error).__name__ + ': ' + str(error)}
-    if output.is_dir() and not args.confirm_graphics_run:
+    if (output.is_dir() or args.stop_steam or args.register) and not args.confirm_graphics_run:
+        output.mkdir(parents=True, exist_ok=True)
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps({'event': 'finished', **result, 'report': str(report_path)}), flush=True)
     return 0 if result['status'] in ('launched', 'repaired_launched', 'repaired_progressed',
-                                      'awaiting_visual_confirmation', 'repair_promoted') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 21
+                                      'awaiting_visual_confirmation', 'repair_promoted', 'registered', 'steam_stopped') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 22 if result['status'] in ('steam_setup_required', 'steam_startup_failed', 'steam_sign_in_required') else 21

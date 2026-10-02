@@ -400,6 +400,18 @@ int RunRegisteredProduct(
     std::ostream& output,
     std::ostream& error)
 {
+    // Explicit import/control and registered Steam games use the shared-session manager.
+    // Ordinary registered bottles retain their existing native launch path.
+    if (arguments.size() >= 4 && arguments[1] == "--bottle") {
+        const auto metadata = context.paths.RepositoryRoot() / ".awiline-dev/state/steam/games"
+            / (arguments[2] + ".json");
+        std::error_code steam_error;
+        if (std::find(arguments.begin(), arguments.end(), "--register") != arguments.end()
+            || std::find(arguments.begin(), arguments.end(), "--stop-steam") != arguments.end()
+            || std::filesystem::is_regular_file(metadata, steam_error)) {
+            return RunDoctorCommand(arguments, context, output, error);
+        }
+    }
     if (arguments.size() < 4 || arguments[1] != "--bottle") {
         return Usage(error);
     }

@@ -58,6 +58,11 @@ final class GameStore {
 
 enum LaunchStatus: String {
     case ready = "Ready"
+    case steamSetupRequired = "Steam setup required"
+    case steamStarting = "Starting Steam…"
+    case steamSignIn = "Sign in in the Steam window…"
+    case steamSignInRequired = "Sign in to Steam, then retry"
+    case steamReady = "Steam ready"
     case launching = "Launching…"
     case running = "Running"
     case diagnosing = "Diagnosing…"
@@ -71,7 +76,7 @@ enum LaunchStatus: String {
     case error = "Launch error"
 
     var isBusy: Bool {
-        [.launching, .running, .diagnosing, .repairing, .retrying, .repairedRunning].contains(self)
+        [.steamStarting, .steamSignIn, .steamReady, .launching, .running, .diagnosing, .repairing, .retrying, .repairedRunning].contains(self)
     }
 
     static func productEvent(_ line: String) -> LaunchStatus? {
@@ -85,10 +90,16 @@ enum LaunchStatus: String {
             case "repaired_launched": return .repairedLaunched
             case "compatibility_problem": return .compatibilityProblem
             case "cancelled": return .ready
+            case "steam_setup_required": return .steamSetupRequired
+            case "steam_sign_in_required": return .steamSignInRequired
             default: return .error
             }
         }
         switch phase {
+        case "steam_setup_required": return .steamSetupRequired
+        case "steam_starting": return .steamStarting
+        case "steam_sign_in_required": return .steamSignIn
+        case "steam_ready": return .steamReady
         case "preparing", "launching": return .launching
         case "running": return .running
         case "diagnosing": return .diagnosing

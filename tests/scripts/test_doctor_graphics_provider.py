@@ -209,6 +209,21 @@ class GraphicsProviderTests(unittest.TestCase):
         self.assertTrue(any(i.category == 'GRAPHICS_INIT' and not i.terminal for i in wined3d))
         self.assertIsNone(primary_failure(wined3d))
 
+    def test_d3d11_device_context_failure_requires_terminal_graphics_evidence(self):
+        text = ('d3d11: failed to create device and context (80004005).\n'
+                'Failed to initialize graphics.\n'
+                'InitializeEngineGraphics failed\n')
+        incidents = normalize_sources([{'path':'game.log', 'text':text,
+                                        'ownership':'FRESH_SCOPED_FILE', 'origin':'fresh_artifact',
+                                        'freshness':'NEW'}], failed=True)
+        primary = primary_failure(incidents)
+        self.assertIsNotNone(primary)
+        self.assertEqual(primary.category, 'GRAPHICS_INIT')
+        self.assertEqual(primary.required_capability, 'D3D11_FEATURE_LEVEL_11_0')
+        self.assertIsNone(primary_failure(normalize_sources([{'path':'probe.log',
+            'text':'d3d11: failed to create device and context (80004005).\nRenderer init OK\n',
+            'ownership':'CAPTURED_STREAM'}], failed=False)))
+
     def test_graphics_progress_requires_observed_feature_level(self):
         old = RunRecord('baseline', {}, {}, EnvironmentFingerprint('a', 'a'),
                         FailureEvidence('GRAPHICS_INIT'), timed_out=False, duration_seconds=3)

@@ -40,7 +40,7 @@ def application_incidents(sources, incidents, *, failed, oracle_passed, target_p
             scope = ('TARGET' if pid == target_process_id else 'CHILD') if target_process_id and pid else 'UNKNOWN'
             if existing:
                 existing.target_scope = scope
-            trusted = source_owner == 'CAPTURED_STREAM' or (source_owner == 'FRESH_SCOPED_FILE' and freshness in ('NEW', 'APPENDED'))
+            trusted = source_owner == 'CAPTURED_STREAM' or (source_owner == 'FRESH_SCOPED_FILE' and freshness in ('NEW', 'APPENDED', 'REPLACED_IN_ISOLATED_RUN', 'REPLACED_IN_LAUNCH'))
             # Explicit line PID alone cannot make a rewritten/unattributed file causal.
             after_debugger = debugger_at is not None and order > debugger_at
             category, details, disposition = None, {}, 'UNKNOWN'

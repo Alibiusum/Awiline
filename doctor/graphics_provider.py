@@ -112,7 +112,10 @@ def candidate_for(baseline, provider, runtimes, user_report=None):
                       and incident.required_capability == 'D3D11_FEATURE_LEVEL_11_0'
                       and incident.capability_inference == 'KNOWN_REQUIRED'
                       and not incident.contradictions
-                      and incident.ownership in ('PROCESS_ATTRIBUTED', 'CAPTURED_STREAM'))
+                      and (incident.ownership in ('PROCESS_ATTRIBUTED', 'CAPTURED_STREAM')
+                           or (incident.ownership == 'FRESH_SCOPED_FILE'
+                               and incident.evidence.get('freshness') in
+                               ('NEW', 'APPENDED', 'REPLACED_IN_ISOLATED_RUN'))))
     reported_output = (user_attributed(user_report) and baseline.failure.failure_class == 'UNKNOWN'
                        and baseline.primary_incident is None and not baseline.verified
                        and not any(item.terminal and item.target_scope != 'CHILD' for item in baseline.incidents))

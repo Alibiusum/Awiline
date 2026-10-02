@@ -116,6 +116,34 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(sources[0]['freshness'],'REWRITTEN')
         self.assertIsNone(primary_failure(normalize_sources(sources,failed=True)))
         self.assertEqual(collect_sources({'prefix':str(self.prefix),'new_artifacts':[]})[0],[])
+
+    def test_hashed_rewrite_in_isolated_retry_can_attribute_new_failure(self):
+        old = b'old launch log\n'
+        prior = {'users/test/game.log': {'size':len(old),
+                 'sha256':hashlib.sha256(old).hexdigest(), 'existed_before_run':True}}
+        path = self.c / 'users/test/game.log'
+        path.parent.mkdir(parents=True)
+        path.write_text('d3d11: failed to create device and context (80004005).\n'
+                        'Failed to initialize graphics.\n')
+        sources, _ = collect_sources({'prefix':str(self.prefix),
+            'new_artifacts':['users/test/game.log'], 'diagnostic_files_before':prior,
+            'isolated_run':True})
+        self.assertEqual(sources[0]['freshness'], 'REPLACED_IN_ISOLATED_RUN')
+        self.assertEqual(primary_failure(normalize_sources(sources, failed=True)).category,
+                         'GRAPHICS_INIT')
+
+    def test_new_log_copied_from_previous_run_is_not_new_failure(self):
+        old = b'd3d11: failed to create device and context (80004005).\nFailed to initialize graphics.\n'
+        prior = {'users/test/Player.log': {'size':len(old),
+                 'sha256':hashlib.sha256(old).hexdigest(), 'existed_before_run':True}}
+        path = self.c / 'users/test/Player-prev.log'
+        path.parent.mkdir(parents=True)
+        path.write_bytes(old)
+        sources, _ = collect_sources({'prefix':str(self.prefix),
+            'new_artifacts':['users/test/Player-prev.log'],
+            'diagnostic_files_before':prior, 'isolated_run':True})
+        self.assertEqual(sources[0]['freshness'], 'COPIED_FROM_PRIOR_RUN')
+        self.assertIsNone(primary_failure(normalize_sources(sources, failed=True)))
     def test_metadata_outside_hash_budget(self):
         from doctor.evidence import diagnostic_snapshot
         for n in range(65):(self.c/f'{n:03}.err').write_text('old')
@@ -188,6 +216,25 @@ class SavedTraceTests(unittest.TestCase):
                     self.assertEqual(p.details['main_reached'],'UNKNOWN')
 
 class SafetyRegressionTests(unittest.TestCase):
+    def test_fresh_direct_graphics_failure_precedes_same_target_crash_report_fault(self):
+        graphics = [Incident('g'+str(n), 'GRAPHICS_INIT', 'game'+str(n)+'.log',
+            'game'+str(n)+'.log:1', 1,
+            'd3d11: failed to create device and context (80004005).',
+            terminal=True, required_capability='D3D11_FEATURE_LEVEL_11_0',
+            ownership='FRESH_SCOPED_FILE',
+            evidence={'freshness':'REPLACED_IN_ISOLATED_RUN'}) for n in range(2)]
+        probe = Incident('probe','GRAPHICS_INIT','wine.log','wine.log:1',1,
+            'None of the requested D3D feature levels is supported',
+            process_id='0020', thread_id='0024', ownership='PROCESS_ATTRIBUTED')
+        font = Incident('font','TEXT_FONT','wine.log','wine.log:2',2,
+            'Unhandled page fault in gdi32 ScriptString',terminal=True,
+            required_capability='TEXT_RASTERIZER',process_id='0020',thread_id='0024',
+            ownership='PROCESS_ATTRIBUTED')
+        primary = primary_failure([*graphics, probe, font])
+        self.assertIsNotNone(primary)
+        self.assertEqual(primary.category, 'GRAPHICS_INIT')
+        self.assertEqual(font.causal_role, 'SECONDARY')
+
     def test_unhashed_rewrite_cannot_activate_legacy(self):
         for text in ('FontFamilyNotFound fatal exception','CreateSourceVoice failed 0x88960001','import_dll Library x.dll not found'):
             items=normalize_sources([{'path':'rewritten.err','text':text,'origin':'fresh_artifact','freshness':'UNRESOLVED','ownership':'UNATTRIBUTED'}],failed=True)

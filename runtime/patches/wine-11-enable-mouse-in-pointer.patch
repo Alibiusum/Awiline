@@ -1,0 +1,209 @@
+--- a/dlls/user32/misc.c
++++ b/dlls/user32/misc.c
+@@ -526,10 +526,14 @@
+ 
+ BOOL WINAPI GetPointerInfo(UINT32 id, POINTER_INFO *info)
+ {
+-    FIXME("(%d %p): stub\n", id, info);
+-
+-    SetLastError(ERROR_INVALID_PARAMETER);
+-    return FALSE;
++    POINTER_INFO frame = NtUserGetThreadInfo()->mouse_frame;
++    if (!id || !info || !frame.frameId || id != frame.pointerId)
++    {
++        SetLastError( ERROR_INVALID_PARAMETER );
++        return FALSE;
++    }
++    *info = frame;
++    return TRUE;
+ }
+ 
+ LRESULT WINAPI ImeWndProcA( HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam )
+--- a/dlls/win32u/input.c
++++ b/dlls/win32u/input.c
+@@ -2612,11 +2612,16 @@
+ /**********************************************************************
+  *       NtUserEnableMouseInPointer    (win32u.@)
+  */
++LONG enable_mouse_in_pointer = -1;
+ BOOL WINAPI NtUserEnableMouseInPointer( BOOL enable )
+ {
+-    FIXME( "enable %u stub!\n", enable );
+-    RtlSetLastWin32Error( ERROR_CALL_NOT_IMPLEMENTED );
+-    return FALSE;
++    LONG previous = InterlockedCompareExchange( &enable_mouse_in_pointer, !!enable, -1 );
++    if (previous != -1 && previous != !!enable)
++    {
++        RtlSetLastWin32Error( ERROR_ACCESS_DENIED );
++        return FALSE;
++    }
++    return TRUE;
+ }
+ 
+ /**********************************************************************
+@@ -2634,9 +2639,7 @@
+  */
+ BOOL WINAPI NtUserIsMouseInPointerEnabled(void)
+ {
+-    FIXME( "stub!\n" );
+-    RtlSetLastWin32Error( ERROR_CALL_NOT_IMPLEMENTED );
+-    return FALSE;
++    return ReadNoFence( &enable_mouse_in_pointer ) == 1;
+ }
+ 
+ static BOOL is_captured_by_system(void)
+--- a/dlls/win32u/message.c
++++ b/dlls/win32u/message.c
+@@ -2604,7 +2604,128 @@
+ 
+     msg->pt = point_phys_to_win_dpi( msg->hwnd, msg->pt );
+     set_thread_dpi_awareness_context( get_window_dpi_awareness_context( msg->hwnd ));
++
++    if (enable_mouse_in_pointer == 1 /* emulate pointer messages */)
++    {
++        struct ntuser_thread_info *thread_info = NtUserGetThreadInfo();
++        POINTER_INFO *info = &thread_info->mouse_frame;
++        LARGE_INTEGER frequency, counter;
++        DWORD message = 0;
++
++        NtQueryPerformanceCounter( &counter, &frequency );
++
++        info->pointerType = PT_MOUSE;
++        info->pointerId = 1;
++        info->sourceDevice = INVALID_HANDLE_VALUE;
++        info->historyCount = 1;
++        info->frameId++;
++        info->pointerFlags = POINTER_FLAG_UPDATE | POINTER_FLAG_PRIMARY;
++        info->hwndTarget = msg->hwnd;
++        info->ptPixelLocation.x = msg->pt.x;
++        info->ptPixelLocation.y = msg->pt.y;
++        info->ptHimetricLocation.x = msg->pt.x;
++        info->ptHimetricLocation.y = msg->pt.y;
++        info->ptPixelLocationRaw.x = msg->pt.x;
++        info->ptPixelLocationRaw.y = msg->pt.y;
++        info->ptHimetricLocationRaw.x = msg->pt.x;
++        info->ptHimetricLocationRaw.y = msg->pt.y;
++        info->dwTime = msg->time;
++        info->PerformanceCount = counter.QuadPart;
++        info->ButtonChangeType = 0;
+ 
++        switch (msg->message)
++        {
++        case WM_MOUSEMOVE:
++            message = WM_POINTERUPDATE;
++            info->pointerFlags |= POINTER_FLAG_INRANGE;
++            if (msg->wParam & MK_LBUTTON) info->pointerFlags |= POINTER_FLAG_FIRSTBUTTON | POINTER_FLAG_INCONTACT;
++            if (msg->wParam & MK_RBUTTON) info->pointerFlags |= POINTER_FLAG_SECONDBUTTON | POINTER_FLAG_INCONTACT;
++            if (msg->wParam & MK_MBUTTON) info->pointerFlags |= POINTER_FLAG_THIRDBUTTON | POINTER_FLAG_INCONTACT;
++            if (msg->wParam & MK_XBUTTON1) info->pointerFlags |= POINTER_FLAG_FOURTHBUTTON | POINTER_FLAG_INCONTACT;
++            if (msg->wParam & MK_XBUTTON2) info->pointerFlags |= POINTER_FLAG_FIFTHBUTTON | POINTER_FLAG_INCONTACT;
++            break;
++        case WM_LBUTTONDOWN:
++        case WM_RBUTTONDOWN:
++        case WM_MBUTTONDOWN:
++        case WM_XBUTTONDOWN:
++            message = WM_POINTERDOWN;
++            info->pointerFlags = POINTER_FLAG_DOWN | POINTER_FLAG_PRIMARY;
++            info->pointerFlags |= POINTER_MESSAGE_FLAG_INRANGE | POINTER_MESSAGE_FLAG_INCONTACT;
++            if (msg->message == WM_LBUTTONDOWN)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_FIRSTBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_FIRSTBUTTON_DOWN;
++            }
++            if (msg->message == WM_RBUTTONDOWN)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_SECONDBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_SECONDBUTTON_DOWN;
++            }
++            if (msg->message == WM_MBUTTONDOWN)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_THIRDBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_THIRDBUTTON_DOWN;
++            }
++            if (msg->message == WM_XBUTTONDOWN && LOWORD(msg->wParam) == MK_LBUTTON)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_FIRSTBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_FIRSTBUTTON_DOWN;
++            }
++            if (msg->message == WM_XBUTTONDOWN && LOWORD(msg->wParam) == MK_RBUTTON)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_SECONDBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_SECONDBUTTON_DOWN;
++            }
++            if (msg->message == WM_XBUTTONDOWN && LOWORD(msg->wParam) == MK_MBUTTON)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_THIRDBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_THIRDBUTTON_DOWN;
++            }
++            if (msg->message == WM_XBUTTONDOWN && LOWORD(msg->wParam) == MK_XBUTTON1)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_FOURTHBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_FOURTHBUTTON_DOWN;
++            }
++            if (msg->message == WM_XBUTTONDOWN && LOWORD(msg->wParam) == MK_XBUTTON2)
++            {
++                info->pointerFlags |= POINTER_MESSAGE_FLAG_FIFTHBUTTON;
++                info->ButtonChangeType = POINTER_CHANGE_FIFTHBUTTON_DOWN;
++            }
++            break;
++        case WM_LBUTTONUP:
++        case WM_RBUTTONUP:
++        case WM_MBUTTONUP:
++        case WM_XBUTTONUP:
++            message = WM_POINTERUP;
++            info->pointerFlags = POINTER_FLAG_UP | POINTER_FLAG_PRIMARY | POINTER_FLAG_INRANGE;
++            if (msg->message == WM_LBUTTONUP) info->ButtonChangeType = POINTER_CHANGE_FIRSTBUTTON_UP;
++            if (msg->message == WM_RBUTTONUP) info->ButtonChangeType = POINTER_CHANGE_SECONDBUTTON_UP;
++            if (msg->message == WM_MBUTTONUP) info->ButtonChangeType = POINTER_CHANGE_THIRDBUTTON_UP;
++            if (msg->message == WM_XBUTTONUP && LOWORD(msg->wParam) == MK_LBUTTON)
++                info->ButtonChangeType = POINTER_CHANGE_FIRSTBUTTON_UP;
++            if (msg->message == WM_XBUTTONUP && LOWORD(msg->wParam) == MK_RBUTTON)
++                info->ButtonChangeType = POINTER_CHANGE_SECONDBUTTON_UP;
++            if (msg->message == WM_XBUTTONUP && LOWORD(msg->wParam) == MK_MBUTTON)
++                info->ButtonChangeType = POINTER_CHANGE_THIRDBUTTON_UP;
++            if (msg->message == WM_XBUTTONUP && LOWORD(msg->wParam) == MK_XBUTTON1)
++                info->ButtonChangeType = POINTER_CHANGE_FOURTHBUTTON_UP;
++            if (msg->message == WM_XBUTTONUP && LOWORD(msg->wParam) == MK_XBUTTON2)
++                info->ButtonChangeType = POINTER_CHANGE_FIFTHBUTTON_UP;
++            break;
++        case WM_MOUSEWHEEL:
++            message = WM_POINTERWHEEL;
++            info->pointerFlags = HIWORD(msg->wParam);
++            break;
++        case WM_MOUSEHWHEEL:
++            message = WM_POINTERHWHEEL;
++            info->pointerFlags = HIWORD(msg->wParam);
++            break;
++        }
++
++        if (message) send_message( msg->hwnd, message, MAKELONG(info->pointerId, LOWORD(info->pointerFlags)),
++                                   MAKELONG(msg->pt.x, msg->pt.y) );
++    }
++
+     /* FIXME: is this really the right place for this hook? */
+     event.message = msg->message;
+     event.time    = msg->time;
+--- a/dlls/win32u/win32u_private.h
++++ b/dlls/win32u/win32u_private.h
+@@ -87,6 +87,7 @@
+ 
+ /* input.c */
+ extern BOOL grab_pointer;
++extern LONG enable_mouse_in_pointer;
+ extern BOOL grab_fullscreen;
+ extern HWND get_active_window(void);
+ extern HWND get_capture(void);
+--- a/include/ntuser.h
++++ b/include/ntuser.h
+@@ -134,8 +134,11 @@
+     UINT           default_imc;       /* default input context */
+     UINT64         client_imm;        /* client IMM thread info */
+     UINT64         wmchar_data;       /* client data for WM_CHAR mappings */
++    POINTER_INFO   mouse_frame;       /* last real mouse pointer frame */
+ };
+ 
++C_ASSERT( sizeof(struct ntuser_thread_info) <= sizeof(((TEB *)0)->Win32ClientInfo) );
++
+ static inline struct ntuser_thread_info *NtUserGetThreadInfo(void)
+ {
+ #ifndef _WIN64

@@ -40,6 +40,8 @@ def collect_sources(raw):
     import os
     paths = [(raw[k], k) for k in ('wine_log', 'stdout') if raw.get(k)]
     prefix = Path(raw.get('prefix', '/nonexistent')).absolute()
+    prior_hashes = {item.get('sha256') for item in raw.get('diagnostic_files_before', {}).values()
+                    if item.get('sha256')}
     for relative in sorted(raw.get('new_artifacts', [])):
         path = prefix / 'drive_c' / relative
         scopes = raw.get('diagnostic_scopes')
@@ -76,12 +78,21 @@ def collect_sources(raw):
                                 offset, freshness = size, 'APPENDED'
                             else:
                                 freshness = 'REWRITTEN'
+                        if freshness == 'REWRITTEN' and raw.get('isolated_run') is True:
+                            # The source prefix was cloned and this is the only
+                            # process experiment allowed to write its clone.
+                            freshness = 'REPLACED_IN_ISOLATED_RUN'
                         if freshness in ('UNRESOLVED', 'REWRITTEN'):
                             owner = 'UNATTRIBUTED'
                 stream.seek(offset)
                 data = stream.read(min(MAX_SOURCE_BYTES, MAX_TOTAL_BYTES-total))
             total += len(data)
             truncated = metadata.st_size > offset+len(data)
+            if (origin == 'fresh_artifact' and freshness == 'NEW' and not truncated
+                    and hashlib.sha256(data).hexdigest() in prior_hashes):
+                # Rotated log copies describe the previous launch, even though
+                # the copy itself is new in this run.
+                freshness, owner = 'COPIED_FROM_PRIOR_RUN', 'UNATTRIBUTED'
             if truncated:
                 notes.append('INCOMPLETE_EVIDENCE: text truncated: ' + name)
             if b'\0' in data:
@@ -247,6 +258,12 @@ def normalize_sources(sources, *, pe=None, runtime=None, oracle_passed=False, fa
                            r'(?:D3D11|D3D10).*?(?:device creation|CreateDevice).*?(?:failed|failure)|'
                            r'(?:failed|unable).*?(?:create|creating).*?D3D11 device)', line, re.I):
                 category,capability,stage,terminal=('GRAPHICS_INIT','D3D11_FEATURE_LEVEL_11_0','graphics-init',True)
+            elif re.search(r'\bd3d11:\s*failed to create device and context\b', line, re.I):
+                # A failed API probe alone may fall back. Require a subsequent
+                # explicit graphics initialization failure in the same stream.
+                stopped = any(re.search(r'Failed to initialize graphics', later, re.I)
+                              for later in lines[order:order+20])
+                category,capability,stage,terminal=('GRAPHICS_INIT','D3D11_FEATURE_LEVEL_11_0','graphics-init',stopped)
             elif re.search(r'wined3d_select_feature_level None of the requested D3D feature levels is supported', line, re.I):
                 # Wine can emit this probe warning and still run the game through another path.
                 category,capability,stage,terminal=('GRAPHICS_INIT','D3D11_FEATURE_LEVEL_11_0','graphics-init',False)
@@ -324,6 +341,31 @@ def primary_failure(incidents):
     candidates = [item for item in candidates if item.id not in corroborated]
     if not candidates:
         return None
+    # A fresh application log can state the failed graphics capability before
+    # Wine's crash reporter faults in a text API. Require the same target Wine
+    # process to have reported a graphics feature probe before that font fault;
+    # otherwise the two streams remain causally ambiguous.
+    direct_graphics = [item for item in candidates
+                       if item.category == 'GRAPHICS_INIT' and item.ownership == 'FRESH_SCOPED_FILE'
+                       and item.evidence.get('freshness') in ('NEW', 'APPENDED', 'REPLACED_IN_ISOLATED_RUN')]
+    if direct_graphics:
+        first = direct_graphics[0]
+        def corroborates_graphics(item):
+            return (item.category == first.category
+                    and item.required_capability == first.required_capability
+                    and item.raw_message == first.raw_message
+                    and item.ownership == 'FRESH_SCOPED_FILE')
+        def crash_report_fault(item):
+            return (item.category == 'TEXT_FONT' and item.process_id is not None
+                    and any(probe.category == 'GRAPHICS_INIT' and not probe.terminal
+                            and probe.source == item.source and probe.process_id == item.process_id
+                            and probe.order < item.order for probe in incidents))
+        if all(corroborates_graphics(item) or crash_report_fault(item) for item in candidates):
+            first.causal_role = 'PRIMARY'
+            for item in candidates:
+                if item is not first:
+                    item.causal_role = 'SECONDARY'
+            return first
     # Multiple records of one fault are corroboration, not competing failures.
     direct = []
     for item in candidates:

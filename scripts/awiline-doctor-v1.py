@@ -396,7 +396,8 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observe
     fresh = [p for p in sorted(after_files) if before_files.get(p) != after_files[p]]
     diagnostic_sources, diagnostic_notes = collect_sources({
         'prefix':str(prefix), 'wine_log':str(stderr), 'stdout':str(stdout),
-        'new_artifacts':fresh, 'diagnostic_files_before':diagnostic_files_before, 'diagnostic_scopes':diagnostic_scopes})
+        'new_artifacts':fresh, 'diagnostic_files_before':diagnostic_files_before, 'diagnostic_scopes':diagnostic_scopes,
+        'isolated_run':True})
     for source in diagnostic_sources:
         if source['ownership'] == 'UNATTRIBUTED':
             continue
@@ -421,7 +422,8 @@ def execute(runtime, prefix, executable, sandbox, arguments, timeout, *, observe
               'window_titles': observed['titles'] if observed else None,
               'subprocesses': list(processes.values()), 'subprocess_observation': 'sampled; short-lived children may be missed',
               'stdout': str(stdout), 'wine_log': str(stderr), 'effective_environment': overrides,
-              'diagnostic_files_before': diagnostic_files_before, 'diagnostic_notes': diagnostic_notes, 'diagnostic_scopes':diagnostic_scopes}
+              'diagnostic_files_before': diagnostic_files_before, 'diagnostic_notes': diagnostic_notes,
+              'diagnostic_scopes':diagnostic_scopes, 'isolated_run':True}
     record['outcome'] = 'FAILED' if crashes or failure['failure_class'] == 'MISSING_DEPENDENCY' or exit_code not in (0, None) else (
         'EXITED_ZERO_UNVERIFIED' if exit_code == 0 else 'RUNNING_UNVERIFIED')
     write_json(sandbox / 'run.json', record)

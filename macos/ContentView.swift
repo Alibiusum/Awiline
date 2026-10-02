@@ -38,6 +38,7 @@ final class LibraryViewModel: ObservableObject {
 
         do {
             let selectedGame = try GameEntry(executableURL: selectedURL)
+            try cli.register(game: selectedGame)
             try store.save(selectedGame)
             game = selectedGame
             status = .ready
@@ -46,6 +47,8 @@ final class LibraryViewModel: ObservableObject {
             presentedError = "That file could not be added. Choose a Windows .exe file."
         }
     }
+
+    func cancel() { cli.cancel() }
 
     func launch() {
         guard let game else { return }
@@ -73,6 +76,10 @@ final class LibraryViewModel: ObservableObject {
                     if processResult.exitCode == 20 {
                         self.status = .compatibilityProblem
                         self.presentedError = "Awiline could not find a safe repair for this game's compatibility problem."
+                    } else if processResult.exitCode == 22 {
+                        self.presentedError = self.status == .steamSignInRequired
+                            ? "Sign in in the official Steam window, then click Launch again."
+                            : "The managed Steam environment needs setup or could not finish starting. Developer details are available in the launch receipt."
                     } else if processResult.exitCode == 130 {
                         self.status = .ready
                     } else {
@@ -211,6 +218,11 @@ struct ContentView: View {
 
                 Spacer(minLength: 20)
 
+                if viewModel.status.isBusy {
+                    Button("Cancel", action: viewModel.cancel)
+                        .accessibilityIdentifier("cancelLaunchButton")
+                }
+
                 Button(action: viewModel.launch) {
                     Label("Launch", systemImage: "play.fill")
                         .frame(minWidth: 92)
@@ -287,9 +299,9 @@ struct ContentView: View {
 
     private var statusColor: Color {
         switch viewModel.status {
-        case .ready, .launched, .repairedProgressed, .repairedLaunched:
+        case .steamReady, .ready, .launched, .repairedProgressed, .repairedLaunched:
             return Color(red: 0.38, green: 0.83, blue: 0.58)
-        case .launching, .diagnosing, .repairing, .retrying:
+        case .steamSetupRequired, .steamStarting, .steamSignIn, .steamSignInRequired, .launching, .diagnosing, .repairing, .retrying:
             return Color(red: 0.98, green: 0.71, blue: 0.28)
         case .running, .repairedRunning:
             return Color(red: 0.36, green: 0.69, blue: 0.98)

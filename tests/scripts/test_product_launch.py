@@ -16,7 +16,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from launcher.product import launch, compatibility_failure, confirm_graphics_repair, main
+from launcher.product import launch, compatibility_failure, confirm_graphics_repair, changed_game_logs, main
+from launcher.product import run_native
+import launcher.product as product
 from launcher.promotion import promote
 from doctor.graphics_provider import USER_GRAPHICS_REPORT
 from doctor.isolation import fingerprint
@@ -100,6 +102,174 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(self.run_product()['status'], 'launched')
         self.assertEqual(self.diagnoses, 0)
 
+    def test_delayed_graphics_crash_after_running_enters_isolated_repair(self):
+        def failed_after_running(cli, args, directory, emit):
+            if args[:2] == ['bottle', 'create']:
+                return self.native(cli, args, directory, emit)
+            directory.mkdir(parents=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text('')
+            if directory.name == 'promoted':
+                emit('running')
+                return 0
+            log = self.bottle / 'prefix/drive_c/users/test/AppData/LocalLow/Studio/Game/Player.log'
+            log.parent.mkdir(parents=True, exist_ok=True)
+            log.write_text('d3d11: failed to create device and context (80004005).\n'
+                           'Failed to initialize graphics.\nInitializeEngineGraphics failed\n')
+            emit('running')
+            return 0  # Wine can exit successfully after the game crashes.
+        result = launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                        self.root / 'delayed-crash', native=failed_after_running,
+                        diagnose=self.doctor, emit=self.events.append,
+                        quiesce=lambda bottle, root: None)
+        self.assertEqual(result['status'], 'repaired_progressed')
+        self.assertEqual(self.diagnoses, 1)
+        self.assertTrue((self.bottle / 'repair.json').is_file())
+
+    def test_rotated_copy_of_previous_failure_does_not_trigger_repair(self):
+        self.ordinary_success = True
+        self.assertEqual(self.run_product()['status'], 'launched')
+        log = self.bottle / 'prefix/drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        log.write_text('d3d11: failed to create device and context (80004005).\n'
+                       'Failed to initialize graphics.\n')
+        def rotate_only(cli, args, directory, emit):
+            directory.mkdir(parents=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text('')
+            shutil.copyfile(log, log.with_name('Player-prev.log'))
+            return 0
+        result = launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                        self.root / 'rotated', native=rotate_only,
+                        diagnose=self.doctor, quiesce=lambda bottle, root: None)
+        self.assertEqual(result['status'], 'launched')
+        self.assertEqual(self.diagnoses, 0)
+
+    def test_appended_benign_line_does_not_revive_old_graphics_failure(self):
+        self.ordinary_success = True
+        self.assertEqual(self.run_product()['status'], 'launched')
+        log = self.bottle / 'prefix/drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        log.write_text('d3d11: failed to create device and context (80004005).\n'
+                       'Failed to initialize graphics.\n')
+        def append_only(cli, args, directory, emit):
+            directory.mkdir(parents=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text('')
+            with log.open('a') as stream:
+                stream.write('Next launch started normally.\n')
+            return 0
+        result = launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                        self.root / 'appended', native=append_only,
+                        diagnose=self.doctor, quiesce=lambda bottle, root: None)
+        self.assertEqual(result['status'], 'launched')
+        self.assertEqual(self.diagnoses, 0)
+
+    def test_rewritten_game_log_can_report_new_graphics_failure(self):
+        prefix = self.root / 'rewritten-prefix'
+        log = prefix / 'drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        log.write_text('Previous launch completed.\n')
+        before = product.game_log_snapshot(prefix)
+        log.write_text('d3d11: failed to create device and context (80004005).\n'
+                       'Failed to initialize graphics.\n')
+        sources = changed_game_logs(prefix, before)
+        self.assertEqual(len(sources), 1)
+        self.assertEqual(sources[0]['freshness'], 'REPLACED_IN_LAUNCH')
+        self.assertTrue(product.terminal_failure(sources))
+
+    def test_log_only_crash_after_running_stops_hung_native(self):
+        self.ordinary_success = True
+        self.assertEqual(self.run_product()['status'], 'launched')
+        log = self.bottle / 'prefix/drive_c/users/test/Game/Player.log'
+        helper = self.root / 'fake-cli-log-crash'
+        helper.write_text('#!' + sys.executable + '\nimport pathlib,sys,time\n'
+                          'time.sleep(5.2)\n'
+                          'path=pathlib.Path(' + repr(str(log)) + ')\n'
+                          'path.parent.mkdir(parents=True,exist_ok=True)\n'
+                          'path.write_text("d3d11: failed to create device and context (80004005).\\n"'
+                          '                "Failed to initialize graphics.\\n")\n'
+                          'time.sleep(30)\n')
+        helper.chmod(0o755)
+        stopped = []
+        def no_repair(*args, **kwargs):
+            self.diagnoses += 1
+            return {'completed': False, 'errors': ['synthetic stop']}
+        started = time.monotonic()
+        result = launch(self.root, helper, self.id, self.exe, self.root / 'log-only-crash',
+                        diagnose=no_repair, emit=self.events.append,
+                        quiesce=lambda bottle, root: stopped.append(bottle))
+        self.assertLess(time.monotonic() - started, 13)
+        self.assertEqual(result['status'], 'internal_failure')
+        self.assertIn('running', self.events)
+        self.assertIn('diagnosing', self.events)
+        self.assertEqual(stopped, [self.bottle])
+
+    def test_unhandled_crash_stops_hung_native_and_clears_running_status(self):
+        helper = self.root / 'fake-cli'
+        helper.write_text('#!' + sys.executable + '\nimport sys,time\n'
+                          'time.sleep(5.2)\n'
+                          'sys.stderr.write("wine: Unhandled access violation at address 0000000140001000\\n")\n'
+                          'sys.stderr.flush()\n'
+                          'time.sleep(30)\n')
+        helper.chmod(0o755)
+        started = time.monotonic()
+        result = run_native(helper, ['launch'], self.root / 'hung-native', self.events.append)
+        self.assertIn('running', self.events)
+        self.assertNotEqual(result, 0)
+        self.assertLess(time.monotonic() - started, 12)
+
+    def test_cancelled_running_launch_quiesces_bottle(self):
+        self.ordinary_success = True
+        self.assertEqual(self.run_product()['status'], 'launched')
+        stopped = []
+        def interrupted_native(cli, args, directory, emit):
+            emit('running')
+            raise KeyboardInterrupt()
+        with self.assertRaises(KeyboardInterrupt):
+            launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                   self.root / 'interrupted-running', native=interrupted_native,
+                   quiesce=lambda bottle, root: stopped.append(bottle))
+        self.assertEqual(stopped, [self.bottle])
+
+    def test_crash_monitor_reads_only_new_output_after_large_log(self):
+        self.assertTrue(hasattr(product, 'crash_marker_since'))
+        log = self.root / 'large-stderr.log'
+        log.write_bytes(b'x' * 2_100_000)
+        found, offset, suffix = product.crash_marker_since(log, 0, b'')
+        self.assertFalse(found)
+        self.assertEqual(offset, 2_100_000)
+        self.assertLessEqual(len(suffix), 64)
+        with log.open('ab') as stream:
+            stream.write(b'\nwine: Unhandled access violation at address 0000000140001000\n')
+        found, offset, suffix = product.crash_marker_since(log, offset, suffix)
+        self.assertTrue(found)
+        self.assertEqual(offset, log.stat().st_size)
+
+    def test_changed_game_evidence_has_an_aggregate_memory_bound(self):
+        prefix = self.root / 'large-prefix'
+        logs = prefix / 'drive_c/users/test/Game'
+        logs.mkdir(parents=True)
+        for n in range(14):
+            (logs / ('log-%02d.log' % n)).write_bytes(b'x' * 1_000_000)
+        sources = changed_game_logs(prefix, {})
+        self.assertLessEqual(sum(len(s['text']) for s in sources), 12_000_000)
+
+    def test_large_existing_game_log_reads_only_new_bytes(self):
+        prefix = self.root / 'large-existing-prefix'
+        log = prefix / 'drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        log.write_bytes(b'x' * 2_100_000)
+        before = product.game_log_snapshot(prefix)
+        with log.open('ab') as stream:
+            stream.write(b'\nd3d11: failed to create device and context (80004005).\n'
+                         b'Failed to initialize graphics.\n')
+        sources = changed_game_logs(prefix, before)
+        self.assertEqual(len(sources), 1)
+        self.assertEqual(sources[0]['freshness'], 'APPENDED')
+        self.assertLess(len(sources[0]['text']), 200)
+        self.assertTrue(product.terminal_failure(sources))
+
     def test_progress_promotes_and_second_launch_reuses_without_install(self):
         result = self.run_product()
         self.assertEqual(result['status'], 'repaired_progressed')
@@ -127,6 +297,27 @@ class ProductTests(unittest.TestCase):
                         diagnose=self.doctor, quiesce=lambda bottle, root: None)
         self.assertEqual(result['status'], 'compatibility_problem')
         self.assertEqual(self.diagnoses, 1)
+
+    def test_repaired_bottle_crash_quiesces_and_finishes_compatibility_problem(self):
+        self.assertEqual(self.run_product()['status'], 'repaired_progressed')
+        stopped = []
+        events = []
+        def crashed_native(cli, args, directory, emit):
+            directory.mkdir(parents=True)
+            (directory / 'stdout.log').write_text('')
+            (directory / 'stderr.log').write_text(
+                'wine: Unhandled access violation at address 0000000140001000\n')
+            emit('running')
+            emit('crashed')
+            return 70
+        result = launch(self.root, Path('/synthetic/awiline'), self.id, self.exe,
+                        self.root / 'repaired-crash', native=crashed_native,
+                        diagnose=self.doctor, emit=events.append,
+                        quiesce=lambda bottle, root: stopped.append(bottle))
+        self.assertEqual(result['status'], 'compatibility_problem')
+        self.assertEqual(stopped, [self.bottle])
+        self.assertEqual(self.diagnoses, 1)
+        self.assertEqual(events, ['launching', 'running'])
 
     def test_unknown_and_failed_repairs_leave_source_untouched(self):
         for outcome in ('UNKNOWN', 'SAME_FAILURE', 'DIFFERENT_FAILURE', 'REGRESSED'):
@@ -544,6 +735,17 @@ class ProductTests(unittest.TestCase):
         self.assertTrue(compatibility_failure(folder))
         (folder / 'stderr.log').write_text('arbitrary app error')
         self.assertFalse(compatibility_failure(folder))
+
+    def test_game_log_error_token_does_not_hide_direct_graphics_failure(self):
+        folder = self.root / 'logs-with-game'
+        folder.mkdir()
+        (folder / 'stdout.log').write_text('')
+        (folder / 'stderr.log').write_text('')
+        source = {'path':'game.log', 'text': 'error[game]: graphics startup\n'
+                  'd3d11: failed to create device and context (80004005).\n'
+                  'Failed to initialize graphics.\n', 'ownership':'FRESH_SCOPED_FILE',
+                  'origin':'fresh_artifact', 'freshness':'NEW'}
+        self.assertTrue(compatibility_failure(folder, [source]))
 
 
 if __name__ == '__main__':
