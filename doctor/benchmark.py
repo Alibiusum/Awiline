@@ -14,6 +14,7 @@ import platform
 import re
 import subprocess
 import sys
+import time
 from .engine import code_identity, infer_source, run_program
 from .legacy import engine
 from .manifests import load_catalog, load_oracle
@@ -107,7 +108,7 @@ def symbol_tool_dependencies():
     return list(files)
 
 
-def runtime_dependencies(builds):
+def runtime_dependencies(builds, *, deadline=None, max_binaries=None, max_entries=None):
     """Include non-system LC_RPATH directories and absolute load dependencies.
 
     Wine dlopens FreeType/MoltenVK by SONAME; sealing only the wine loader is
@@ -115,8 +116,17 @@ def runtime_dependencies(builds):
     """
     roots = set()
     pending = []
+    entries = 0
+    def budget():
+        if deadline is not None and time.monotonic() >= deadline:
+            raise ValueError('runtime dependency observation timed out')
+        if max_entries is not None and entries > max_entries:
+            raise ValueError('runtime dependency entry budget exceeded')
+        return 15 if deadline is None else min(15, deadline - time.monotonic())
     for build in builds:
         for path in Path(build).rglob('*'):
+            entries += 1
+            budget()
             if path.is_file() and (path.suffix in ('.so', '.dylib') or path.name in ('wine', 'wineserver')):
                 pending.append(path.resolve())
     visited = set()
@@ -127,7 +137,9 @@ def runtime_dependencies(builds):
         if binary in visited:
             continue
         visited.add(binary)
-        result = subprocess.run(['/usr/bin/otool', '-l', str(binary)], capture_output=True, text=True, timeout=15)
+        if max_binaries is not None and len(visited) > max_binaries:
+            raise ValueError('runtime dependency binary budget exceeded')
+        result = subprocess.run(['/usr/bin/otool', '-l', str(binary)], capture_output=True, text=True, timeout=budget())
         if result.returncode:
             raise ValueError('cannot inspect runtime load paths: ' + str(binary))
         lines = result.stdout.splitlines()
@@ -141,8 +153,11 @@ def runtime_dependencies(builds):
             path = Path(value).resolve()
             if path.is_dir() and not system(path):
                 roots.add(path)
-                pending.extend(p.resolve() for p in path.glob('*.dylib'))
-        result = subprocess.run(['/usr/bin/otool', '-L', str(binary)], capture_output=True, text=True, check=True, timeout=15)
+                for library in path.glob('*.dylib'):
+                    entries += 1
+                    budget()
+                    pending.append(library.resolve())
+        result = subprocess.run(['/usr/bin/otool', '-L', str(binary)], capture_output=True, text=True, check=True, timeout=budget())
         for line in result.stdout.splitlines()[1:]:
             if not line.startswith(('\t', ' ')) or ' (compatibility' not in line:
                 continue  # Universal Mach-O architecture headers are not load paths.

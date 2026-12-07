@@ -255,6 +255,74 @@ class ProductTests(unittest.TestCase):
         sources = changed_game_logs(prefix, {})
         self.assertLessEqual(sum(len(s['text']) for s in sources), 12_000_000)
 
+    def test_unchanged_game_logs_are_not_reopened_for_each_probe(self):
+        prefix = self.root / 'unchanged-prefix'
+        logs = prefix / 'drive_c/users/test/Game'
+        logs.mkdir(parents=True)
+        for index in range(120):
+            (logs / ('log-%03d.log' % index)).write_text('Previous launch completed.\n' * 100)
+        before = product.game_log_snapshot(prefix)
+        with patch('launcher.product.open_regular', wraps=product.open_regular) as opened:
+            for _ in range(3):
+                self.assertEqual(changed_game_logs(prefix, before), [])
+        self.assertEqual(opened.call_count, 0, 'Unchanged logs must need metadata checks only')
+
+    def test_periodic_probe_caches_observed_logs_and_final_evidence_stays_complete(self):
+        self.assertTrue(hasattr(product, 'game_log_probe'))
+        prefix = self.root / 'observed-prefix'
+        log = prefix / 'drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        log.write_text('Previous launch completed.\n')
+        before = product.game_log_snapshot(prefix)
+        probe = product.game_log_probe(prefix, before)
+        with log.open('a') as stream:
+            stream.write('Next launch started normally.\n')
+        self.assertFalse(probe())
+        with patch('launcher.product.open_regular', wraps=product.open_regular) as opened:
+            self.assertFalse(probe())
+        self.assertEqual(opened.call_count, 0)
+        # A complete final report still includes earlier benign output.
+        self.assertIn('Next launch started normally.', changed_game_logs(prefix, before)[0]['text'])
+        with log.open('a') as stream:
+            stream.write('d3d11: failed to create device and context (80004005).\n'
+                         'Failed to initialize graphics.\n')
+        self.assertTrue(probe())
+
+    def test_probe_detects_rewrite_with_restored_mtime_and_rotation(self):
+        self.assertTrue(hasattr(product, 'game_log_probe'))
+        prefix = self.root / 'rotation-prefix'
+        log = prefix / 'drive_c/users/test/Game/Player.log'
+        log.parent.mkdir(parents=True)
+        failure = 'd3d11: failed to create device and context (80004005).\nFailed to initialize graphics.\n'
+        log.write_text('x' * len(failure))
+        before = product.game_log_snapshot(prefix)
+        probe = product.game_log_probe(prefix, before)
+        original = log.stat()
+        log.write_text(failure)
+        os.utime(log, ns=(original.st_atime_ns, original.st_mtime_ns))
+        self.assertTrue(probe())
+        log.unlink()
+        log.write_text(failure + 'Rotated log.\n')
+        self.assertTrue(probe())
+        log.unlink()
+        outside = self.root / 'outside.log'
+        outside.write_text(failure)
+        log.symlink_to(outside)
+        self.assertFalse(probe())
+
+    def test_periodic_probe_does_not_forget_logs_deferred_by_source_limit(self):
+        self.assertTrue(hasattr(product, 'game_log_probe'))
+        prefix = self.root / 'many-new-prefix'
+        logs = prefix / 'drive_c/users/test/Game'
+        logs.mkdir(parents=True)
+        probe = product.game_log_probe(prefix, {})
+        for index in range(65):
+            (logs / ('log-%03d.log' % index)).write_text('Next launch started normally.\n')
+        (logs / 'log-064.log').write_text('d3d11: failed to create device and context (80004005).\n'
+                                          'Failed to initialize graphics.\n')
+        self.assertFalse(probe())
+        self.assertTrue(probe())
+
     def test_large_existing_game_log_reads_only_new_bytes(self):
         prefix = self.root / 'large-existing-prefix'
         log = prefix / 'drive_c/users/test/Game/Player.log'

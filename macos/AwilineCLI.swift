@@ -4,6 +4,24 @@ struct CLIProcessResult {
     let exitCode: Int32
     let standardOutput: String
     let standardError: String
+
+    var diagnosticOutput: String { [0, 130].contains(exitCode) ? "" : standardError }
+
+    private var productResult: [String: Any]? {
+        guard let last = standardOutput.split(separator: "\n").last,
+              let data = String(last).data(using: .utf8),
+              let result = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              result["event"] as? String == "finished" else { return nil }
+        return result
+    }
+
+    var productMessage: String? {
+        guard let result = productResult else { return nil }
+        let messages = [result["reason"] as? String, result["next_step"] as? String].compactMap { $0 }
+        return messages.isEmpty ? nil : messages.joined(separator: "\n")
+    }
+
+    var productReport: String? { productResult?["report"] as? String }
 }
 
 struct BoundedEventBuffer {
@@ -39,6 +57,16 @@ struct BoundedEventBuffer {
 enum BoundedOutputCapture {
     static let limit = 65_536
 
+    static func complete(_ url: URL, limit: Int = 8 * 1024 * 1024) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        guard try handle.seekToEnd() <= UInt64(limit) else { throw AwilineCLIError.responseTooLarge }
+        try handle.seek(toOffset: 0)
+        let data = try handle.read(upToCount: limit + 1) ?? Data()
+        guard data.count <= limit else { throw AwilineCLIError.responseTooLarge }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     static func tail(_ url: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
@@ -52,6 +80,7 @@ enum BoundedOutputCapture {
 enum AwilineCLIError: LocalizedError {
     case missingCLI
     case captureSetupFailed
+    case responseTooLarge
     case processLaunchFailed(String)
 
     var errorDescription: String? {
@@ -60,6 +89,8 @@ enum AwilineCLIError: LocalizedError {
             return "The Awiline command-line helper is missing from the app."
         case .captureSetupFailed:
             return "Awiline could not prepare its private launch log."
+        case .responseTooLarge:
+            return "Библиотека превышает безопасный размер ответа (8 МБ)."
         case .processLaunchFailed(let message):
             return "Awiline could not start the Windows program: \(message)"
         }
@@ -72,33 +103,46 @@ final class AwilineCLI {
 
     private let activeLock = NSLock()
     private var activeProcess: Process?
+    private var operationActive = false
+    private var cancellationRequested = false
 
     func cancel() {
         activeLock.lock()
         defer { activeLock.unlock() }
+        cancellationRequested = true
         if let process = activeProcess, process.isRunning { process.interrupt() }
     }
 
-    func register(game: GameEntry) throws {
-        let process = Process()
-        let output = Pipe()
-        process.executableURL = cliURL
-        process.arguments = ["launch", "--bottle", LaunchConfiguration.bottleID(for: game), "--register", game.executablePath]
-        process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
-        try process.run()
-        // Registration emits only bounded, non-secret discovery JSON.
-        _ = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else {
-            throw AwilineCLIError.processLaunchFailed("Game discovery failed. Check the selected installation.")
+    func register(game: GameEntry, completion: @escaping CompletionHandler) {
+        run(executable: cliURL, arguments: ["launch", "--bottle", LaunchConfiguration.bottleID(for: game), "--register", game.executablePath], completion: completion)
+    }
+
+    func command(_ arguments: [String], completion: @escaping CompletionHandler) {
+        run(executable: cliURL, arguments: arguments, completion: completion)
+    }
+
+    var repositoryRoot: URL? {
+        guard let path = Bundle.main.object(forInfoDictionaryKey: "AwilineRepositoryRoot") as? String else { return nil }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    func service(_ action: String, gameID: UUID? = nil,
+                 onProgress: @escaping (LaunchStatus) -> Void = { _ in },
+                 completion: @escaping CompletionHandler) {
+        guard let root = repositoryRoot else {
+            completion(.failure(AwilineCLIError.missingCLI)); return
         }
+        var arguments = ["-B", root.appendingPathComponent("scripts/awiline-library.py").path,
+                         "--repository-root", root.path, action]
+        if let gameID { arguments += ["--game-id", gameID.uuidString.lowercased()] }
+        run(executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: arguments,
+            onProgress: onProgress, completeOutput: action == "snapshot", completion: completion)
     }
 
     private let cliURL: URL
 
-    init(bundle: Bundle = .main) {
-        self.cliURL = bundle.url(forResource: "awiline", withExtension: nil)
+    init(bundle: Bundle = .main, executableURL: URL? = nil) {
+        self.cliURL = executableURL ?? bundle.url(forResource: "awiline", withExtension: nil)
             ?? bundle.bundleURL.appendingPathComponent("Contents/Resources/awiline")
     }
 
@@ -108,9 +152,46 @@ final class AwilineCLI {
         onProgress: @escaping (LaunchStatus) -> Void,
         completion: @escaping CompletionHandler
     ) {
-        let cliURL = self.cliURL
+        if game.launchKind == "local" {
+            service("launch-local", gameID: game.launchID ?? game.id, onProgress: onProgress, completion: completion)
+        } else {
+            run(executable: cliURL, arguments: LaunchConfiguration.arguments(for: game),
+                onStarted: onStarted, onProgress: onProgress, completion: completion)
+        }
+    }
+
+    private func run(
+        executable: URL,
+        arguments: [String],
+        onStarted: @escaping StartedHandler = {},
+        onProgress: @escaping (LaunchStatus) -> Void = { _ in },
+        completeOutput: Bool = false,
+        completion: @escaping CompletionHandler
+    ) {
+        activeLock.lock()
+        guard !operationActive else {
+            activeLock.unlock()
+            completion(.failure(AwilineCLIError.processLaunchFailed("Операция уже выполняется.")))
+            return
+        }
+        operationActive = true
+        cancellationRequested = false
+        activeLock.unlock()
         DispatchQueue.global(qos: .userInitiated).async {
-            guard FileManager.default.isExecutableFile(atPath: cliURL.path) else {
+            defer {
+                self.activeLock.lock()
+                self.activeProcess = nil
+                self.operationActive = false
+                self.activeLock.unlock()
+            }
+            self.activeLock.lock()
+            let cancelledBeforeStart = self.cancellationRequested
+            self.activeLock.unlock()
+            if cancelledBeforeStart {
+                DispatchQueue.main.async { completion(.success(CLIProcessResult(exitCode: 130, standardOutput: "", standardError: ""))) }
+                return
+            }
+            guard FileManager.default.isExecutableFile(atPath: executable.path) else {
                 DispatchQueue.main.async { completion(.failure(AwilineCLIError.missingCLI)) }
                 return
             }
@@ -143,14 +224,15 @@ final class AwilineCLI {
                 defer { try? stdoutHandle.close(); try? stderrHandle.close() }
                 let outputPipe = Pipe()
                 let process = Process()
-                process.executableURL = cliURL
-                process.arguments = LaunchConfiguration.arguments(for: game)
+                process.executableURL = executable
+                process.arguments = arguments
                 process.standardOutput = outputPipe
                 process.standardError = stderrHandle
 
                 try process.run()
                 self.activeLock.lock()
                 self.activeProcess = process
+                if self.cancellationRequested && process.isRunning { process.interrupt() }
                 self.activeLock.unlock()
                 defer {
                     self.activeLock.lock()
@@ -159,7 +241,7 @@ final class AwilineCLI {
                 }
                 DispatchQueue.main.async(execute: onStarted)
                 var events = BoundedEventBuffer()
-                let isProductLaunch = LaunchConfiguration.arguments(for: game).first == "launch"
+                let isProductLaunch = !completeOutput && (arguments.first == "launch" || executable.lastPathComponent == "python3")
                 while true {
                     let chunk = outputPipe.fileHandleForReading.availableData
                     if chunk.isEmpty { break }
@@ -174,7 +256,7 @@ final class AwilineCLI {
 
                 try stdoutHandle.close()
                 try stderrHandle.close()
-                let output = try BoundedOutputCapture.tail(stdoutURL)
+                let output = try completeOutput ? BoundedOutputCapture.complete(stdoutURL) : BoundedOutputCapture.tail(stdoutURL)
                 let errorOutput = try BoundedOutputCapture.tail(stderrURL)
                 let result = CLIProcessResult(
                     exitCode: process.terminationStatus,

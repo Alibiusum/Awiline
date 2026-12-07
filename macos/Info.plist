@@ -10,6 +10,8 @@
     <string>dev.awiline.pitch</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
+    <key>CFBundleIconFile</key>
+    <string>Awiline</string>
     <key>CFBundleName</key>
     <string>Awiline</string>
     <key>CFBundlePackageType</key>

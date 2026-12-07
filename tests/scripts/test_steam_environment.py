@@ -80,6 +80,135 @@ class SteamEnvironmentTests(unittest.TestCase):
         self.assertNotIn('private-ticket-material', json.dumps(result))
         self.assertEqual(list(self.source.iterdir()), [self.source / 'Game.exe'])
 
+    def test_health_collection_does_not_block_game_output(self):
+        import time
+        metrics = self.source / 'write-times.json'
+        # A real child models synchronous game logging. Its timing is independent
+        # of the launcher's clock and includes time blocked in the OS pipe.
+        child = '''
+import json, os, sys, time
+deadline = time.monotonic() + 16.5
+payload = b"game network state " + b"x" * 4076 + b"\\n"
+longest = 0.0
+writes = 0
+while time.monotonic() < deadline:
+    start = time.monotonic()
+    os.write(1, payload)
+    longest = max(longest, time.monotonic() - start)
+    writes += 1
+    time.sleep(.002)
+with open(sys.argv[1], 'w') as stream:
+    json.dump({'max_write_ms': longest * 1000, 'writes': writes}, stream)
+'''
+        publications = []
+        def slow_health(record):
+            publications.append(record)
+            time.sleep(.65)
+        with patch('launcher.steam_environment.owned_processes', return_value={}):
+            result = run_game([sys.executable, '-c', child, str(metrics)], {},
+                              self.source, lambda event: None, health=slow_health)
+        timing = json.loads(metrics.read_text())
+        self.assertEqual(result['status'], 'launched')
+        self.assertTrue(publications)
+        self.assertGreater(timing['writes'], 1000)
+        self.assertLess(timing['max_write_ms'], 200, timing)
+
+    def test_fragmented_mixed_case_output_keeps_exact_error_counts(self):
+        import base64
+        payload = (
+            b"steamapi_init() failed; SteamAPI_Init() FAILED\n"
+            b"SteamAPI_Init() failed\n"
+            b"steamworks is not initialized; STEAMWORKS IS NOT INITIALIZED\n"
+            b"Steamworks is not initialized\n"
+            b"failed to get steam auth ticket\n"
+            b"FAILED TO GENERATE AUTH-TICKET\n"
+            b"ERROR fetching steam auth ticket\n"
+            b"private-ticket-material, ordinary game update\n"
+            b"WiNe:\tUnhandled exception\n"
+        )
+        child = (
+            'import base64,os,sys,time;data=base64.b64decode(sys.argv[1]);'
+            '[(os.write(1,data[i:i+7]),time.sleep(.001)) for i in range(0,len(data),7)]'
+        )
+        with patch('launcher.steam_environment.owned_processes', return_value={}):
+            result = run_game([sys.executable, '-c', child,
+                               base64.b64encode(payload).decode()], {},
+                              self.source, lambda event: None)
+        self.assertEqual(result['observations'], {
+            'steam_init_failure': 2, 'steam_uninitialized': 3,
+            'auth_ticket_failure': 3, 'unhandled_exception': 1,
+        })
+        self.assertNotIn('private-ticket-material', json.dumps(result))
+
+    def _immediate_health_clock(self):
+        import time
+        from types import SimpleNamespace
+        calls = []
+        def clock():
+            calls.append(None)
+            return time.monotonic() + (16 if len(calls) > 1 else 0)
+        return SimpleNamespace(monotonic=clock, sleep=time.sleep)
+
+    def test_health_worker_preserves_memory_limit_and_is_joined(self):
+        import subprocess, threading
+        original_popen = subprocess.Popen
+        children = []
+        def spawn(*args, **kwargs):
+            child = original_popen(*args, **kwargs)
+            children.append(child)
+            return child
+        with patch('launcher.steam_environment.time', self._immediate_health_clock()), \
+             patch('launcher.steam_environment.owned_processes', return_value={}), \
+             patch('launcher.steam_environment.subprocess.run', return_value=Mock(stdout=str(4*1024**2))), \
+             patch('launcher.steam_environment.subprocess.Popen', side_effect=spawn):
+            result = run_game([sys.executable, '-c', 'import time;print("ready",flush=True);time.sleep(30)'],
+                              {}, self.source, lambda event: None)
+        self.assertEqual(result['reason'], 'Game memory safety limit exceeded')
+        self.assertTrue(all(child.poll() is not None for child in children))
+        self.assertFalse(any(t.name.startswith('awiline-game-health') for t in threading.enumerate()))
+
+    def test_health_worker_failure_propagates_after_game_cleanup(self):
+        import subprocess, threading
+        original_popen = subprocess.Popen
+        children = []
+        def spawn(*args, **kwargs):
+            child = original_popen(*args, **kwargs)
+            children.append(child)
+            return child
+        def failing_health(record):
+            raise RuntimeError('health publication failed')
+        with patch('launcher.steam_environment.time', self._immediate_health_clock()), \
+             patch('launcher.steam_environment.owned_processes', return_value={}), \
+             patch('launcher.steam_environment.subprocess.run', return_value=Mock(stdout='1024')), \
+             patch('launcher.steam_environment.subprocess.Popen', side_effect=spawn):
+            with self.assertRaisesRegex(RuntimeError, 'health publication failed'):
+                run_game([sys.executable, '-c', 'import time;print("ready",flush=True);time.sleep(30)'],
+                         {}, self.source, lambda event: None, health=failing_health)
+        self.assertTrue(all(child.poll() is not None for child in children))
+        self.assertFalse(any(t.name.startswith('awiline-game-health') for t in threading.enumerate()))
+
+    def test_game_failure_is_handled_while_health_publication_is_slow(self):
+        import subprocess, time
+        original_popen = subprocess.Popen
+        children = []
+        observed_alive = []
+        def spawn(*args, **kwargs):
+            child = original_popen(*args, **kwargs)
+            children.append(child)
+            return child
+        def slow_health(record):
+            time.sleep(.5)
+            observed_alive.append(children[0].poll() is None)
+        child = 'import time;print("ready",flush=True);time.sleep(.05);print("wine: Unhandled exception",flush=True);time.sleep(30)'
+        with patch('launcher.steam_environment.time', self._immediate_health_clock()), \
+             patch('launcher.steam_environment.owned_processes', return_value={}), \
+             patch('launcher.steam_environment.subprocess.run', return_value=Mock(stdout='1024')), \
+             patch('launcher.steam_environment.subprocess.Popen', side_effect=spawn):
+            result = run_game([sys.executable, '-c', child], {}, self.source,
+                              lambda event: None, health=slow_health)
+        self.assertEqual(result['exit_code'], 70)
+        self.assertEqual(observed_alive, [False])
+
     def test_mutable_configuration_is_local(self):
         (self.source / 'settings.xml').write_text('original')
         view = make_launch_view(self.env.prefix, 'game-12345678-1234-1234-1234-123456789abc', self.source / 'Game.exe')

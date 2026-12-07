@@ -1,0 +1,14 @@
+Awiline visual assets — 2026-10-27
+
+Mode: built-in image_gen tool. Reference images supplied by the user in chat.
+AwilineBrand.png: faithful extracted/upscaled primary icon, with transparent exterior, from the supplied brand board. This is an AI-assisted raster preparation, not an original editable vector master.
+AwilineIcon.png: 1024x1024 derivative made with native sips.
+Awiline.iconset and Awiline.icns: standard macOS sizes prepared with sips/iconutil.
+AwilineHero.png: new laptop-and-portal hero artwork generated using the supplied UI reference and brand board. It contains no game-cover assets.
+Game covers are read from the user's existing local Steam cache at runtime and are not bundled.
+
+Icon prompt:
+Edit target: supplied Awiline brand board. Extract and cleanly upscale ONLY the large primary macOS app icon in lower left of board (approximately x111 to486 y548 to923 on the 1536x1024 reference). Produce a single high quality 1024x1024 app icon asset with transparent exterior corners. Preserve this exact existing brand design: dark navy glass rounded square with blue top/right rim, purple lower-left rim, centered sculpted ribbon portal A with purple left leg, blue/cyan right leg, pale lavender sweeping curved crossbar and cyan glow. Preserve original monogram proportions, curves, geometry, colors and polished 3D lighting. No letters, words, surrounding board, captions, Dock, alternative logos, outer background or new design. Icon square approximately 88-90% of canvas with transparent margin; keep all glow within canvas. This is faithful extraction and upscale of user's existing app icon, not a redesign. Crisp premium macOS icon, no extra symbols.
+
+Hero prompt:
+Create a 3:2 landscape artwork for the right side of an Awiline native macOS application hero banner. Reference 1 supplies the visual composition of the hero artwork in its upper left screen: a slim open silver MacBook in three quarter view, luminous violet/cyan portal ribbon A rising behind it, display shows an atmospheric dark blue pine forest and violet portal under a twilight sky. Reference 2 is exact brand identity: sculpted purple left ribbon/cyan right ribbon portal A and pale curved crossbar. Match this elegant portal identity. Output only the isolated cinematic laptop and portal illustration on very dark navy #090E1B background, smooth dark negative space at left to blend into app background. Laptop mostly toward right and lower frame, portal behind it. Soft blue/purple light and subtle fine glow, no neon clutter. No text of any kind, no UI, no cards, no sidebar, no game logos, no fake software screenshot, no captions. High-quality 3D product illustration, premium macOS campaign artwork. Wide composition.

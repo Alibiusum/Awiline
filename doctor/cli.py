@@ -37,6 +37,7 @@ def main(argv=None):
     parser.add_argument('--app-root', type=Path, help='dedicated companion-files folder for a standalone EXE')
     parser.add_argument('--output', type=Path, help='new directory for machine-readable report and evidence')
     parser.add_argument('--timeout', type=float, help='process bound in seconds (maximum 120; graphics uses fixed 60)')
+    parser.add_argument('--baseline-only', action='store_true', help='one baseline; no providers, repair discovery or retries')
     split = rest.index('--') if '--' in rest else len(rest)
     args = parser.parse_args(rest[:split])
     arguments = rest[split + 1:]
@@ -44,7 +45,8 @@ def main(argv=None):
     try:
         result = run_program(args.executable, repository_root=root.repository_root, output=output, source_prefix=args.source_prefix,
                              bottle=args.bottle, catalog_path=args.catalog, baseline_id=args.baseline, oracle_path=args.oracle,
-                             app_root=args.app_root, arguments=arguments, timeout=args.timeout)
+                             app_root=args.app_root, arguments=arguments, timeout=args.timeout,
+                             baseline_only=args.baseline_only)
     except (OSError, ValueError) as error:
         print('Doctor: ' + str(error), file=sys.stderr)
         return 2

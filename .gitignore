@@ -17,3 +17,9 @@ DerivedData/
 
 __pycache__/
 *.py[cod]
+
+# Local artifact workspaces and private documents.
+/.build/
+/output/pdf/
+/website-awiline-landing/.openai/
+/website-awiline-landing/outputs/

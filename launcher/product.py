@@ -83,7 +83,7 @@ def run_native(cli, arguments, directory, emit, *, crash_probe=None):
                     process.wait()
 
 
-def game_log_snapshot(prefix):
+def game_log_snapshot(prefix, previous=None):
     """Record only bounded, regular game logs under the bottle's users tree."""
     users = prefix / 'drive_c/users'
     snapshot = {}
@@ -96,33 +96,59 @@ def game_log_snapshot(prefix):
             if path.suffix.lower() not in ('.log', '.err', '.out', '.txt') or path.is_symlink():
                 continue
             try:
+                # ctime catches same-size rewrites whose original mtime was restored.
+                metadata = path.lstat()
+                identity = (metadata.st_dev, metadata.st_ino, metadata.st_mtime_ns,
+                            metadata.st_size, metadata.st_ctime_ns)
+                cached = (previous or {}).get(path)
+                if cached is not None and cached[:5] == identity:
+                    snapshot[path] = cached
+                    continue
                 with open_regular(path) as stream:
                     stat = os.fstat(stream.fileno())
+                    identity = (stat.st_dev, stat.st_ino, stat.st_mtime_ns,
+                                stat.st_size, stat.st_ctime_ns)
                     length = min(stat.st_size, 2_000_000)
                     stream.seek(stat.st_size - length)
                     data = stream.read(length)
-                    if len(data) == length and os.fstat(stream.fileno()).st_mtime_ns == stat.st_mtime_ns:
+                    current = os.fstat(stream.fileno())
+                    if (len(data) == length and
+                            (current.st_dev, current.st_ino, current.st_mtime_ns,
+                             current.st_size, current.st_ctime_ns) == identity):
                         digest = hashlib.sha256(data).hexdigest()
-                        snapshot[path] = (stat.st_dev, stat.st_ino, stat.st_mtime_ns, stat.st_size, digest)
+                        snapshot[path] = (*identity, digest)
             except OSError:
                 pass
     return snapshot
 
 
-def changed_game_logs(prefix, before):
-    after = game_log_snapshot(prefix)
+def changed_game_logs(prefix, before, *, observed=None):
+    # The launch baseline stays immutable for freshness attribution and final reports.
+    # A periodic probe additionally remembers only evidence it actually examined.
+    after = game_log_snapshot(prefix, before if observed is None else observed)
+    if observed is not None:
+        for path in observed.keys() - after.keys():
+            del observed[path]
     prior_hashes = {identity[-1] for identity in before.values()}
     sources, total = [], 0
     for path, identity in sorted(after.items()):
         previous = before.get(path)
+        if observed is not None and observed.get(path) == identity:
+            continue
         if (previous == identity or (previous is None and identity[-1] in prior_hashes)
-                or (previous is not None and previous[-1] == identity[-1])
-                or len(sources) >= 64):
+                or (previous is not None and previous[-1] == identity[-1])):
+            if observed is not None:
+                observed[path] = identity
+            continue
+        # Deferred evidence must stay pending; otherwise a later log's crash could
+        # disappear permanently behind this pass's existing source/byte limits.
+        if len(sources) >= 64:
             continue
         try:
             with open_regular(path) as stream:
                 stat = os.fstat(stream.fileno())
-                if (stat.st_dev, stat.st_ino, stat.st_mtime_ns, stat.st_size) != identity[:4]:
+                if (stat.st_dev, stat.st_ino, stat.st_mtime_ns,
+                        stat.st_size, stat.st_ctime_ns) != identity[:5]:
                     continue
                 offset, freshness = 0, 'NEW' if previous is None else 'REPLACED_IN_LAUNCH'
                 if previous is not None and stat.st_size >= previous[3]:
@@ -136,7 +162,10 @@ def changed_game_logs(prefix, before):
                     continue
                 stream.seek(offset)
                 data = stream.read(size)
-                if (len(data) != size or os.fstat(stream.fileno()).st_mtime_ns != stat.st_mtime_ns
+                current = os.fstat(stream.fileno())
+                if (len(data) != size or
+                        (current.st_dev, current.st_ino, current.st_mtime_ns,
+                         current.st_size, current.st_ctime_ns) != identity[:5]
                         or b'\0' in data):
                     continue
         except OSError:
@@ -145,7 +174,19 @@ def changed_game_logs(prefix, before):
                             ownership='FRESH_SCOPED_FILE', origin='fresh_artifact',
                             freshness=freshness, byte_offset=offset))
         total += size
+        if observed is not None:
+            observed[path] = identity
     return sources
+
+
+def game_log_probe(prefix, before):
+    """Check newly changed logs without reopening already examined evidence."""
+    observed = dict(before)
+
+    def probe():
+        return terminal_failure(changed_game_logs(prefix, before, observed=observed))
+
+    return probe
 
 
 def compatibility_failure(directory, sources=()):
@@ -307,7 +348,7 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
                 return
             emit(phase)
 
-        ordinary_probe = lambda: terminal_failure(changed_game_logs(bottle / 'prefix', before_logs))
+        ordinary_probe = game_log_probe(bottle / 'prefix', before_logs)
         try:
             code = (native(cli, args, output / 'ordinary', ordinary_emit, crash_probe=ordinary_probe)
                     if native is run_native else native(cli, args, output / 'ordinary', ordinary_emit))
@@ -369,7 +410,7 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
             else:
                 emit(phase)
 
-        promoted_probe = lambda: terminal_failure(changed_game_logs(bottle / 'prefix', before_promoted_logs))
+        promoted_probe = game_log_probe(bottle / 'prefix', before_promoted_logs)
         try:
             code = (native(cli, args, output / 'promoted', promoted_emit, crash_probe=promoted_probe)
                     if native is run_native else native(cli, args, output / 'promoted', promoted_emit))
@@ -475,10 +516,21 @@ def main(argv=None):
             report_path = (args.repository_root / '.awiline-dev/product/runs' /
                            args.confirm_graphics_run / 'promotion.json')
         else:
-            result = launch(args.repository_root, args.cli, args.bottle, args.executable, output,
-                            arguments=arguments,
-                            user_report=USER_GRAPHICS_REPORT if args.report_graphics_output_broken else None,
-                            emit=emit)
+            from .steam_environment import registered_game
+            bottle = args.repository_root / '.awiline-dev/state/bottles' / args.bottle
+            if not (bottle / 'product.json').is_file() and registered_game(args.repository_root, args.bottle) is None:
+                if args.report_graphics_output_broken:
+                    result = {'status': 'needs_user', 'outcome': 'UNKNOWN',
+                              'reason': 'Сначала требуется зарегистрированное окружение для отдельного исправления.'}
+                else:
+                    from .baseline import launch_baseline
+                    result = launch_baseline(args.repository_root, args.bottle, args.executable, output,
+                                             arguments=arguments, emit=emit, cli=args.cli)
+            else:
+                result = launch(args.repository_root, args.cli, args.bottle, args.executable, output,
+                                arguments=arguments,
+                                user_report=USER_GRAPHICS_REPORT if args.report_graphics_output_broken else None,
+                                emit=emit)
             report_path = output / 'result.json'
     except KeyboardInterrupt:
         result = {'status': 'cancelled', 'exit_code': 130}
@@ -487,6 +539,6 @@ def main(argv=None):
     if (output.is_dir() or args.stop_steam or args.register) and not args.confirm_graphics_run:
         output.mkdir(parents=True, exist_ok=True)
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps({'event': 'finished', **result, 'report': str(report_path)}), flush=True)
-    return 0 if result['status'] in ('launched', 'repaired_launched', 'repaired_progressed',
-                                      'awaiting_visual_confirmation', 'repair_promoted', 'registered', 'steam_stopped') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 22 if result['status'] in ('steam_setup_required', 'steam_startup_failed', 'steam_sign_in_required') else 21
+    print(json.dumps({'event': 'finished', **result, 'report': str(report_path) if report_path.is_file() else None}), flush=True)
+    return 0 if result['status'] in ('verified_launch', 'launch_unverified', 'launched', 'repaired_launched', 'repaired_progressed',
+                                      'awaiting_visual_confirmation', 'repair_promoted', 'registered', 'steam_stopped') else 130 if result['status'] == 'cancelled' else 20 if result['status'] == 'compatibility_problem' else 23 if result['status'] == 'needs_user' else 22 if result['status'] in ('steam_setup_required', 'steam_startup_failed', 'steam_sign_in_required') else 21

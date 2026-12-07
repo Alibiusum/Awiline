@@ -196,6 +196,8 @@ core::StatusOr<RegisteredLaunchPlan> ResolveRegisteredLaunch(
     }
     core::Environment environment = runtime::BuildControlledHostEnvironment();
     environment.Set("WINEPREFIX", record.value().prefix.string());
+    // Production gameplay keeps errors while avoiding high-frequency routine FIXMEs.
+    environment.Set("WINEDEBUG", "fixme-all");
     const auto runtime_id = record.value().metadata.runtimeId.Value();
     std::string managed = runtime_id == "wine-11.0-freetype" || runtime_id == "wine-11.0-ft-vulkan"
         ? "mscoree,mshtml=" : "";

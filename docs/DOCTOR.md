@@ -2,7 +2,86 @@
 
 Doctor is a bounded diagnostic subsystem for the local macOS development build.
 It uses the existing v0–v2 engines; their scripts and evidence remain regression
-benchmarks. It does not download fixes or change the installed bottle.
+benchmarks. Ordinary diagnosis can test validated candidates in disposable
+copies. Provider acquisition and persistent product repair are separate existing
+paths; the baseline-only mode below does neither.
+
+## One-baseline launch for a new EXE
+
+An unregistered `awiline launch --bottle game-<uuid> /absolute/program.exe`
+now performs one Doctor baseline, without candidate discovery, providers,
+downloads, retries, promotion or creation of a persistent game bottle. Existing
+registered bottle and Steam routes retain their previous behavior; they are not
+an exact verified-profile catalog.
+
+Before that baseline, the new-EXE route now checks the code-owned
+`launcher/builtin-profiles.json`. The initial `baseline_stdout` profile requires
+the exact whole input folder, entrypoint, literal arguments, full Wine build
+(including resolved file-link payloads), actual selected Wine path, host model,
+architecture, macOS version and OS build. It can only enable a data-only stdout
+oracle and a process bound at most 24 seconds. It cannot express shell commands,
+installers, downloads, overrides or repairs. The actual prepared copy is checked
+again before execution, and applicability is rechecked afterwards.
+
+A current passing oracle with both guards yields `verified_launch`, displayed
+as a scoped profile check. A lookup/guard mismatch or failed inspection does not
+attach the profile oracle or cause a second execution. Missing/tampered catalog
+is reported as unavailable, separately from no exact match. Neither condition
+removes the ordinary one-baseline path.
+
+The catalog is digest-pinned in resolver code; the build script copies it into
+app Resources before signing. A packaged helper reads only the adjacent catalog,
+without falling back to a checkout copy. Development code/runtime still depend
+on the checkout: this is not a verified self-contained publisher-trust boundary.
+The only initial profile is the repository hello fixture, not a game. See
+[catalog scope and evidence](research/AWILINE_BUILTIN_PROFILES_2026-11-06.md).
+
+The selected EXE must be a regular file (up to 64 MiB) in a dedicated
+self-contained folder (up to 512 MiB and 4096 entries). Admission scanning has a
+5-second checked budget, rejects symlinks/special files and requires 2 GiB free.
+These are admission checks, not a reservation, filesystem snapshot or a hard
+deadline on a blocked OS read. Only that folder is copied: a surrounding Wine
+prefix is not implicitly imported. The selected application runs once, in its
+copied folder, with literal arguments and an explicit temporary `WINEPREFIX`.
+Without an exact profile application role stays `unknown`; child executables are
+not selected by discovery.
+
+The application process bound is 24 seconds. Seed bootstrap (60 seconds),
+cleanup and filesystem work are additional phases. This is a diagnostic check,
+not an unlimited gameplay session or an end-to-end 24-second guarantee. Wine
+prefixes do not protect host files/network from malicious Windows applications.
+
+Profile runtime observations additionally have a checked 60-second shared budget
+for tree hashing/native inspection, 30,000 entries, 4 GiB resolved file bytes and
+128 native binaries. This may be repeated for lookup and the pre/post guards;
+the measured first profile path is much slower than the process itself. These
+budgets do not preempt a blocked filesystem operation or promise a fast path.
+
+Without an oracle the final product event is `launch_unverified`,
+`outcome=UNKNOWN`, even for exit 0 or a timed-out visible process. A known
+terminal blocker produces `compatibility_problem`, not a universal unsupported
+verdict. Exit 0 means the check completed; 20 means an observed compatibility
+problem; 21 means infrastructure failure; 23 means an input requires user action;
+130 means cancellation. Read the event/report, not just the exit status.
+
+Reports and temporary generations are retained at
+`.awiline-dev/product/runs/<run-id>/`. Repeating creates a new run and keeps
+earlier data. No automatic promotion to a working profile or cleanup of old
+generations is implemented for this slice.
+
+For explicit developer verification with a data-only stdout oracle:
+
+```sh
+awiline doctor /absolute/program.exe --app-root /dedicated/program \
+  --baseline-only --oracle /path/oracle.json --output /path/new-report
+```
+
+`--baseline-only` probes only the selected runtime and ignores repair payload
+pools; it accepts a stdout oracle or no oracle. Explicit `--source-prefix` or
+`--bottle` retains Doctor's existing clone behavior. Without either, combining
+baseline-only with `--app-root` forces a fresh seed. Ordinary Doctor defaults
+are unchanged. See the [audit and decision record](research/AWILINE_AUTO_LAUNCH_AUDIT_2026-11-06.md)
+for actual checks, warnings and remaining limits.
 
 ## CLI
 
@@ -180,7 +259,9 @@ not a continuation of the old held-out evaluation.
 
 ## Limits
 
-- Current scope is three failure classes and local public Wine builds on one Mac.
+- Current normalized classes are listed in `doctor/models.py:SUPPORTED_FAILURES`;
+  they do not imply an available validated fix for every class. Scope remains
+  local public Wine builds on one Mac.
   No new failure classes, LLM dependency, online fix service or app-specific rules.
 - Graphics verification covers an instrumented fixed scene and the registered
   oracle; it does not establish arbitrary game's correctness or independent

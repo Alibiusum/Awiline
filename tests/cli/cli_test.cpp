@@ -159,6 +159,8 @@ void TestRegisteredProductLaunchUsesBottlePlan(std::vector<std::string>& failure
                "plan uses imported executable", failures);
         Expect(call.environment.Get("WINEPREFIX") == (bottle / "prefix").string(),
                "plan uses real prefix", failures);
+        Expect(call.environment.Get("WINEDEBUG") == "fixme-all",
+               "registered gameplay suppresses routine FIXMEs while retaining Wine errors", failures);
     }
 }
 

@@ -62,12 +62,21 @@ mkdir -p "${macos_dir}" "${resources_dir}"
     -framework UniformTypeIdentifiers \
     "${repo_root}/macos/AwilineModel.swift" \
     "${repo_root}/macos/AwilineCLI.swift" \
+    "${repo_root}/macos/AwilineTheme.swift" \
+    "${repo_root}/macos/LibraryViewModel.swift" \
+    "${repo_root}/macos/GameDetailView.swift" \
+    "${repo_root}/macos/EnvironmentsView.swift" \
     "${repo_root}/macos/ContentView.swift" \
     "${repo_root}/macos/AwilineApp.swift" \
     -o "${macos_dir}/Awiline"
 
 cp "${repo_root}/macos/Info.plist" "${contents}/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :AwilineRepositoryRoot string ${repo_root}" "${contents}/Info.plist"
+cp "${repo_root}/macos/Resources/Awiline.icns" "${resources_dir}/Awiline.icns"
+cp "${repo_root}/macos/Resources/AwilineBrand.png" "${resources_dir}/AwilineBrand.png"
+cp "${repo_root}/macos/Resources/AwilineHero.png" "${resources_dir}/AwilineHero.png"
 cp "${cli}" "${resources_dir}/awiline"
+cp "${repo_root}/launcher/builtin-profiles.json" "${resources_dir}/builtin-profiles.json"
 chmod 755 "${macos_dir}/Awiline" "${resources_dir}/awiline"
 
 /usr/bin/codesign --force --sign "${signing_identity}" "${resources_dir}/awiline" >/dev/null

@@ -1,59 +1,149 @@
 import Foundation
 
-enum GameEntryError: Error {
-    case notWindowsExecutable
-}
+enum GameEntryError: Error { case notWindowsExecutable }
 
 struct GameEntry: Codable, Equatable, Identifiable {
-    let id: UUID
-    let name: String
-    let executablePath: String
+    var id: UUID
+    var name: String
+    var executablePath: String
+    var bottleID: String?
+    var launchKind: String?
+    var launchID: UUID?
+    var launchPath: String?
+    var coverPath: String?
+    var lastPlayed: String?
+    var available: Bool?
+    var environmentName: String?
+    var diagnosticPath: String?
+    var appID: Int?
+    var lastOutcome: String?
 
     init(executableURL: URL, id: UUID = UUID()) throws {
         guard executableURL.pathExtension.caseInsensitiveCompare("exe") == .orderedSame else {
             throw GameEntryError.notWindowsExecutable
         }
-
         self.id = id
         self.name = executableURL.deletingPathExtension().lastPathComponent
         self.executablePath = executableURL.standardizedFileURL.path
     }
 
-    var executableURL: URL {
-        URL(fileURLWithPath: executablePath)
+    var executableURL: URL { URL(fileURLWithPath: executablePath) }
+    var isAvailable: Bool { available != false && FileManager.default.isReadableFile(atPath: executablePath) }
+    var unavailableMessage: String {
+        FileManager.default.isReadableFile(atPath: executablePath) ? "Маршрут запуска недоступен" : "Исходный файл не найден"
     }
+    var historicalStatus: LaunchStatus? {
+        switch lastOutcome {
+        case "verified_launch": return .verifiedLaunch
+        case "launch_unverified": return .launchUnverified
+        case "needs_user": return .needsUser
+        case "launched": return .launched
+        case "compatibility_problem": return .compatibilityProblem
+        case "internal_failure": return .error
+        case "steam_setup_required": return .steamSetupRequired
+        case "steam_sign_in_required": return .steamSignInRequired
+        case "repaired_progressed", "awaiting_visual_confirmation": return .repairedProgressed
+        default: return nil
+        }
+    }
+    var identityKey: String { executableURL.resolvingSymlinksInPath().standardizedFileURL.path }
 
-    private enum CodingKeys: String, CodingKey { case id, name, executablePath }
+    private enum CodingKeys: String, CodingKey {
+        case id, name, executablePath, bottleID, launchKind, launchID, launchPath, coverPath, lastPlayed,
+             available, environmentName, diagnosticPath, appID, lastOutcome
+    }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try values.decode(String.self, forKey: .name)
         executablePath = try values.decode(String.self, forKey: .executablePath)
+        bottleID = try values.decodeIfPresent(String.self, forKey: .bottleID)
+        launchKind = try values.decodeIfPresent(String.self, forKey: .launchKind)
+        launchID = try values.decodeIfPresent(UUID.self, forKey: .launchID)
+        launchPath = try values.decodeIfPresent(String.self, forKey: .launchPath)
+        coverPath = try values.decodeIfPresent(String.self, forKey: .coverPath)
+        lastPlayed = try values.decodeIfPresent(String.self, forKey: .lastPlayed)
+        available = try values.decodeIfPresent(Bool.self, forKey: .available)
+        environmentName = try values.decodeIfPresent(String.self, forKey: .environmentName)
+        diagnosticPath = try values.decodeIfPresent(String.self, forKey: .diagnosticPath)
+        appID = try values.decodeIfPresent(Int.self, forKey: .appID)
+        lastOutcome = try values.decodeIfPresent(String.self, forKey: .lastOutcome)
+    }
+}
+
+enum GameLibrary {
+    static func merging(saved: [GameEntry], discovered: [GameEntry]) -> [GameEntry] {
+        let discoveredKeys = Set(discovered.map(\.identityKey))
+        var result = saved.map { entry -> GameEntry in
+            var entry = entry
+            if entry.launchKind != nil && !discoveredKeys.contains(entry.identityKey) { entry.available = false }
+            return entry
+        }
+        for var entry in discovered {
+            if let index = result.firstIndex(where: { $0.identityKey == entry.identityKey }) {
+                // Keep the saved UI identity and the most recent GUI launch timestamp.
+                if entry.launchKind == "local" { entry.launchID = entry.id }
+                entry.id = result[index].id
+                if let previous = result[index].lastPlayed, previous > (entry.lastPlayed ?? "") {
+                    entry.lastPlayed = previous
+                    entry.lastOutcome = result[index].lastOutcome
+                }
+                result[index] = entry
+            } else {
+                result.append(entry)
+            }
+        }
+        return result
     }
 }
 
 final class GameStore {
     private static let key = "selectedGame"
     private let defaults: UserDefaults
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-    }
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
     func load() -> GameEntry? {
-        guard let data = defaults.data(forKey: Self.key) else {
-            return nil
-        }
-        guard let game = try? JSONDecoder().decode(GameEntry.self, from: data) else { return nil }
-        // Persist a missing legacy UUID once, before deriving a bottle identity.
+        guard let data = defaults.data(forKey: Self.key),
+              let game = try? JSONDecoder().decode(GameEntry.self, from: data) else { return nil }
         guard (try? save(game)) != nil else { return nil }
         return game
     }
-
-    func save(_ game: GameEntry) throws {
-        defaults.set(try JSONEncoder().encode(game), forKey: Self.key)
+    func save(_ game: GameEntry) throws { defaults.set(try JSONEncoder().encode(game), forKey: Self.key) }
+    func loadLibrary() -> [GameEntry] {
+        if let data = defaults.data(forKey: "libraryGames"),
+           let games = try? JSONDecoder().decode([GameEntry].self, from: data) { return games }
+        let games = load().map { [$0] } ?? []
+        try? saveLibrary(games)
+        return games
     }
+    func saveLibrary(_ games: [GameEntry]) throws {
+        defaults.set(try JSONEncoder().encode(games), forKey: "libraryGames")
+    }
+}
+
+struct LibrarySnapshot: Decodable {
+    let repositoryRoot: String
+    let games: [GameEntry]
+    let environments: [WindowsEnvironment]
+    let steam: SteamState
+    let warnings: [String]
+}
+
+struct WindowsEnvironment: Decodable, Identifiable {
+    let id: String
+    let runtime: String
+    let state: String
+    let prefixPath: String
+    let components: [String: String]?
+}
+
+struct SteamState: Decodable {
+    let installed: Bool
+    let running: Bool
+    let prefixPath: String
+    let components: [String: String]?
+    let version: String?
 }
 
 enum LaunchStatus: String {
@@ -70,6 +160,9 @@ enum LaunchStatus: String {
     case retrying = "Retrying…"
     case repairedRunning = "Repaired · running"
     case launched = "Launched"
+    case launchUnverified = "Launch unverified"
+    case verifiedLaunch = "Verified launch"
+    case needsUser = "User action required"
     case repairedProgressed = "Repaired · progress observed"
     case repairedLaunched = "Repaired and launched"
     case compatibilityProblem = "Compatibility problem"
@@ -79,12 +172,28 @@ enum LaunchStatus: String {
         [.steamStarting, .steamSignIn, .steamReady, .launching, .running, .diagnosing, .repairing, .retrying, .repairedRunning].contains(self)
     }
 
+    static func completed(exitCode: Int32, previous: LaunchStatus) -> LaunchStatus {
+        switch exitCode {
+        case 0:
+            return [.verifiedLaunch, .launchUnverified, .repairedProgressed, .repairedLaunched].contains(previous) ? previous : .launched
+        case 130: return .ready
+        case 20: return .compatibilityProblem
+        case 23: return .needsUser
+        case 22:
+            return [.steamSetupRequired, .steamSignInRequired].contains(previous) ? previous : .steamSetupRequired
+        default: return .error
+        }
+    }
+
     static func productEvent(_ line: String) -> LaunchStatus? {
         guard let data = line.data(using: .utf8),
               let event = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let phase = event["event"] as? String else { return nil }
         if phase == "finished" {
             switch event["status"] as? String {
+            case "verified_launch": return .verifiedLaunch
+            case "launch_unverified": return .launchUnverified
+            case "needs_user": return .needsUser
             case "launched": return .launched
             case "repaired_progressed": return .repairedProgressed
             case "repaired_launched": return .repairedLaunched
@@ -113,7 +222,7 @@ enum LaunchStatus: String {
 
 enum LaunchConfiguration {
     static func bottleID(for game: GameEntry) -> String {
-        "game-\(game.id.uuidString.lowercased())"
+        game.bottleID ?? "game-\(game.id.uuidString.lowercased())"
     }
 
     static func arguments(for game: GameEntry) -> [String] {

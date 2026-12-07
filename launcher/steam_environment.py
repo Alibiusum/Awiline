@@ -4,6 +4,7 @@ Authentication stays opaque inside Valve's prefix. Game cleanup is scoped to its
 launch directory/process group; only explicit Steam shutdown may stop the server.
 """
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import hashlib
 import json
@@ -19,6 +20,7 @@ import time
 from uuid import uuid4
 
 from doctor.processes import owned_processes, reap_detached
+from launcher.graphics_cache import dxvk_cache_path
 
 CAPABILITIES = ('steam_crypto', 'coreaudio', 'mouse_in_pointer', 'vulkan', 'wow64')
 GAME_ID = re.compile(r'game-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z')
@@ -84,7 +86,9 @@ def make_launch_view(prefix, game_id, executable, graphics=None):
     for dll in (graphics or {}).get('dlls', []):
         if sha256(dll['path']) != dll['sha256']: raise ValueError('Graphics repair DLL identity mismatch')
         local_hashes[dll['name']] = dll['sha256']
-    identity = {'source_executable': str(executable), 'local_binaries':local_hashes, 'graphics': graphics or {}}
+    # Cache metadata must not invalidate launch views created before its addition.
+    view_graphics = {key: value for key, value in (graphics or {}).items() if key != 'moltenvk_sha256'}
+    identity = {'source_executable': str(executable), 'local_binaries':local_hashes, 'graphics': view_graphics}
     marker = view / '.awiline-view.json'
     if view.exists():
         if view.is_symlink() or not marker.is_file() or json.loads(marker.read_text()) != identity:
@@ -157,6 +161,8 @@ def game_environment(base, appid, logs, graphics=None):
     if graphics:
         environment['WINEDLLOVERRIDES'] += ';' + graphics['dll_overrides']
         environment['DYLD_LIBRARY_PATH'] = graphics['moltenvk_directory']
+        if base.get('WINEPREFIX') and 'moltenvk_sha256' in graphics:
+            environment['DXVK_STATE_CACHE_PATH'] = dxvk_cache_path(base['WINEPREFIX'], appid, graphics)
     return environment
 
 
@@ -181,7 +187,8 @@ def repair_composition(bottle, executable):
     dlls = [{'name': item['name'], 'path': str(bottle / 'prefix' / item['path']), 'sha256': item['sha256']}
             for item in provider['dxvk_files'] if Path(item['path']).parent.name == directory]
     if not dlls: raise ValueError('No graphics DLLs for game architecture')
-    return {'dll_overrides': provider['dll_overrides'], 'moltenvk_directory': str(moltenvk.parent), 'dlls': dlls}
+    return {'dll_overrides': provider['dll_overrides'], 'moltenvk_directory': str(moltenvk.parent),
+            'moltenvk_sha256': provider['moltenvk_sha256'], 'dlls': dlls}
 
 
 class SteamEnvironment:
@@ -341,17 +348,44 @@ def run_game(command, environment, view, emit, health=None):
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     start = time.monotonic(); running = False; pending = b''; next_health = start + 15
     counters = {'steam_init_failure':0, 'steam_uninitialized':0, 'auth_ticket_failure':0, 'unhandled_exception':0}
-    patterns = {'steam_init_failure':rb'SteamAPI_Init\(\).*failed', 'steam_uninitialized':rb'Steamworks is not initialized',
+    patterns = {'steam_init_failure':rb'SteamAPI_Init\(\).*failed',
                 'auth_ticket_failure':rb'(?:failed to (?:get|generate)|error.*)\s*(?:steam )?auth.?ticket', 'unhandled_exception':rb'wine:\s*Unhandled'}
+    patterns = {name: re.compile(pattern, re.I) for name, pattern in patterns.items()}
     selector = selectors.DefaultSelector()
     selector.register(process.stdout, selectors.EVENT_READ)
+    health_worker = None
+    health_task = None
+    lifecycle_worker = None
+    lifecycle_task = None
 
     def consume(data):
-        for name, pattern in patterns.items(): counters[name] += len(re.findall(pattern, data, re.I))
+        # Ordinary physics/network log lines need no regex scans. Lowercase once
+        # and use literal gates; retain the exact diagnostics on the rare path.
+        lower = data.lower()
+        counters['steam_uninitialized'] += lower.count(b'steamworks is not initialized')
+        if b'steamapi_init()' in lower and b'failed' in lower:
+            counters['steam_init_failure'] += sum(1 for _ in patterns['steam_init_failure'].finditer(data))
+        if b'auth' in lower and b'ticket' in lower:
+            counters['auth_ticket_failure'] += sum(1 for _ in patterns['auth_ticket_failure'].finditer(data))
+        if b'wine:' in lower and b'unhandled' in lower:
+            counters['unhandled_exception'] += sum(1 for _ in patterns['unhandled_exception'].finditer(data))
+
+    def collect_health(observations, running_seconds):
+        # Process discovery and publication may block. Keep them off the pipe
+        # reader so synchronous game logging cannot stall its simulation thread.
+        identities = owned_processes(view)
+        pids = [process.pid, *identities]
+        usage = subprocess.run(['/bin/ps','-p',','.join(map(str,set(pids))),'-o','rss='],
+                               capture_output=True,text=True,timeout=5)
+        rss = sum(int(row) for row in usage.stdout.split() if row.isdecimal()) * 1024
+        if health:
+            health({'running_seconds':running_seconds, 'game_rss_bytes':rss,
+                    'observations':observations})
+        return rss
 
     try:
         while True:
-            events = selector.select(timeout=.25 if process.poll() is None else 0)
+            events = selector.select(timeout=.25)
             for key, _ in events:
                 chunk = os.read(key.fileobj.fileno(), 65536)
                 if not chunk: selector.unregister(key.fileobj); continue
@@ -360,24 +394,37 @@ def run_game(command, environment, view, emit, health=None):
                 for line in lines: consume(line)
                 if len(pending) > 8192:
                     consume(pending[:-128]); pending = pending[-128:]
-            # Drain immediately exiting games before reporting their outcome.
-            if process.poll() is not None and not events:
-                children = owned_processes(view)
-                active = [identity for identity in children.values()
-                          if not re.search(r'crash(?:handler|reporter)', Path(identity['command']).name, re.I)]
-                if not active: break
-                time.sleep(.25)
-            if not running and time.monotonic()-start >= 5:
-                running = True; emit('running')
-            if time.monotonic() >= next_health:
-                identities = owned_processes(view)
-                pids = [process.pid, *identities]
-                usage = subprocess.run(['/bin/ps','-p',','.join(map(str,set(pids))),'-o','rss='],
-                                       capture_output=True,text=True,timeout=5)
-                rss = sum(int(row) for row in usage.stdout.split() if row.isdecimal()) * 1024
-                if health: health({'running_seconds':int(time.monotonic()-start), 'game_rss_bytes':rss, 'observations':dict(counters)})
+            if health_task is not None and health_task.done():
+                rss = health_task.result()
+                health_task = None
                 if rss > 3 * 1024 ** 3:
                     return {'status':'compatibility_problem','reason':'Game memory safety limit exceeded','observations':counters}
+            # Drain immediately exiting games before reporting their outcome.
+            if process.poll() is not None and not events:
+                # A launcher may exit while its real game keeps this output pipe.
+                # Ownership discovery can invoke slow ps/lsof: never run it on
+                # the reader, even after the initial parent has exited.
+                if lifecycle_task is not None and lifecycle_task.done():
+                    children = lifecycle_task.result()
+                    lifecycle_task = None
+                    active = [identity for identity in children.values()
+                              if not re.search(r'crash(?:handler|reporter)', Path(identity['command']).name, re.I)]
+                    if not active:
+                        if health_task is not None and health_task.result() > 3 * 1024 ** 3:
+                            return {'status':'compatibility_problem','reason':'Game memory safety limit exceeded','observations':counters}
+                        break
+                if lifecycle_task is None:
+                    if lifecycle_worker is None:
+                        lifecycle_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='awiline-game-lifecycle')
+                    lifecycle_task = lifecycle_worker.submit(owned_processes, view)
+                if not selector.get_map():
+                    time.sleep(.01)
+            if not running and time.monotonic()-start >= 5:
+                running = True; emit('running')
+            if time.monotonic() >= next_health and health_task is None:
+                if health_worker is None:
+                    health_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='awiline-game-health')
+                health_task = health_worker.submit(collect_health, dict(counters), int(time.monotonic()-start))
                 next_health = time.monotonic()+15
             if counters['unhandled_exception']:
                 return {'status':'compatibility_problem', 'exit_code':70, 'observations':counters}
@@ -386,26 +433,33 @@ def run_game(command, environment, view, emit, health=None):
         return {'status':'launched' if code == 0 and not any(counters.values()) else 'compatibility_problem',
                 'exit_code':code, 'session_reached_running':running, 'observations':counters}
     finally:
-        selector.close(); process.stdout.close()
-        cleanup = process.poll() is None
-        if cleanup:
-            try: os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError: pass
-            try: process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                try: os.killpg(process.pid, signal.SIGKILL)
+        try:
+            selector.close(); process.stdout.close()
+            cleanup = process.poll() is None
+            if cleanup:
+                try: os.killpg(process.pid, signal.SIGTERM)
                 except ProcessLookupError: pass
-                process.wait(timeout=5)
-        else: cleanup = bool(owned_processes(view))
-        if cleanup:
-            # Unity may create a fresh crash handler while terminating its parent.
-            # Each bounded pass establishes fresh cwd + birth ownership, game-local.
-            for attempt in range(3):
-                try:
-                    reap_detached(view)
-                    break
-                except RuntimeError:
-                    if attempt == 2: raise
+                try: process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    try: os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError: pass
+                    process.wait(timeout=5)
+            else: cleanup = bool(owned_processes(view))
+            if cleanup:
+                # Unity may create a fresh crash handler while terminating its parent.
+                # Each bounded pass establishes fresh cwd + birth ownership, game-local.
+                for attempt in range(3):
+                    try:
+                        reap_detached(view)
+                        break
+                    except RuntimeError:
+                        if attempt == 2: raise
+        finally:
+            # Wait only after the game has stopped; no health worker outlives a run.
+            if health_worker is not None:
+                health_worker.shutdown(wait=True)
+            if lifecycle_worker is not None:
+                lifecycle_worker.shutdown(wait=True)
 
 
 def registered_game(root, game_id):

@@ -9,7 +9,8 @@ struct AwilineApp: App {
             ContentView(viewModel: viewModel)
                 .preferredColorScheme(.dark)
         }
-        .defaultSize(width: 860, height: 560)
+        .defaultSize(width: 1120, height: 740)
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
     }
 }

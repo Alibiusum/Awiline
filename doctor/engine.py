@@ -317,7 +317,13 @@ def prefer_retry(outcome, current_outcome, retry, previous, kind):
 
 
 def run_program(executable, *, repository_root, output, source_prefix=None, bottle=None, catalog_path=None,
-                baseline_id=None, oracle_path=None, app_root=None, arguments=(), timeout=None, user_report=None):
+                baseline_id=None, oracle_path=None, app_root=None, arguments=(), timeout=None, user_report=None,
+                baseline_only=False, builtin_profile=None):
+    if builtin_profile is not None and (not baseline_only or app_root is None or source_prefix is not None
+                                        or bottle is not None or oracle_path is not None):
+        raise ValueError('built-in profiles require a fresh standalone baseline without an external oracle')
+    if baseline_only and user_report is not None:
+        raise ValueError('baseline-only diagnosis cannot apply a user-requested repair')
     if user_report is not None and not graphics_provider_module.user_attributed(user_report):
         raise ValueError('unsupported user-attributed report')
     root = Path(repository_root).resolve(strict=True)
@@ -326,7 +332,12 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
     if output.exists():
         raise ValueError('output already exists: ' + str(output))
     executable = Path(executable).resolve(strict=True)
-    source, bottle_runtime = infer_source(executable, source_prefix, bottle, root)
+    # An explicitly scoped standalone baseline must not silently import an
+    # enclosing Wine prefix (including unrelated state, credentials or runtime).
+    if baseline_only and app_root is not None and source_prefix is None and bottle is None:
+        source, bottle_runtime = None, None
+    else:
+        source, bottle_runtime = infer_source(executable, source_prefix, bottle, root)
     for input_root in (source, Path(app_root).resolve() if app_root else None):
         if input_root and (contains(input_root, output) or contains(output, input_root)):
             raise ValueError('output must be separate from input folders')
@@ -340,14 +351,22 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
         if not isinstance(timeout, (int, float)) or not 0 < timeout <= 120:
             raise ValueError('timeout must be within 0..120 seconds')
         oracle = load_oracle(oracle_path, policy)
+        if baseline_only and oracle and oracle['kind'] != 'stdout_bytes':
+            raise ValueError('baseline-only mode supports only the stdout_bytes oracle')
         if oracle and oracle['kind'] == 'window_image':
             if not catalog.get('capture_tool') or not Path(catalog['capture_tool']).is_file():
                 raise ValueError('window oracle requires a local capture tool')
             if oracle['capture_seconds'][-1] >= timeout:
                 raise ValueError('all window captures must precede the process bound')
-        manifests = runtime_manifests(catalog, output / 'version-probe-prefix')
-        providers = legacy(1).load_providers(Path(catalog['providers_root'])) if catalog.get('providers_root') else []
-        backends = legacy(2).load_catalog(catalog['graphics_catalog']) if catalog.get('graphics_catalog') else []
+        manifest_catalog = catalog
+        if baseline_only:
+            selected_id = baseline_id or bottle_runtime or catalog['default_runtime']
+            manifest_catalog = {**catalog, 'runtimes': [r for r in catalog['runtimes'] if r['id'] == selected_id]}
+        manifests = runtime_manifests(manifest_catalog, output / 'version-probe-prefix')
+        providers = (legacy(1).load_providers(Path(catalog['providers_root']))
+                     if not baseline_only and catalog.get('providers_root') else [])
+        backends = (legacy(2).load_catalog(catalog['graphics_catalog'])
+                    if not baseline_only and catalog.get('graphics_catalog') else [])
         graphics_provider_record = None
         graphics_provider_error = None
         backend = None
@@ -382,6 +401,9 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                                'symbol_tools':{k:{'path':p,'sha256':legacy(1).sha256_file(p)} if p else None for k,p in symbol_tools().items()},
                                'selection_inputs': 'observed failure, explicit user report when supplied, PE architecture, runtime/provider/backend capabilities',
                                'user_report': user_report, 'source_bottle_id': bottle}
+        if baseline_only:
+            result.registration['execution_mode'] = 'BASELINE_ONLY'
+            result.limitations.append('One baseline only; repair discovery, downloads, retries and promotion are disabled.')
         if source:
             result.source_before = fingerprint(source, output / 'source-before.json')
             seed, excluded = stage_source(source, output)
@@ -395,8 +417,10 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
 
         def execute(identifier, selected_runtime=runtime, selected_backend=backend, plan=None, managed_plan=None,
                     graphics_plan=None):
+            nonlocal oracle, timeout
             run_output = output / identifier
             observer = None
+            profile_active = False
             try:
                 if selected_backend:
                     if plan:
@@ -417,6 +441,20 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                     if oracle and oracle['kind'] == 'window_image':
                         from .verification import WindowObserver
                         observer = WindowObserver(oracle, Path(catalog['capture_tool']), run_output)
+                    if builtin_profile is not None and identifier == 'baseline':
+                        from launcher.profiles import matches_run
+                        try:
+                            profile_active = matches_run(builtin_profile, root, prefix / 'drive_c/doctor-input',
+                                                         prefix / relative, arguments, selected_runtime)
+                        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+                            result.registration['profile_guard_error'] = type(error).__name__ + ': ' + str(error)
+                        result.registration['profile_precheck'] = 'MATCHED' if profile_active else 'MISMATCH'
+                        if profile_active:
+                            oracle_file = output / 'builtin-oracle.json'
+                            oracle_file.write_text(json.dumps(builtin_profile['oracle'], sort_keys=True) + '\n')
+                            oracle = load_oracle(oracle_file, policy)
+                            timeout = builtin_profile['timeout_seconds']
+                            result.registration.update(builtin_profile=builtin_profile, oracle=oracle, timeout_seconds=timeout)
                     options = {'enable_builtin_clr': True} if managed_plan else {}
                     if graphics_environment:
                         options['environment_overrides'] = graphics_environment
@@ -426,14 +464,26 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                 if (run_output/'prefix').is_dir():
                     cleanup = reap_detached(run_output/'prefix')
                     legacy(1).write_json(run_output/'cleanup.json',cleanup)
+            if profile_active:
+                try:
+                    valid = matches_run(builtin_profile, root, run_output / 'prefix/drive_c/doctor-input',
+                                        run_output / 'prefix' / relative, arguments, selected_runtime)
+                except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+                    valid = False
+                    result.registration['profile_guard_error'] = type(error).__name__ + ': ' + str(error)
+                result.registration['profile_postcheck'] = 'MATCHED' if valid else 'MISMATCH'
+                if not valid:
+                    oracle = None
+                    result.limitations.append('Built-in profile applicability changed during execution; oracle result withheld.')
             return normalized(raw, run_output, oracle, bool(selected_backend), observer.result() if observer else None,
                               run_output/'prefix'/relative)
 
         result.baseline = execute('baseline')
         result.blocker_history.append({'run_id':'baseline','primary_incident':result.baseline.primary_incident,
                                       'failure_class':result.baseline.failure.failure_class,'signatures':result.baseline.failure.signatures})
-        graphics_provider_record, graphics_provider_error = load_eligible_graphics_provider(
-            catalog, result.baseline, user_report)
+        if not baseline_only:
+            graphics_provider_record, graphics_provider_error = load_eligible_graphics_provider(
+                catalog, result.baseline, user_report)
         if graphics_provider_record:
             result.registration['graphics_provider'] = {key: graphics_provider_record[key] for key in
                 ('provider_id', 'moltenvk_version', 'moltenvk_sha256', 'dxvk_version',
@@ -441,6 +491,12 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
                  'moltenvk_source', 'moltenvk_license', 'moltenvk_license_source')}
         if result.baseline.verified:
             result.outcome = Outcome.VERIFIED_SUCCESS
+            if baseline_only:
+                result.candidate_status = 'BASELINE_ONLY'
+        elif baseline_only:
+            result.candidate_status = 'BASELINE_ONLY'
+            result.candidate_decisions = [{'status': 'BASELINE_ONLY',
+                'reason': 'Diagnosis requested without repair discovery or additional program invocations.'}]
         else:
             choices, notes = candidates_for(result.baseline, output / 'baseline/prefix', relative, catalog, manifests,
                                             providers, backends, backend, graphics_provider_record, user_report)
@@ -521,4 +577,5 @@ def code_identity(root):
     files = list((root / 'doctor').glob('*.py')) + [root / 'scripts' / name for name in (
         'awiline-doctor.py', 'awiline-doctor-v0.py', 'awiline-doctor-v1.py', 'awiline-doctor-v2.py',
         'awiline_doctor_graphics.py', 'doctor-capture-window.swift')]
+    files += [p for p in (root / 'launcher/profiles.py', root / 'launcher/builtin-profiles.json') if p.is_file()]
     return {str(p.relative_to(root)): legacy(1).sha256_file(p) for p in files}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "revision": "2026-11-06.1",
+  "profiles": [
+    {
+      "id": "awiline-hello-x64-20261106",
+      "kind": "baseline_stdout",
+      "entrypoint": "hello.exe",
+      "arguments": [],
+      "input_sha256": "a47586d85bc3a5e995f5eb2ccb0af751553cd69703b375afddcc4b5feab0b9e1",
+      "runtime": {
+        "id": "wine-11.0-rosetta",
+        "tree_sha256": "fb68fc19f005f107093a2e80781ccdbc80cd0bbd84b8ececdcb47cb11d790ace",
+        "version": "wine-11.0"
+      },
+      "host": {
+        "architecture": "arm64",
+        "macos": "26.6.2",
+        "os_build": "25G83",
+        "hardware_model": "Mac14,2"
+      },
+      "timeout_seconds": 12,
+      "oracle": {
+        "schema_version": 1,
+        "kind": "stdout_bytes",
+        "expected_base64": "SGVsbG8gZnJvbSBBd2lsaW5lIFdpbmRvd3MgUEUhDQpDb21waWxlLXRpbWUgdGFyZ2V0OiB4ODZfNjQgLyBQRTMyKw0K"
+      },
+      "verification": {
+        "verified_at": "2026-11-06T05:29:04.772906+00:00",
+        "evidence_sha256": "d60e05c650dc2f0f276025e63d5c5d3e72426e43a7a94dd39a7a4ee08d0ab6f8",
+        "source": "tests/pe-smoke/hello.c",
+        "source_sha256": "25790f3b542fce2ab4ad49e6e296940ef073257e9901293ead511b725a12af56",
+        "scope": "Exact stdout and exit zero of this x64 console fixture in one fresh prefix.",
+        "limitations": [
+          "Fixture only; no GUI, game, graphics, audio, input or installer claim.",
+          "Exact host model/macOS build and complete local runtime tree only.",
+          "Development code/runtime still depend on this checkout; no self-contained publisher-trusted bundle verified."
+        ],
+        "license": "Not declared for this repository-owned fixture; no external component added."
+      }
+    }
+  ]
+}

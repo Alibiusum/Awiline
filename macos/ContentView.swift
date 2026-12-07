@@ -1,312 +1,303 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
-@MainActor
-final class LibraryViewModel: ObservableObject {
-    @Published private(set) var game: GameEntry?
-    @Published private(set) var status: LaunchStatus = .ready
-    @Published var presentedError: String?
-
-    private let store: GameStore
-    private let cli: AwilineCLI
-
-    init(store: GameStore = GameStore(), cli: AwilineCLI = AwilineCLI()) {
-        self.store = store
-        self.cli = cli
-        self.game = store.load()
-    }
-
-    var canLaunch: Bool {
-        game != nil && !status.isBusy
-    }
-
-    func chooseGame() {
-        guard !status.isBusy else { return }
-        let panel = NSOpenPanel()
-        panel.title = "Add a Windows game"
-        panel.message = "Choose a Windows executable to add to your Awiline library."
-        panel.prompt = "Add Game"
-        panel.allowedContentTypes = [UTType(filenameExtension: "exe")!]
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = false
-
-        guard panel.runModal() == .OK, let selectedURL = panel.url else {
-            return
+private enum Destination: String, CaseIterable, Identifiable {
+    case home = "Главная", games = "Игры", steam = "Steam", environments = "Окружения", settings = "Настройки"
+    var id: Self { self }
+    var symbol: String {
+        switch self {
+        case .home: return "house"
+        case .games: return "gamecontroller"
+        case .steam: return "shippingbox"
+        case .environments: return "square.stack.3d.up"
+        case .settings: return "gearshape"
         }
-
-        do {
-            let selectedGame = try GameEntry(executableURL: selectedURL)
-            try cli.register(game: selectedGame)
-            try store.save(selectedGame)
-            game = selectedGame
-            status = .ready
-        } catch {
-            status = .error
-            presentedError = "That file could not be added. Choose a Windows .exe file."
-        }
-    }
-
-    func cancel() { cli.cancel() }
-
-    func launch() {
-        guard let game else { return }
-        guard FileManager.default.isReadableFile(atPath: game.executablePath) else {
-            status = .error
-            presentedError = "The selected Windows executable can no longer be found."
-            return
-        }
-
-        status = .launching
-        cli.launch(
-            game: game,
-            onStarted: { [weak self] in
-                self?.status = .launching
-            },
-            onProgress: { [weak self] status in self?.status = status },
-            completion: { [weak self] result in
-                guard let self else { return }
-                switch result {
-                case .success(let processResult) where processResult.exitCode == 0:
-                    if ![.repairedProgressed, .repairedLaunched].contains(self.status) {
-                        self.status = .launched
-                    }
-                case .success(let processResult):
-                    if processResult.exitCode == 20 {
-                        self.status = .compatibilityProblem
-                        self.presentedError = "Awiline could not find a safe repair for this game's compatibility problem."
-                    } else if processResult.exitCode == 22 {
-                        self.presentedError = self.status == .steamSignInRequired
-                            ? "Sign in in the official Steam window, then click Launch again."
-                            : "The managed Steam environment needs setup or could not finish starting. Developer details are available in the launch receipt."
-                    } else if processResult.exitCode == 130 {
-                        self.status = .ready
-                    } else {
-                        self.status = .error
-                        self.presentedError = "Awiline could not complete the launch. Diagnostic details are available in the developer logs."
-                    }
-                case .failure(let error):
-                    self.status = .error
-                    self.presentedError = error.localizedDescription
-                }
-            }
-        )
     }
 }
 
 struct ContentView: View {
     @ObservedObject var viewModel: LibraryViewModel
-
-    private let accent = Color(red: 0.96, green: 0.56, blue: 0.18)
+    @State private var destination: Destination = .home
+    @State private var detailID: UUID?
+    @State private var search = ""
+    @AppStorage("compactCards") private var compactCards = false
+    @AppStorage("reduceAppMotion") private var reduceAppMotion = false
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.075, green: 0.082, blue: 0.105),
-                    Color(red: 0.11, green: 0.09, blue: 0.08),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-
+        HStack(spacing: 0) {
+            sidebar
+            Rectangle().fill(AwilineTheme.border).frame(width: 1)
             VStack(spacing: 0) {
-                header
-                Divider().overlay(Color.white.opacity(0.08))
-
-                Group {
-                    if let game = viewModel.game {
-                        library(game)
-                    } else {
-                        emptyLibrary
-                    }
+                if let operation = viewModel.operation {
+                    HStack(spacing: 10) { ProgressView().controlSize(.small); Text(operation).font(.system(size: 12)); Spacer() }
+                        .padding(12).background(AwilineTheme.surface)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+                if let error = viewModel.catalogError {
+                    HStack { Image(systemName: "exclamationmark.circle"); Text(error).font(.caption); Spacer(); Button("Повторить", action: viewModel.refresh) }
+                        .padding(12).foregroundStyle(AwilineTheme.cyan)
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 25) {
+                        if let id = detailID, let game = viewModel.games.first(where: { $0.id == id }) {
+                            GameDetailView(viewModel: viewModel, game: game) { detailID = nil }
+                        } else {
+                            switch destination {
+                            case .home: home
+                            case .games: library
+                            case .steam: steam
+                            case .environments: EnvironmentsView(viewModel: viewModel)
+                            case .settings: settings
+                            }
+                        }
+                    }.padding(26).padding(.top, 12).frame(maxWidth: 1250, alignment: .leading)
+                        .frame(maxWidth: .infinity)
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(minWidth: 760, minHeight: 500)
-        .alert(
-            "Launch problem",
-            isPresented: Binding(
-                get: { viewModel.presentedError != nil },
-                set: { if !$0 { viewModel.presentedError = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) { viewModel.presentedError = nil }
-        } message: {
-            Text(viewModel.presentedError ?? "Unknown error")
-        }
+        .foregroundStyle(AwilineTheme.text)
+        .background(AwilineTheme.background)
+        .frame(minWidth: 880, minHeight: 580)
+        .tint(AwilineTheme.blue)
+        .animation(systemReduceMotion || reduceAppMotion ? nil : .easeInOut(duration: 0.16), value: destination)
+        .alert("Awiline", isPresented: Binding(get: { viewModel.presentedError != nil }, set: { if !$0 { viewModel.presentedError = nil } })) {
+            Button("Понятно", role: .cancel) { viewModel.presentedError = nil }
+        } message: { Text(viewModel.presentedError ?? "") }
+        .sheet(isPresented: $viewModel.showsLaunch) { LaunchView(viewModel: viewModel) }
     }
 
-    private var header: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(accent.gradient)
-                Image(systemName: "play.fill")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.78))
-            }
-            .frame(width: 42, height: 42)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Awiline")
-                    .font(.system(size: 25, weight: .bold, design: .rounded))
-                Text("Play Windows games on your Mac")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            if viewModel.game != nil {
-                Button(action: viewModel.chooseGame) {
-                    Label("Add Game", systemImage: "plus")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .accessibilityIdentifier("addGameButton")
-            }
-        }
-        .padding(.horizontal, 30)
-        .padding(.vertical, 20)
-    }
-
-    private func library(_ game: GameEntry) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Library")
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
-                Spacer()
-                Text("1 game")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack(spacing: 22) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [accent.opacity(0.92), Color(red: 0.56, green: 0.20, blue: 0.10)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Image(systemName: "gamecontroller.fill")
-                        .font(.system(size: 42, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.92))
-                }
-                .frame(width: 112, height: 112)
-                .shadow(color: accent.opacity(0.24), radius: 20, y: 10)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(game.name)
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .lineLimit(1)
-
-                    Text(game.executablePath)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .textSelection(.enabled)
-
-                    statusBadge
-                }
-
-                Spacer(minLength: 20)
-
-                if viewModel.status.isBusy {
-                    Button("Cancel", action: viewModel.cancel)
-                        .accessibilityIdentifier("cancelLaunchButton")
-                }
-
-                Button(action: viewModel.launch) {
-                    Label("Launch", systemImage: "play.fill")
-                        .frame(minWidth: 92)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(accent)
-                .foregroundStyle(Color.black.opacity(0.82))
-                .disabled(!viewModel.canLaunch)
-                .keyboardShortcut(.defaultAction)
-                .accessibilityIdentifier("launchButton")
-            }
-            .padding(24)
-            .background(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(Color.white.opacity(0.055))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .stroke(Color.white.opacity(0.09), lineWidth: 1)
-                    }
-            )
-
-            Spacer()
-        }
-        .padding(30)
-    }
-
-    private var emptyLibrary: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                Circle()
-                    .fill(accent.opacity(0.12))
-                Image(systemName: "gamecontroller")
-                    .font(.system(size: 42, weight: .medium))
-                    .foregroundStyle(accent)
-            }
-            .frame(width: 96, height: 96)
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            HStack(spacing: 8) {
+                BrandIcon(size: 43)
+                Text("Awiline").font(.system(size: 20, weight: .semibold))
+                Text("BETA").font(.system(size: 8, weight: .bold)).tracking(0.5)
+                    .padding(.horizontal, 5).padding(.vertical, 3).background(Color.white.opacity(0.07), in: Capsule())
+                    .foregroundStyle(AwilineTheme.secondary)
+            }.padding(.leading, 4).padding(.top, 31)
 
             VStack(spacing: 7) {
-                Text("No games added")
-                    .font(.system(size: 25, weight: .bold, design: .rounded))
-                Text("Add a Windows executable to start your library.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
+                ForEach(Destination.allCases) { item in
+                    Button {
+                        destination = item; detailID = nil
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: item.symbol).font(.system(size: 16)).frame(width: 20)
+                            Text(item.rawValue).font(.system(size: 13, weight: destination == item ? .semibold : .regular))
+                            Spacer()
+                        }.padding(.horizontal, 13).padding(.vertical, 12).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(destination == item ? .white : AwilineTheme.secondary)
+                    .background {
+                        if destination == item { RoundedRectangle(cornerRadius: 9).fill(AwilineTheme.blue.opacity(0.35)).overlay(RoundedRectangle(cornerRadius: 9).stroke(AwilineTheme.blue.opacity(0.3))) }
+                    }
+                    .accessibilityIdentifier("nav-\(item.id)")
+                }
             }
-
-            Button(action: viewModel.chooseGame) {
-                Label("Add Game", systemImage: "plus")
-                    .frame(minWidth: 110)
+            Spacer()
+            if viewModel.activeGameID != nil {
+                Button { viewModel.showsLaunch = true } label: {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Текущий запуск").font(.system(size: 12))
+                    }.padding(12).frame(maxWidth: .infinity).awilinePanel()
+                }.buttonStyle(.plain)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(accent)
-            .foregroundStyle(Color.black.opacity(0.82))
-            .accessibilityIdentifier("addGameButton")
-        }
-        .padding(.bottom, 30)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Circle().fill(viewModel.snapshot?.steam.installed == true ? AwilineTheme.cyan : AwilineTheme.secondary).frame(width: 8, height: 8)
+                    Text("Среда Windows").font(.system(size: 12, weight: .medium))
+                }
+                Text(viewModel.snapshot.map { "\($0.environments.count) окружений" } ?? "Чтение данных…")
+                    .font(.system(size: 11)).foregroundStyle(AwilineTheme.secondary).padding(.leading, 16)
+            }.padding(13).frame(maxWidth: .infinity, alignment: .leading).awilinePanel()
+        }.padding(.horizontal, 14).padding(.bottom, 18).frame(width: 198)
+            .background(LinearGradient(colors: [AwilineTheme.sidebar, AwilineTheme.background], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 
-    private var statusBadge: some View {
-        HStack(spacing: 7) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 8, height: 8)
-            Text(viewModel.status.rawValue)
-                .font(.system(size: 12, weight: .semibold))
+    private var home: some View {
+        VStack(alignment: .leading, spacing: 25) {
+            hero
+            HStack {
+                Text("Недавние игры").font(.system(size: 20, weight: .semibold))
+                Spacer()
+                Button { destination = .games } label: { HStack(spacing: 4) { Text("Все игры"); Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)) } }
+                    .buttonStyle(.plain).foregroundStyle(AwilineTheme.cyan).font(.system(size: 12))
+            }
+            if viewModel.recentGames.isEmpty {
+                emptyState("Пока нет недавних запусков", subtitle: "Добавленные и восстановленные игры находятся в библиотеке.")
+            } else { gameGrid(Array(viewModel.recentGames.prefix(5))) }
+            HStack(spacing: 10) {
+                Image(systemName: "externaldrive.badge.checkmark").foregroundStyle(AwilineTheme.cyan)
+                Text("Ваши игры и окружения сохранены").font(.system(size: 12, weight: .medium))
+                Spacer()
+                Text("Wine · DXVK · MoltenVK").font(.system(size: 11)).foregroundStyle(AwilineTheme.secondary)
+            }.padding(15).awilinePanel()
         }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 6)
-        .background(statusColor.opacity(0.12), in: Capsule())
-        .foregroundStyle(statusColor)
-        .accessibilityIdentifier("gameStatus")
     }
 
-    private var statusColor: Color {
-        switch viewModel.status {
-        case .steamReady, .ready, .launched, .repairedProgressed, .repairedLaunched:
-            return Color(red: 0.38, green: 0.83, blue: 0.58)
-        case .steamSetupRequired, .steamStarting, .steamSignIn, .steamSignInRequired, .launching, .diagnosing, .repairing, .retrying:
-            return Color(red: 0.98, green: 0.71, blue: 0.28)
-        case .running, .repairedRunning:
-            return Color(red: 0.36, green: 0.69, blue: 0.98)
-        case .error, .compatibilityProblem:
-            return Color(red: 0.98, green: 0.39, blue: 0.38)
+    private var hero: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                if let url = Bundle.main.url(forResource: "AwilineHero", withExtension: "png"), let image = NSImage(contentsOf: url) {
+                    HStack { Spacer(minLength: 0); Image(nsImage: image).resizable().scaledToFill().frame(width: geometry.size.width * 0.78, height: 310).clipped() }
+                }
+                LinearGradient(stops: [.init(color: AwilineTheme.background, location: 0), .init(color: AwilineTheme.background.opacity(0.96), location: 0.23), .init(color: AwilineTheme.background.opacity(0), location: 0.76)], startPoint: .leading, endPoint: .trailing)
+                VStack(alignment: .leading, spacing: 17) {
+                    Text("Windows-игры\nна вашем Mac")
+                        .font(.system(size: geometry.size.width < 750 ? 33 : 40, weight: .bold)).tracking(-1)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Устанавливайте и запускайте Windows-игры без сложной настройки")
+                        .font(.system(size: 14)).foregroundStyle(AwilineTheme.secondary).lineSpacing(4).frame(maxWidth: 340, alignment: .leading)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { primaryActions }
+                        VStack(alignment: .leading, spacing: 8) { primaryActions }
+                    }.padding(.top, 3)
+                }.padding(.leading, 3).frame(width: min(420, geometry.size.width * 0.63), alignment: .leading)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
+        }.frame(height: 310)
+            .overlay(alignment: .bottom) { Rectangle().fill(AwilineTheme.border).frame(height: 1) }
+    }
+
+    @ViewBuilder private var primaryActions: some View {
+        Button(action: viewModel.chooseGame) { Label("Установить игру", systemImage: "arrow.down.to.line") }
+            .buttonStyle(AwilineButtonStyle(primary: true)).disabled(viewModel.isBusy).accessibilityIdentifier("addGameButton")
+        Button { destination = .steam; viewModel.steamAction(start: true) } label: { Label("Открыть Steam", systemImage: "shippingbox.fill") }
+            .buttonStyle(AwilineButtonStyle()).disabled(viewModel.isBusy || viewModel.snapshot?.steam.installed != true)
+    }
+
+    private var library: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            HStack {
+                pageTitle("Игры", subtitle: "Ваша библиотека Windows-игр")
+                Spacer()
+                Button(action: viewModel.refresh) { Image(systemName: "arrow.clockwise") }.buttonStyle(AwilineButtonStyle()).disabled(viewModel.isRefreshing).help("Обновить библиотеку")
+                Button(action: viewModel.chooseGame) { Label("Добавить игру", systemImage: "plus") }.buttonStyle(AwilineButtonStyle(primary: true)).disabled(viewModel.isBusy)
+            }
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(AwilineTheme.secondary)
+                TextField("Найти игру", text: $search).textFieldStyle(.plain).font(.system(size: 13))
+                Text("\(viewModel.games.count) игр").font(.system(size: 12)).foregroundStyle(AwilineTheme.secondary)
+            }.padding(12).awilinePanel()
+            let filtered = viewModel.games.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+            if filtered.isEmpty { emptyState("Игры не найдены", subtitle: "Добавьте установленную игру или измените запрос.") }
+            else { gameGrid(filtered) }
         }
+    }
+
+    private func gameGrid(_ games: [GameEntry]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: compactCards ? 165 : 190, maximum: 290), spacing: 14)], alignment: .leading, spacing: 16) {
+            ForEach(games) { game in
+                GameCard(viewModel: viewModel, game: game) { viewModel.select(game); detailID = game.id; destination = .games }
+            }
+        }
+    }
+
+    private var steam: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            pageTitle("Steam", subtitle: "Windows-версия Steam в среде Awiline")
+            HStack(alignment: .top, spacing: 22) {
+                Image(systemName: "shippingbox.fill").font(.system(size: 42)).foregroundStyle(AwilineTheme.cyan)
+                    .frame(width: 84, height: 84).background(AwilineTheme.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 20))
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Windows Steam").font(.system(size: 23, weight: .semibold))
+                    StatusLabel(title: viewModel.snapshot?.steam.running == true ? "Запущен" : (viewModel.snapshot?.steam.installed == true ? "Установлен · не запущен" : "Не обнаружен"), color: viewModel.snapshot?.steam.running == true ? AwilineTheme.success : AwilineTheme.secondary)
+                    Text("Вход в аккаунт и установка игр выполняются в официальном окне Steam.")
+                        .font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button { viewModel.steamAction(start: true) } label: { Label(viewModel.snapshot?.steam.running == true ? "Открыть Steam" : "Запустить Steam", systemImage: "arrow.up.forward.app") }
+                            .buttonStyle(AwilineButtonStyle(primary: true)).disabled(viewModel.isBusy || viewModel.snapshot?.steam.installed != true)
+                        Button { viewModel.steamAction(start: false) } label: { Text("Завершить") }
+                            .buttonStyle(AwilineButtonStyle()).disabled(viewModel.isBusy || viewModel.snapshot?.steam.running != true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }.padding(24).frame(maxWidth: .infinity, alignment: .leading).awilinePanel()
+            if let state = viewModel.snapshot?.steam {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Управляемая среда").font(.headline)
+                    infoRow("Клиент Steam", value: state.version ?? "Версия не определена")
+                    infoRow("Папка среды", value: state.prefixPath)
+                    ForEach((state.components ?? [:]).keys.sorted(), id: \.self) { key in infoRow(key, value: state.components?[key] ?? "") }
+                    Button { viewModel.reveal(state.prefixPath) } label: { Label("Показать среду в Finder", systemImage: "folder") }.buttonStyle(AwilineButtonStyle())
+                }.padding(22).awilinePanel()
+            }
+        }
+    }
+
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            pageTitle("Настройки", subtitle: "Интерфейс, графика и диагностика Awiline")
+            VStack(alignment: .leading, spacing: 18) {
+                Label("Интерфейс", systemImage: "paintbrush").font(.headline)
+                Toggle("Компактные карточки игр", isOn: $compactCards)
+                Toggle("Сократить анимации интерфейса", isOn: $reduceAppMotion)
+            }.toggleStyle(.switch).font(.system(size: 13)).padding(22).awilinePanel()
+            VStack(alignment: .leading, spacing: 15) {
+                Label("Графика и окружения", systemImage: "display").font(.headline)
+                Text("Параметры Wine, DXVK и MoltenVK определяются сохранённым окружением каждой игры. Карточка игры показывает используемую среду; доступные версии компонентов указаны в разделе «Окружения».")
+                    .font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary).lineSpacing(4)
+                Button { destination = .environments } label: { Label("Открыть окружения", systemImage: "square.stack.3d.up") }.buttonStyle(AwilineButtonStyle())
+            }.padding(22).awilinePanel()
+            VStack(alignment: .leading, spacing: 16) {
+                Label("Диагностика", systemImage: "waveform.path.ecg").font(.headline)
+                Text("Отчёты запуска и результаты диагностики сохраняются локально.").font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary)
+                HStack {
+                    Button { if let root = viewModel.repositoryURL { viewModel.reveal(root.appendingPathComponent(".awiline-dev/product/runs").path) } } label: { Label("Отчёты запусков", systemImage: "folder") }.buttonStyle(AwilineButtonStyle())
+                    Button(action: viewModel.refresh) { Label("Обновить сведения", systemImage: "arrow.clockwise") }.buttonStyle(AwilineButtonStyle()).disabled(viewModel.isRefreshing)
+                }
+                if let warnings = viewModel.snapshot?.warnings, !warnings.isEmpty {
+                    ForEach(warnings, id: \.self) { Text($0).font(.caption).foregroundStyle(AwilineTheme.cyan) }
+                }
+            }.padding(22).awilinePanel()
+            HStack { BrandIcon(size: 35); Text("Awiline").font(.headline); Spacer(); Text("Экспериментальная версия · macOS / Apple Silicon").font(.caption).foregroundStyle(AwilineTheme.secondary) }
+        }
+    }
+
+    private func pageTitle(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title).font(.system(size: 29, weight: .bold)).tracking(-0.5)
+            Text(subtitle).font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary)
+        }
+    }
+    private func emptyState(_ title: String, subtitle: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: "gamecontroller").font(.system(size: 30)).foregroundStyle(AwilineTheme.secondary)
+            Text(title).font(.headline)
+            Text(subtitle).font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary).multilineTextAlignment(.center)
+        }.padding(36).frame(maxWidth: .infinity).awilinePanel()
+    }
+    private func infoRow(_ title: String, value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(title).foregroundStyle(AwilineTheme.secondary).frame(width: 130, alignment: .leading)
+            Text(value).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+        }.font(.system(size: 12))
+    }
+}
+
+struct GameCard: View {
+    @ObservedObject var viewModel: LibraryViewModel
+    let game: GameEntry
+    let showDetail: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: showDetail) {
+                VStack(alignment: .leading, spacing: 0) {
+                    GameArtwork(game: game).aspectRatio(1.72, contentMode: .fit).clipped()
+                    Text(game.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).padding(.horizontal, 12).padding(.top, 13)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("Подробнее: \(game.name)")
+            VStack(alignment: .leading, spacing: 13) {
+                StatusLabel(title: game.isAvailable ? ((viewModel.statuses[game.id] ?? game.historicalStatus)?.title ?? "Установлена") : game.unavailableMessage, color: game.isAvailable ? ((viewModel.statuses[game.id] ?? game.historicalStatus)?.color ?? AwilineTheme.secondary) : AwilineTheme.error)
+                if game.isAvailable {
+                    Button { viewModel.launch(game) } label: { Text("Играть").frame(maxWidth: .infinity) }
+                        .buttonStyle(AwilineButtonStyle(primary: true)).disabled(!viewModel.canLaunch(game))
+                } else {
+                    Button(action: showDetail) { Text("Подробнее").frame(maxWidth: .infinity) }.buttonStyle(AwilineButtonStyle())
+                }
+            }.padding(12)
+        }.background(AwilineTheme.surface.opacity(0.48)).clipShape(RoundedRectangle(cornerRadius: 13))
+            .overlay(RoundedRectangle(cornerRadius: 13).stroke(AwilineTheme.border))
     }
 }
