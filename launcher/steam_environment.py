@@ -105,7 +105,7 @@ def make_launch_view(prefix, game_id, executable, graphics=None):
             file_count += 1
             if file.is_symlink(): raise ValueError('Mutable game files contain host links')
             size = file.stat().st_size
-            if entry.is_file() and size > 64*1024**2 and file.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank'): continue
+            if entry.is_file() and size > 64*1024**2 and file.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank','.pck'): continue
             local_bytes += size
             if file_count > 4096 or local_bytes > 256*1024**2:
                 raise OSError('Local launch-view allocation exceeds safe aggregate budget')
@@ -135,7 +135,7 @@ def make_launch_view(prefix, game_id, executable, graphics=None):
             elif entry.is_file() and not entry.is_symlink():
                 if entry.stat().st_size <= 64 * 1024 ** 2 or entry.suffix.lower() in ('.exe','.dll'):
                     clone_small(entry, target)
-                elif entry.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank'):
+                elif entry.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank','.pck'):
                     target.symlink_to(entry)
                 else: raise OSError('Unknown large mutable file requires an explicit safe arrangement')
             else: raise ValueError('Unsupported game source entry')
