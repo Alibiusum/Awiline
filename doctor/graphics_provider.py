@@ -9,6 +9,7 @@ import subprocess
 
 from .models import Candidate, Outcome
 from . import graphics_dependencies
+from launcher.layout import Layout
 
 PROVIDER_ID = 'graphics:dxvk-macos-moltenvk'
 REQUIRED_OVERRIDES = 'd3d11=n;d3d10core=n'
@@ -47,6 +48,15 @@ def binary_architectures(path):
 
 
 def load(path, *, cache_root=None):
+    layout=Layout()
+    attested=None
+    if layout.packaged:
+        from launcher.setup import load_manifest
+        manifest=load_manifest(layout)
+        attested={(entry['path'],entry['sha256']) for entry in manifest['files']}
+        path=layout.bundle_path('Resources/graphics/graphics-provider.json')
+        if (str(path),sha256_file(path)) not in attested:
+            raise ValueError('Bundled graphics receipt is absent from final runtime attestation')
     path = Path(path)
     if path.is_symlink():
         raise ValueError('graphics provider manifest must not be a symlink')
@@ -58,7 +68,9 @@ def load(path, *, cache_root=None):
                 'dxvk_license_source', 'moltenvk_version', 'moltenvk_source', 'moltenvk_license',
                 'moltenvk_license_source', 'moltenvk_path',
                 'moltenvk_sha256', 'host_architectures', 'dxvk_files', 'dll_overrides'}
+    if not isinstance(data,dict):raise ValueError('Graphics provider manifest must be an object')
     acquired = 'acquisition' in data
+    if layout.packaged and acquired:raise ValueError('Bundled graphics provider must not request acquisition')
     if (set(data) != (required | {'acquisition'} if acquired else required)
             or data.get('schema_version') != 1 or data.get('provider_id') != PROVIDER_ID
             or not all(isinstance(data.get(k), str) and data[k] for k in
@@ -78,21 +90,29 @@ def load(path, *, cache_root=None):
         if cache_root is None:
             cache_root = Path.home() / 'Library/Application Support/Awiline/dependencies'
         base = graphics_dependencies.acquire(data, path, cache_root, binary_architectures)
+    def payload_path(value,digest):
+        if not layout.packaged:return base/value
+        if not isinstance(value,str):raise ValueError('Bundled graphics payload path must be relative')
+        payload=layout.bundle_path('Resources/graphics/'+value) if not Path(value).is_absolute() else None
+        if payload is None or not payload.is_relative_to(base):raise ValueError('Graphics payload escapes bundled resources')
+        if (str(payload),digest) not in attested:raise ValueError('Graphics payload is absent from final runtime attestation')
+        return payload
     files = {'x64': {}, 'x86': {}}
     for item in data['dxvk_files']:
         if (not isinstance(item, dict) or set(item) != {'path', 'name', 'architecture', 'sha256'}
                 or item['architecture'] not in files or item['name'] not in REQUIRED_DLLS['x64']
                 or item['name'] in files[item['architecture']]):
             raise ValueError('invalid DXVK payload entry')
-        files[item['architecture']][item['name']] = _payload(base / item['path'], item['sha256'], 'DXVK payload')
+        files[item['architecture']][item['name']] = _payload(payload_path(item['path'],item['sha256']), item['sha256'], 'DXVK payload')
     if any(set(files[arch]) != REQUIRED_DLLS[arch] for arch in files):
         raise ValueError('DXVK payload is incomplete')
-    library_path = Path(data['moltenvk_path'])
+    library_path = payload_path(data['moltenvk_path'],data['moltenvk_sha256']) if layout.packaged else Path(data['moltenvk_path'])
     if not library_path.is_absolute():
         library_path = base / library_path
     library = _payload(library_path, data['moltenvk_sha256'], 'MoltenVK artifact')
     try:
-        architectures = binary_architectures(library)
+        # Builder records architectures before the signed-final receipt is hashed.
+        architectures = set(data['host_architectures']) if layout.packaged else binary_architectures(library)
     except (OSError, subprocess.SubprocessError) as error:
         raise ValueError('cannot verify MoltenVK artifact architectures: ' + str(error)) from error
     if not {'x86_64', 'arm64'}.issubset(architectures):
@@ -204,12 +224,16 @@ def install(provider, prefix, executable, sandbox, *, baseline_wine_path):
     # Wine's build-root executable is a symlink into tools/wine; its containing
     # directory, not the symlink target directory, holds the builtin DLLs.
     build = wine_path.parent.resolve(strict=True)
+    layout=Layout()
+    if layout.packaged and build!=layout.runtime_root.resolve():
+        raise ValueError('Packaged graphics retry requires bundled Wine')
     replacements = []
     for architecture, windows, wine_arch in (('x64', 'system32', 'x86_64-windows'),
                                               ('x86', 'syswow64', 'i386-windows')):
         for name, source in current['dxvk_files_resolved'][architecture].items():
             destination = prefix / 'drive_c/windows' / windows / name
-            builtin = build / 'dlls' / name.removesuffix('.dll') / wine_arch / name
+            builtin = (build/'lib/wine'/wine_arch/name if layout.packaged
+                       else build/'dlls'/name.removesuffix('.dll')/wine_arch/name)
             if (destination.is_symlink() or builtin.is_symlink() or not destination.is_file()
                     or not builtin.is_file() or sha256_file(destination) != sha256_file(builtin)):
                 raise ValueError('graphics retry may replace only a verified Wine builtin: ' + name)

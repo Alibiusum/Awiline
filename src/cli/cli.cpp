@@ -335,6 +335,27 @@ int Doctor(CliContext& context, std::ostream& output, std::ostream& error)
     return healthy ? 0 : 1;
 }
 
+int ValidateStandaloneRuntime(CliContext& context, std::ostream& error)
+{
+    process::ProcessSpec spec{
+        context.paths.PythonExecutable(),
+        {"-I", "-B", (context.paths.CodeRoot() / "scripts/awiline-library.py").string(),
+         "--repository-root", context.paths.RepositoryRoot().string(), "runtime-check"},
+        runtime::BuildControlledHostEnvironment(),
+    };
+    (void)spec.environment.Set("AWILINE_DATA_ROOT", context.paths.RepositoryRoot().string());
+    spec.handleSigtermCancellation = true;
+    process::PosixProcessRunner fallback_runner;
+    auto& runner = context.processRunner != nullptr ? *context.processRunner : fallback_runner;
+    const auto result = runner.Run(spec);
+    if (!result.ok()) return ReportStatus(result.status(), error);
+    if (result.value().termination == process::ProcessTerminationKind::Exited && result.value().exitCode == 0)
+        return 0;
+    error << "Bundled runtime validation failed; no Wine operation was started.\n";
+    return result.value().termination == process::ProcessTerminationKind::Exited
+        ? result.value().exitCode : std::min(255, 128 + result.value().terminationSignal);
+}
+
 int RunDoctorCommand(
     const std::vector<std::string>& arguments,
     CliContext& context,
@@ -343,23 +364,27 @@ int RunDoctorCommand(
 {
     const bool product = arguments[0] == "launch";
     const std::filesystem::path script =
-        context.paths.RepositoryRoot() / "scripts" / (product ? "awiline-launch.py" : "awiline-doctor.py");
+        context.paths.CodeRoot() / "scripts" / (product ? "awiline-launch.py" : "awiline-doctor.py");
     std::error_code script_error;
     if (!std::filesystem::is_regular_file(script, script_error)) {
         return ReportStatus(
             core::Status{
                 core::ErrorCode::NotFound,
                 "Doctor subsystem is missing: '" + script.string()
-                    + "'. Restore scripts/awiline-doctor.py in the repository.",
+                    + "'. Restore the application resources or repository scripts.",
             },
             error);
     }
 
     process::ProcessSpec spec{
-        "/usr/bin/python3",
+        context.paths.PythonExecutable(),
         {"-B", script.string(), "--repository-root", context.paths.RepositoryRoot().string()},
         runtime::BuildControlledHostEnvironment(),
     };
+    if (context.paths.IsStandalone()) {
+        spec.arguments.insert(spec.arguments.begin(), "-I");
+        (void)spec.environment.Set("AWILINE_DATA_ROOT", context.paths.RepositoryRoot().string());
+    }
     if (product) {
         if (context.cliExecutable.empty()) {
             return ReportStatus(core::Status{core::ErrorCode::InvalidArgument,
@@ -403,7 +428,7 @@ int RunRegisteredProduct(
     // Explicit import/control and registered Steam games use the shared-session manager.
     // Ordinary registered bottles retain their existing native launch path.
     if (arguments.size() >= 4 && arguments[1] == "--bottle") {
-        const auto metadata = context.paths.RepositoryRoot() / ".awiline-dev/state/steam/games"
+        const auto metadata = context.paths.DevRoot() / "state/steam/games"
             / (arguments[2] + ".json");
         std::error_code steam_error;
         if (std::find(arguments.begin(), arguments.end(), "--register") != arguments.end()
@@ -552,6 +577,15 @@ int Run(
     if (arguments == std::vector<std::string>{"--version"}) {
         output << "Awiline " << kVersion << '\n';
         return 0;
+    }
+    const bool native_runtime_action = !arguments.empty()
+        && (arguments[0] == "run" || arguments[0] == "launch"
+            || arguments == std::vector<std::string>{"doctor"}
+            || (arguments.size() >= 2 && arguments[0] == "bottle" && arguments[1] == "create"));
+    if (context.paths.IsStandalone() && native_runtime_action) {
+        output.flush();
+        const int validation = ValidateStandaloneRuntime(context, error);
+        if (validation != 0) return validation;
     }
     if (arguments == std::vector<std::string>{"doctor"}) {
         return Doctor(context, output, error);

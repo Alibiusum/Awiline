@@ -119,6 +119,7 @@ struct ContentView: View {
     private var home: some View {
         VStack(alignment: .leading, spacing: 25) {
             hero
+            if let setup = viewModel.snapshot?.setup, setup.mode == "standalone" { standaloneSetup(setup) }
             HStack {
                 Text("Недавние игры").font(.system(size: 20, weight: .semibold))
                 Spacer()
@@ -135,6 +136,41 @@ struct ContentView: View {
                 Text("Wine · DXVK · MoltenVK").font(.system(size: 11)).foregroundStyle(AwilineTheme.secondary)
             }.padding(15).awilinePanel()
         }
+    }
+
+    private func standaloneSetup(_ setup: SetupSnapshot) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image(systemName: "gamecontroller.fill").font(.title2).foregroundStyle(AwilineTheme.cyan)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Find The Needle Demo").font(.system(size: 18, weight: .semibold))
+                    Text(setup.statusMessage).font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary)
+                }
+                Spacer()
+            }
+            Text("Проверенный профиль: Mac M2 · 16 ГБ · macOS 26.6.2 · сборка игры 26260645. Другие сборки требуют отдельной проверки.")
+                .font(.caption).foregroundStyle(AwilineTheme.secondary).fixedSize(horizontal: false, vertical: true)
+            if setup.game?.installed == true {
+                Text(setup.game?.verifiedBuild == true ? "Установлена проверенная сборка профиля" : "Установленная сборка ещё не проверена")
+                    .font(.caption).foregroundStyle(AwilineTheme.cyan)
+            }
+            if let message = viewModel.setupMessage {
+                Text(message).font(.system(size: 12)).foregroundStyle(AwilineTheme.secondary).textSelection(.enabled)
+            }
+            HStack {
+                Button(action: viewModel.performSetupAction) {
+                    Label(setup.status == "rosetta_required" ? "Установить Rosetta" : setup.actionTitle,
+                          systemImage: setup.primaryAction == "launch-verified-game" ? "play.fill" : "arrow.down.circle")
+                }.buttonStyle(AwilineButtonStyle(primary: true))
+                    .disabled(viewModel.isBusy || viewModel.isRefreshing || (setup.primaryAction == nil && setup.status != "rosetta_required"))
+                    .accessibilityIdentifier("standalonePrimaryAction")
+                Button(action: viewModel.refresh) { Label("Обновить", systemImage: "arrow.clockwise") }
+                    .buttonStyle(AwilineButtonStyle()).disabled(viewModel.isBusy || viewModel.isRefreshing)
+                if viewModel.isBusy {
+                    Button("Остановить", action: viewModel.cancel).buttonStyle(AwilineButtonStyle())
+                }
+            }
+        }.padding(22).frame(maxWidth: .infinity, alignment: .leading).awilinePanel()
     }
 
     private var hero: some View {
@@ -244,7 +280,7 @@ struct ContentView: View {
                 Label("Диагностика", systemImage: "waveform.path.ecg").font(.headline)
                 Text("Отчёты запуска и результаты диагностики сохраняются локально.").font(.system(size: 13)).foregroundStyle(AwilineTheme.secondary)
                 HStack {
-                    Button { if let root = viewModel.repositoryURL { viewModel.reveal(root.appendingPathComponent(".awiline-dev/product/runs").path) } } label: { Label("Отчёты запусков", systemImage: "folder") }.buttonStyle(AwilineButtonStyle())
+                    Button { if let root = viewModel.reportURL { viewModel.reveal(root.path) } } label: { Label("Отчёты запусков", systemImage: "folder") }.buttonStyle(AwilineButtonStyle())
                     Button(action: viewModel.refresh) { Label("Обновить сведения", systemImage: "arrow.clockwise") }.buttonStyle(AwilineButtonStyle()).disabled(viewModel.isRefreshing)
                 }
                 if let warnings = viewModel.snapshot?.warnings, !warnings.isEmpty {

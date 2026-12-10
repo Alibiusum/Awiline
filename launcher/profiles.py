@@ -1,4 +1,5 @@
 """Code-owned, data-only profiles. A match is permission to check, not success."""
+from launcher.layout import Layout, dev_root, code_root
 import base64
 from datetime import datetime, timezone
 import hashlib
@@ -177,7 +178,12 @@ def tree_identity(folder, *, runtime=False, max_bytes=None, deadline=None):
 def runtime_identity(root, identifier):
     if identifier != RUNTIME_ID:
         raise ValueError('unsupported profile runtime ID')
-    build = Path(root).resolve() / '.awiline-dev/build' / identifier
+    layout = Layout(root)
+    if layout.packaged:
+        from .setup import load_manifest
+        load_manifest(layout)
+        return {'id': identifier, 'tree_sha256': hashlib.sha256((layout.contents/'Resources/runtime-manifest.json').read_bytes()).hexdigest()}
+    build = dev_root(Path(root).resolve()) / 'build' / identifier
     from doctor.benchmark import runtime_dependencies
     deadline = time.monotonic() + 60
     digest = tree_identity(build, runtime=True, deadline=deadline)
@@ -223,7 +229,7 @@ def copy_profile(profile):
 
 
 def matches_run(profile, root, folder, executable, arguments, runtime):
-    expected = Path(root).resolve() / '.awiline-dev/build' / RUNTIME_ID / 'wine'
+    expected = Layout(root).runtime_root / 'wine'
     if Path(runtime.get('wine_path', '')).resolve() != expected.resolve():
         return False
     catalog = {'schema_version': 1, 'revision': 'guard', 'profiles': [profile]}

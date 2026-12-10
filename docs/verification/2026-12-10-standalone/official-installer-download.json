@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import sys;sys.path.insert(0,sys.argv[1]);from launcher.setup import download_installer;p=download_installer(sys.argv[2]);print(p)",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Official Installer"
+  ],
+  "exit_code": 0,
+  "stdout": "/Users/alibi/Library/Caches/Awiline Standalone Validation/Official Installer/SteamSetup.exe\n",
+  "stderr": "",
+  "executed_installer": false,
+  "receipt": {
+    "source": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
+    "sha256": "7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb",
+    "size": 2380800
+  }
+}

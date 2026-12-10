@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 from .legacy import engine
+from launcher.layout import Layout
 
 DEFAULT_POLICY = json.loads(Path(__file__).with_name('catalog.json').read_text())['policy']
 
@@ -25,6 +26,16 @@ def load_catalog(path):
     allowed = {'schema_version', 'default_runtime', 'runtimes', 'providers_root', 'graphics_catalog', 'capture_tool', 'policy', 'freeze_dependencies', 'managed_provider', 'graphics_provider'}
     if set(data) - allowed:
         raise ValueError('unsupported catalog fields')
+    layout = Layout()
+    if layout.packaged:
+        from launcher.setup import load_manifest
+        load_manifest(layout)
+        data['runtimes'] = [dict(next(r for r in data['runtimes'] if r['id']=='wine-11.0-rosetta'),build=str(layout.runtime_root))]
+        for key in ('providers_root','graphics_catalog','managed_provider'):
+            data.pop(key,None)
+        data['graphics_provider'] = str(layout.contents/'Resources/graphics/graphics-provider.json')
+        data['freeze_dependencies'] = []
+        data['capture_tool'] = str(layout.contents/'Helpers/doctor-capture-window')
     ids = []
     for runtime in data['runtimes']:
         if not re.fullmatch(r'[A-Za-z0-9_.-]+', runtime['id']):
@@ -120,6 +131,12 @@ def runtime_manifests(catalog, probe_prefix):
 
 
 def runtime_record(manifest):
+    layout = Layout()
+    if layout.packaged:
+        from launcher.setup import load_manifest
+        load_manifest(layout)
+        return {**manifest.serializable(), 'wine_sha256': engine(1).sha256_file(manifest.wine_path),
+                'config_sha256': engine(1).sha256_file(layout.contents/'Resources/runtime-manifest.json')}
     v1 = engine(1)
     return {**manifest.serializable(), 'wine_sha256': v1.sha256_file(manifest.wine_path),
             'config_sha256': v1.sha256_file(manifest.wine_path.parent / 'config.log')}

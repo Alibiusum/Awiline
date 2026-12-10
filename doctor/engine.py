@@ -1,4 +1,5 @@
 """One orchestration path around v0 capabilities, v1 execution and v2 capture."""
+from launcher.layout import Layout, dev_root, code_root
 import base64
 from datetime import datetime, timezone
 import hashlib
@@ -29,7 +30,7 @@ def infer_source(executable, source, bottle, root):
     if bottle:
         if Path(bottle).name != bottle or bottle in ('.', '..'):
             raise ValueError('invalid bottle id')
-        source = root / '.awiline-dev/state/bottles' / bottle / 'prefix'
+        source = dev_root(root) / 'state/bottles' / bottle / 'prefix'
     if source:
         source = Path(source).resolve(strict=True)
     else:
@@ -345,7 +346,7 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
     result = ExperimentResult()
     write_report(output, result)
     try:
-        catalog = load_catalog(catalog_path or root / 'doctor/catalog.json')
+        catalog = load_catalog(catalog_path or code_root(root) / 'doctor/catalog.json')
         policy = catalog['policy']
         timeout = policy['timeout_seconds'] if timeout is None else timeout
         if not isinstance(timeout, (int, float)) or not 0 < timeout <= 120:
@@ -574,8 +575,11 @@ def run_program(executable, *, repository_root, output, source_prefix=None, bott
 
 
 def code_identity(root):
+    packaged = Layout(root).packaged
+    root = code_root(root)
     files = list((root / 'doctor').glob('*.py')) + [root / 'scripts' / name for name in (
         'awiline-doctor.py', 'awiline-doctor-v0.py', 'awiline-doctor-v1.py', 'awiline-doctor-v2.py',
-        'awiline_doctor_graphics.py', 'doctor-capture-window.swift')]
+        'awiline_doctor_graphics.py')]
+    if not packaged: files.append(root/'scripts/doctor-capture-window.swift')
     files += [p for p in (root / 'launcher/profiles.py', root / 'launcher/builtin-profiles.json') if p.is_file()]
     return {str(p.relative_to(root)): legacy(1).sha256_file(p) for p in files}

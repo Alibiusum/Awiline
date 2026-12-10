@@ -16,6 +16,8 @@ final class LibraryViewModel: ObservableObject {
     @Published var presentedError: String?
     @Published private(set) var catalogError: String?
     @Published private(set) var lastDiagnostic = ""
+    @Published private(set) var setupMessage: String?
+    private var setupPoll: DispatchWorkItem?
 
     private let store: GameStore
     private let cli: AwilineCLI
@@ -37,13 +39,17 @@ final class LibraryViewModel: ObservableObject {
         games.filter { $0.lastPlayed != nil }.sorted { ($0.lastPlayed ?? "") > ($1.lastPlayed ?? "") }
     }
     var repositoryURL: URL? { inventoryCLI.repositoryRoot }
+    var reportURL: URL? { inventoryCLI.reportRoot }
+    var isStandalone: Bool { inventoryCLI.isStandalone }
 
     func status(for game: GameEntry) -> LaunchStatus { statuses[game.id] ?? game.historicalStatus ?? .ready }
     func canLaunch(_ game: GameEntry) -> Bool { game.isAvailable && !isBusy }
     func select(_ game: GameEntry) { selectedID = game.id; try? store.save(game) }
 
     func refresh() {
-        guard !isRefreshing else { return }
+        guard !isRefreshing, !isBusy else { return }
+        setupPoll?.cancel()
+        setupPoll = nil
         isRefreshing = true
         inventoryCLI.service("snapshot") { [weak self] result in
             guard let self else { return }
@@ -59,9 +65,57 @@ final class LibraryViewModel: ObservableObject {
                 try self.store.saveLibrary(self.games)
                 if self.selectedID == nil { self.selectedID = self.games.first?.id }
                 self.catalogError = nil
+                self.scheduleSetupRefresh()
             } catch {
                 self.catalogError = "Не удалось обновить библиотеку: \(error.localizedDescription)"
             }
+        }
+    }
+
+    private func scheduleSetupRefresh() {
+        guard !isBusy, snapshot?.setup?.shouldPoll == true else { return }
+        let poll = DispatchWorkItem { [weak self] in self?.refresh() }
+        setupPoll = poll
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: poll)
+    }
+
+    func performSetupAction() {
+        guard !isBusy, !isRefreshing, let setup = snapshot?.setup else { return }
+        if setup.status == "rosetta_required" {
+            guard let helper = inventoryCLI.rosettaHelperURL,
+                  FileManager.default.fileExists(atPath: helper.path) else {
+                presentedError = "Помощник установки Rosetta отсутствует. Установите Awiline заново."
+                return
+            }
+            NSWorkspace.shared.openApplication(at: helper, configuration: .init()) { [weak self] _, error in
+                Task { @MainActor in
+                    if let error { self?.presentedError = "Не удалось открыть установку Rosetta: \(error.localizedDescription)" }
+                    else { self?.setupMessage = "Завершите установку Rosetta в окне macOS, затем обновите сведения." }
+                }
+            }
+            return
+        }
+        guard let action = setup.primaryAction else { return }
+        setupPoll?.cancel()
+        setupPoll = nil
+        setupMessage = nil
+        operation = action == "launch-verified-game" ? "Запуск демоверсии…" : "Подготовка в Steam…"
+        cli.service(action, onProgress: { [weak self] status in
+            self?.operation = status.title
+        }) { [weak self] result in
+            guard let self else { return }
+            self.operation = nil
+            switch result {
+            case .success(let response):
+                self.setupMessage = response.productMessage
+                if ![0, 22, 23, 130].contains(response.exitCode) {
+                    self.presentedError = response.productMessage ?? "Не удалось завершить действие. \(response.diagnosticOutput)"
+                } else if [22, 23].contains(response.exitCode), self.setupMessage == nil {
+                    self.setupMessage = "Завершите вход или установку в официальном окне Steam и продолжите."
+                }
+            case .failure(let error): self.presentedError = error.localizedDescription
+            }
+            self.refresh()
         }
     }
 
