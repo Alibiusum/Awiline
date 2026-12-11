@@ -276,4 +276,16 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(code,130)
         self.assertEqual(json.loads(out.getvalue())['status'],'cancelled')
 
+    def test_cef_restart_preserves_client_and_reused_processes(self):
+        from launcher.steam_environment import SteamEnvironment
+        steam=SteamEnvironment(self.data)
+        helper={'command':'steamwebhelper.exe','started':'original'}
+        client={'command':'steam.exe','started':'original'}
+        observed={101:helper,102:helper,103:client}
+        current={101:helper,102:{**helper,'started':'replacement'},103:client}
+        with patch.object(steam,'processes',side_effect=[observed,current]),patch('launcher.steam_environment.os.kill') as kill:
+            steam._restart_webhelpers()
+        self.assertEqual(kill.call_count,1)
+        self.assertEqual(kill.call_args.args[0],101)
+
 if __name__=='__main__':unittest.main()

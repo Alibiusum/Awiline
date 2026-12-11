@@ -354,11 +354,25 @@ class SteamEnvironment:
             verified = block.rfind('Verification complete') > max(block.rfind('Downloading update...'), -1)
             current = sha256(helper) if verified and helper.is_file() else None
             if current and current == last_hash and stable is not None and time.monotonic() - stable >= .5:
-                prepare_wrapper(helper, wrapper, receipt, verified=True); break
+                changed = sha256(helper) != sha256(wrapper)
+                prepare_wrapper(helper, wrapper, receipt, verified=True)
+                if self.layout.packaged and changed: self._restart_webhelpers()
+                break
             if current != last_hash: stable = time.monotonic(); last_hash = current
             time.sleep(.1)
         else: return {'status':'steam_startup_failed', 'reason':'Official update/verification did not settle'}
         return None
+
+    def _restart_webhelpers(self):
+        # Valve may already have loaded CEF before its verified file is wrapped.
+        # Restart only helpers whose identity and managed-directory ownership persist.
+        observed = {pid:value for pid,value in self.processes().items()
+                    if 'steamwebhelper' in value.get('command','').lower()}
+        current = self.processes() if observed else {}
+        for pid, identity in observed.items():
+            if current.get(pid) == identity:
+                try: os.kill(pid, signal.SIGTERM)
+                except ProcessLookupError: pass
 
     def ensure_ready(self, api, emit, timeout=120):
         missing = self.setup_missing()

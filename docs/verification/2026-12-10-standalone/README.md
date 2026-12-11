@@ -116,3 +116,43 @@ The app uses explicit local ad-hoc signing and is not notarized. Hardened-runtim
 distribution validation, Developer ID signing, notarization/stapling and a
 separate clean Mac test remain required before public release. Gatekeeper, SIP,
 library validation and other global security mechanisms were not disabled.
+
+
+## Follow-up — 11 December 2026
+
+The relocated native GUI opened successfully. Its first-run action created the
+managed prefix and acquired the official Steam installer. Steam is now installed
+in the managed prefix. Its bootstrap log records `Verification complete` and
+installed client version `1794536281`. Awiline verified the updated client and
+created its wrapper receipt, then the GUI's Install Demo action returned the
+instruction to confirm installation in official Steam. AppID 5165210 has no
+installed appmanifest yet. Login, game download, render/input and second launch
+remain pending normal user interaction in Windows Steam. Computer-use could
+control Awiline, but could not capture the Windows Steam surface; its client
+connection log also recorded reconnect attempts before login.
+
+Cancellation of an earlier installer attempt exposed a stale progress marker and
+KeyboardInterrupt traceback. Commit 8bb8b7a clears pending progress in finally,
+returns a finished cancelled event (130), and uses a working directory inside C:.
+26 setup tests passed. This change is committed in source; the existing local
+validation archive has not yet been rebuilt with it.
+
+
+### Steam black-window investigation
+
+The user observed a black Steam surface. The managed CEF log showed ANGLE/D3D11
+context creation failures. Its running webhelper lacked the already-receipted
+wrapper flags; the wrapper file on disk was installed only after Steam had loaded
+CEF. Restarting all Steam alone allowed Valve verification to restore its helper
+again. After fresh verification, reinstalling the receipted wrapper and restarting
+only revalidated, managed-prefix-owned webhelpers produced a running helper with
+`--disable-gpu --single-process`. Its new log reached the login window load and
+had no new EGL context creation error. Visual confirmation remains pending;
+auth-session transport failures are still reported separately.
+
+Source now automatically restarts only owned CEF helpers after changing the
+verified helper to its wrapper, preserving the Steam process and rejecting PID
+identity changes. 27 focused setup tests passed, including helper ownership/PID
+reuse. Existing local archive/running app have not yet been rebuilt with this
+source change. No login, credentials, game files, or old development prefix were
+modified in this investigation.
