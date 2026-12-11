@@ -242,15 +242,17 @@ def prepare_steam(root,emit):
     if not steam.steam.is_file():
         emit('steam_installing')
         installer=download_installer(steam.state/'downloads')
-        record_progress(steam,'steam_installing')
         local=steam.prefix/'drive_c/SteamSetup.exe'
         from .steam_environment import clone_small
         if not local.exists(): clone_small(installer,local)
         elif sha256(local)!=sha256(installer): raise ValueError('Installer identity changed')
-        result=subprocess.run([str(steam.runtime/'wine'),'C:\\SteamSetup.exe','/D=C:\\Steam'],
-                              env=steam.environment(),cwd=steam.state,stdin=subprocess.DEVNULL,
-                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=600)
-        (steam.state/'setup-progress.json').unlink(missing_ok=True)
+        record_progress(steam,'steam_installing')
+        try:
+            result=subprocess.run([str(steam.runtime/'wine'),'C:\\SteamSetup.exe','/D=C:\\Steam'],
+                                  env=steam.environment(),cwd=steam.prefix/'drive_c',stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=600)
+        finally:
+            (steam.state/'setup-progress.json').unlink(missing_ok=True)
         if result.returncode: return {'status':'error','message':'Установщик Steam завершился с ошибкой.'}
         if not steam.steam.is_file(): return {'status':'steam_not_installed','message':'Завершите обычную установку Steam в C:\\Steam.'}
     failure=steam.start_client(emit)

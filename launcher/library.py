@@ -611,6 +611,9 @@ def main(argv=None):
         return {'ready':0,'game_installing':0,'steam_installing':0,'steam_ready':0,'steam_stopped':0,'launched':0,'repaired_launched':0,
                 'cancelled':130,'compatibility_problem':20,'steam_setup_required':22,
                 'steam_sign_in_required':22,'steam_startup_failed':22}.get(result.get('status'),21)
+    except KeyboardInterrupt:
+        output({'event':'finished','status':'cancelled','message':'Действие отменено.'})
+        return 130
     except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as error:
         output({'event':'finished','status':'internal_failure','reason':str(error)})
         return 21

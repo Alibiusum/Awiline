@@ -254,4 +254,26 @@ class SetupTests(unittest.TestCase):
             boot.return_value.steam=self.data/'absent.exe'
             with self.assertRaises(OSError): m.prepare_steam(self.data,lambda phase:None)
 
+    def test_installer_cancel_clears_pending_progress(self):
+        m=self.module()
+        installer=self.data/'installer.exe';installer.write_bytes(b'MZfixture')
+        with patch.object(m,'bootstrap') as boot,patch.object(m,'download_installer',return_value=installer),patch.object(m.subprocess,'run',side_effect=KeyboardInterrupt):
+            steam=boot.return_value;steam.state=self.data/'state';steam.state.mkdir()
+            steam.prefix=self.data/'prefix';(steam.prefix/'drive_c').mkdir(parents=True)
+            (steam.prefix/'drive_c/SteamSetup.exe').write_bytes(b'MZfixture')
+            steam.steam=steam.prefix/'drive_c/Steam/steam.exe'
+            steam.runtime=self.contents/'Frameworks/Wine'
+            with self.assertRaises(KeyboardInterrupt):m.prepare_steam(self.data,lambda phase:None)
+            self.assertFalse((steam.state/'setup-progress.json').exists())
+
+    def test_setup_cli_cancellation_is_a_finished_event(self):
+        import io
+        from contextlib import redirect_stdout
+        from launcher.library import main
+        m=self.module();out=io.StringIO()
+        with patch.object(m,'prepare_steam',side_effect=KeyboardInterrupt),redirect_stdout(out):
+            code=main(['--repository-root',str(self.data),'prepare-steam'])
+        self.assertEqual(code,130)
+        self.assertEqual(json.loads(out.getvalue())['status'],'cancelled')
+
 if __name__=='__main__':unittest.main()
