@@ -301,6 +301,8 @@ def launch_verified_game(root,emit):
                     config=user/'AppData/Roaming/Godot/app_userdata/Haystack Incremental/settings.cfg'
                     if config.resolve().is_relative_to(steam.prefix.resolve()):
                         write_demo_profile(config,BUILD_ID)
-    result=launch_registered(root,GAME_ID,executable,output,(),emit)
+    # The settings file is read after Godot selects its initial rendering driver.
+    arguments=('--rendering-driver','vulkan') if game.get('build_id')==BUILD_ID else ()
+    result=launch_registered(root,GAME_ID,executable,output,arguments,emit)
     write_metadata(output/'result.json',result)
     return {**result,'report':str(output/'result.json')}

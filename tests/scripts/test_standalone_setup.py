@@ -288,4 +288,12 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(kill.call_count,1)
         self.assertEqual(kill.call_args.args[0],101)
 
+    def test_known_demo_build_explicitly_selects_vulkan_at_engine_start(self):
+        m=self.module()
+        for build,expected in ((m.BUILD_ID,('--rendering-driver','vulkan')),('unknown',())):
+            with patch.object(m,'bootstrap') as boot,patch.object(m,'installed_demo',return_value={'source_executable':str(self.data/'game.exe'),'build_id':build}),patch('launcher.steam_environment.register_game'),patch('launcher.steam_environment.launch_registered',return_value={'status':'cancelled'}) as launch:
+                boot.return_value.prefix=self.data/'prefix'
+                m.launch_verified_game(self.data,lambda phase:None)
+                self.assertEqual(launch.call_args.args[4],expected)
+
 if __name__=='__main__':unittest.main()
