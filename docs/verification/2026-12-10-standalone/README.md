@@ -1,7 +1,7 @@
 # Standalone validation — 10 December 2026
 
 Status: **local runtime, GUI, official Steam setup, game launch and normal exit passed**.
-The updated app also launched the game with its Play button; second-session visual confirmation is pending.
+The user also confirmed the updated app’s second Play-button launch works visually.
 This is a fresh-state test on the development Mac, not a separate clean Mac test
 or a public distribution approval.
 
@@ -180,7 +180,7 @@ The old GUI was quit normally, the new dist/standalone/Awiline.app opened, and
 its primary Play button was clicked using computer-use. Its recorded command
 contains --rendering-driver vulkan. The second session reached 45 seconds with
 zero observed Steam/auth/exception failures. Evidence: game-second-launch.json
-and game-second-health.json. Second-session visual confirmation is pending.
+and game-second-health.json. The user confirmed the second session opens and works normally.
 28 setup tests and 29 SteamEnvironment tests passed during the related fixes.
 
 The updated full build completed successfully with 163 native files and 4733
