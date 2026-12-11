@@ -1,6 +1,7 @@
 # Standalone validation — 10 December 2026
 
-Status: **local standalone runtime passed; GUI, Steam and game acceptance pending**.
+Status: **local runtime, GUI, official Steam setup, game launch and normal exit passed**.
+The updated app also launched the game with its Play button; second-session visual confirmation is pending.
 This is a fresh-state test on the development Mac, not a separate clean Mac test
 or a public distribution approval.
 
@@ -156,3 +157,42 @@ identity changes. 27 focused setup tests passed, including helper ownership/PID
 reuse. Existing local archive/running app have not yet been rebuilt with this
 source change. No login, credentials, game files, or old development prefix were
 modified in this investigation.
+
+
+## Final local integration — 11 December 2026
+
+The user completed login in the new managed Windows Steam and acquired demo
+build 26260645 from Steam (AppID 5165210). The user confirmed the game works,
+then exited normally. First successful run returned exit 0, session_reached_running
+true and zero observed Steam-init, auth-ticket or unhandled-exception failures;
+Steam stayed alive. Evidence: game-first-success.json.
+
+The first attempt exposed Godot selecting D3D12 before reading the game's settings
+file, failing compute-pipeline creation with 0x80004005. Commit af3143b adds the
+engine-start arguments --rendering-driver vulkan for only the known demo build.
+The Vulkan launch identified Apple M2 and remained running. Godot version:
+4.7.2.stable.custom_build.3ea155ec3; Vulkan 1.2.357. The existing separate-rendering
+thread experimental warning remains; the earlier A/B results did not justify
+changing that setting.
+
+A rebuilt app incorporates the cancellation, CEF restart and Vulkan corrections.
+The old GUI was quit normally, the new dist/standalone/Awiline.app opened, and
+its primary Play button was clicked using computer-use. Its recorded command
+contains --rendering-driver vulkan. The second session reached 45 seconds with
+zero observed Steam/auth/exception failures. Evidence: game-second-launch.json
+and game-second-health.json. Second-session visual confirmation is pending.
+28 setup tests and 29 SteamEnvironment tests passed during the related fixes.
+
+The updated full build completed successfully with 163 native files and 4733
+inventory entries; embedded runtime-check and strict signatures passed. The new
+ZIP was extracted and tested again (archive-validation-final.json). It supersedes
+the earlier archive checksums above: 553583901 bytes, SHA-256
+`d614ac7d3182a17b591c4290728d7f2493c18be579db76c6acfde1c93b84084a`.
+Earlier statements about unreconstructed source fixes describe intermediate
+stages; all three runtime corrections are now in the updated app and archive.
+
+The original checkout's four prior modified/untracked entries remain unchanged.
+No original prefix/account/save was copied. New Steam login/game/save data belong
+to the managed Application Support/Awiline prefix and are preserved. Public
+Developer ID signing/notarization and a separate physical clean Mac remain
+unverified; this artifact remains explicitly local-validation.
