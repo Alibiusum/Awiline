@@ -166,3 +166,39 @@ def prepare_wrapper(helper: Path, wrapper: Path, receipt: Path, verified: bool) 
     changes.append((helper, files[0], (files[1][0], files[0][1])))
     _apply(changes)
     return result
+
+
+QUIT_HOOK_NAME = 'awiline-steam-quit-hook.dll'
+
+
+def prepare_quit_hook(helper: Path, wrapper: Path, receipt: Path) -> bool:
+    """Install only the Awiline-owned DLL, with its own upgrade/rollback receipt."""
+    helper, wrapper, receipt = map(Path, (helper, wrapper, receipt))
+    source_path = wrapper.with_name(QUIT_HOOK_NAME)
+    source = _read(source_path, optional=True)
+    if source is None: return False  # Compatibility with pre-hook developer builds.
+    destination = helper.with_name(QUIT_HOOK_NAME)
+    ledger = receipt.with_name('webhelper-hook.json')
+    if os.path.abspath(source_path) == os.path.abspath(destination):
+        raise ValueError('Quit hook source and destination must be distinct')
+    current, saved = _read(destination, optional=True), _read(ledger, optional=True)
+    previous = None
+    if saved is not None:
+        try:
+            previous = json.loads(saved[0])
+            if (not isinstance(previous, dict) or set(previous) != {'schema_version','sha256'}
+                    or previous['schema_version'] != 1 or not isinstance(previous['sha256'],str)
+                    or not HASH.fullmatch(previous['sha256'])): raise ValueError()
+        except (ValueError,TypeError,UnicodeError):
+            raise ValueError('Invalid quit hook ownership receipt') from None
+    checksum = _hash(source)
+    if current is not None and _hash(current) != checksum:
+        if previous is None or _hash(current) != previous['sha256']:
+            raise ValueError('Refusing to replace an unowned quit hook DLL')
+    metadata = {'schema_version':1, 'sha256':checksum}
+    changes = []
+    if current != source: changes.append((destination,current,source))
+    if metadata != previous:
+        changes.append((ledger,saved,((json.dumps(metadata,indent=2)+'\n').encode('utf-8'),0o600)))
+    _apply(changes)
+    return bool(changes)

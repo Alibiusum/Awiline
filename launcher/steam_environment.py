@@ -339,7 +339,7 @@ class SteamEnvironment:
         return None
 
     def _verify_client_update(self, offset):
-        from .steam_webhelper import prepare_wrapper
+        from .steam_webhelper import prepare_wrapper, prepare_quit_hook
         wrapper = Path(self.config.get('wrapper', self.state/'support/steamwebhelper-wrapper.exe'))
         helper = self.steam.parent/'bin/cef/cef.win64/steamwebhelper.exe'
         receipt = self.state/'webhelper.json'
@@ -356,7 +356,8 @@ class SteamEnvironment:
             if current and current == last_hash and stable is not None and time.monotonic() - stable >= .5:
                 changed = sha256(helper) != sha256(wrapper)
                 prepare_wrapper(helper, wrapper, receipt, verified=True)
-                if self.layout.packaged and changed: self._restart_webhelpers()
+                hook_changed = prepare_quit_hook(helper, wrapper, receipt)
+                if self.layout.packaged and (changed or hook_changed): self._restart_webhelpers()
                 break
             if current != last_hash: stable = time.monotonic(); last_hash = current
             time.sleep(.1)

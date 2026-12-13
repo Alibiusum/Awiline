@@ -277,6 +277,28 @@ def assemble(args):
         for source,relative in ((args.gui,'MacOS/Awiline'),(args.native_helper,'Helpers/awiline'),
             (args.window_probe,'Helpers/doctor-window-probe'),(args.capture_helper,'Helpers/doctor-capture-window')):
             shutil.copy2(source,contents/relative);(contents/relative).chmod(0o755)
+        if getattr(args,'steam_wrapper',None):
+            binary=Path(args.steam_wrapper)
+            if binary.is_symlink() or not binary.is_file():raise ValueError('Steam wrapper must be a regular build artifact')
+            hook=binary.with_name('awiline-steam-quit-hook.dll')
+            if hook.is_symlink() or not hook.is_file():raise ValueError('Rebuilt Steam wrapper requires its quit hook DLL')
+            if args.steam_wrapper_target!='x86_64-w64-mingw32' or not args.steam_wrapper_compiler_version:
+                raise ValueError('Wrapper compiler version and x86_64 target receipt required')
+            shutil.copy2(binary,contents/'Resources/support/steamwebhelper-wrapper.exe')
+            shutil.copy2(hook,contents/'Resources/support/awiline-steam-quit-hook.dll')
+            sources=contents/'Resources/sources/awiline-steam-helpers';sources.mkdir(parents=True,exist_ok=True)
+            for name in ('steam_webhelper.c','steam_quit_hook.c','STEAM_WEBHELPER_LICENSE'):
+                shutil.copy2(repository/'launcher/windows'/name,sources/name)
+            (sources/'webhelper-build.json').write_text(json.dumps({
+                'source':'steam_webhelper.c','source_sha256':digest(sources/'steam_webhelper.c'),
+                'binary_sha256':digest(contents/'Resources/support/steamwebhelper-wrapper.exe'),
+                'hook_source_sha256':digest(sources/'steam_quit_hook.c'),
+                'hook_binary_sha256':digest(contents/'Resources/support/awiline-steam-quit-hook.dll'),
+                'license':'MIT','target':args.steam_wrapper_target,'compiler_version':args.steam_wrapper_compiler_version,
+                'flags':['-Wall','-Wextra','-Werror','-O2','-municode','-lshell32','-luser32'],
+                'hook_flags':['-Wall','-Wextra','-Werror','-O2','-shared','-luser32'],
+                'behavior':'Targeted WM_ENDSESSION observation; graceful Steam IPC shutdown on Dock Quit'
+            },indent=2)+'\n')
         for package in ('launcher','doctor'):
             for source in (repository/package).rglob('*'):
                 if source.is_file() and not source.is_symlink() and (source.suffix in ('.py','.json') or 'licenses' in source.parts) and '__pycache__' not in source.parts:
@@ -345,6 +367,9 @@ def assemble(args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('dependencies','app','native-helper','gui','window-probe','capture-helper','rosetta-executable'):parser.add_argument('--'+name,required=True)
+    parser.add_argument('--steam-wrapper-compiler-version')
+    parser.add_argument('--steam-wrapper-target')
+    parser.add_argument('--steam-wrapper',help='Rebuilt Awiline-owned Windows CEF wrapper')
     parser.add_argument('--input-cache',help='Verified upstream Python archive/wheel cache; default sibling downloads directory')
     signing=parser.add_mutually_exclusive_group(required=True);signing.add_argument('--local-validation',action='store_true');signing.add_argument('--signing-identity')
     args=parser.parse_args()

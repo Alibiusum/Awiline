@@ -1,0 +1,11 @@
+{
+  "user_confirmation": "не появилось",
+  "time_utc": "2026-12-13T16:12:58.988877+00:00",
+  "remaining_steam_processes": [],
+  "bundled_hook_sha256": "f065e185bdba8d5133b458054538c75c80507e07b6ec31974c22197cf5f68f34",
+  "installed_hook_sha256": "f065e185bdba8d5133b458054538c75c80507e07b6ec31974c22197cf5f68f34",
+  "hook_matches": true,
+  "traced_dock_quit_cycles": 2,
+  "earlier_recurrence_root_cause": "unresolved",
+  "distribution_archive": "withheld pending further confidence"
+}

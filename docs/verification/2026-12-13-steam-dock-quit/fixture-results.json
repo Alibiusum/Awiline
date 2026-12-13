@@ -1,0 +1,14 @@
+[
+  {
+    "case": "before",
+    "exit_code": 40,
+    "stdout": "FAIL case 0 exit 0 stopped 0\n",
+    "stderr_tail": "357, as requested by app, with the following 3 Vulkan extensions enabled:\n\tVK_KHR_external_memory_capabilities v1\n\tVK_KHR_external_semaphore_capabilities v1\n\tVK_KHR_get_physical_device_properties2 v2\n"
+  },
+  {
+    "case": "after",
+    "exit_code": 0,
+    "stdout": "PASS case 0: Dock end-session requests client shutdown\nPASS case 1: crash preserves client and exit code\nPASS case 2: worker exit preserves client\nPASS case 3: wrong client identity is rejected\nPASS case 4: planned clean helper restart preserves client\n",
+    "stderr_tail": "357, as requested by app, with the following 3 Vulkan extensions enabled:\n\tVK_KHR_external_memory_capabilities v1\n\tVK_KHR_external_semaphore_capabilities v1\n\tVK_KHR_get_physical_device_properties2 v2\n"
+  }
+]
