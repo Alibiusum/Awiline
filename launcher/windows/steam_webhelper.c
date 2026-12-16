@@ -80,10 +80,10 @@ static void graceful_steam_exit(HANDLE original, const wchar_t *steam)
 {
     quit_trace("shutdown-original-state",original ? WaitForSingleObject(original,0) : 999);
     if (!original || WaitForSingleObject(original, 0) != WAIT_TIMEOUT) return;
-    size_t count = wcslen(steam) + 16;
+    size_t count = wcslen(steam) + 32;
     wchar_t *command = calloc(count, sizeof(*command));
     if (!command) return;
-    swprintf(command, count, L"\"%ls\" -shutdown", steam);
+    swprintf(command, count, L"\"%ls\" -shutdown -ifrunning", steam);
     STARTUPINFOW si = {0};
     PROCESS_INFORMATION pi = {0};
     si.cb = sizeof(si);

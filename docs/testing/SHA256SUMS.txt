@@ -1,1 +1,1 @@
-8ac76d8cd3a0f1d749f534cd6b190f29efad7ae655993a2f6d022d949e2a9eeb  Awiline-0.1.0-test1-AppleSilicon.zip
+a2bda7cb581075f77b73a8365e874945b149bb6cdb2a10facbe407bfe37412ea  Awiline-0.1.0-test2-AppleSilicon.zip

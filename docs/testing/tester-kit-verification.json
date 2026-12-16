@@ -1,19 +1,19 @@
 {
-  "kit": "0.1.0-test1",
+  "kit": "0.1.0-test2",
   "app_version": "0.1.0 (1)",
-  "archive": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline-0.1.0-test1-AppleSilicon.zip",
-  "size_bytes": 554129019,
-  "sha256": "8ac76d8cd3a0f1d749f534cd6b190f29efad7ae655993a2f6d022d949e2a9eeb",
+  "archive": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+  "size_bytes": 554176460,
+  "sha256": "a2bda7cb581075f77b73a8365e874945b149bb6cdb2a10facbe407bfe37412ea",
   "notarized": false,
   "separate_clean_mac_verified": false,
   "checks": [
     {
       "command": [
-        "/usr/bin/codesign",
-        "--verify",
-        "--deep",
-        "--strict",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline Test 0.1.0-test1/Awiline.app"
+        "/usr/bin/ditto",
+        "-x",
+        "-k",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -21,35 +21,11 @@
     },
     {
       "command": [
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline Test 0.1.0-test1/Awiline.app/Contents/Frameworks/Python/bin/python3",
-        "-I",
-        "-B",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline Test 0.1.0-test1/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
-        "--repository-root",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Manifest Check State",
-        "runtime-check"
-      ],
-      "exit_code": 0,
-      "stdout": "{\"status\": \"runtime_ready\", \"runtime_id\": \"wine-11.0-rosetta\", \"versions\": {\"Wine\": \"11.0\", \"GnuTLS\": \"3.8.13\", \"nettle\": \"3.10.2\", \"GMP\": \"6.3.0\", \"DXVK\": \"1.10.3-20230507-async\", \"MoltenVK\": \"1.4.2\", \"FreeType\": \"2.14.3\", \"included_minitasn1\": \"4.20.0\", \"included_unistring\": \"subset in GnuTLS3.8.13 archive\", \"Python\": \"3.13.18\", \"Pillow\": \"13.0.0\", \"NumPy\": \"2.5.5\"}}\n",
-      "stderr": ""
-    }
-  ],
-  "expected_top_level_files": [
-    "Awiline.app",
-    "\u041d\u0410\u0427\u041d\u0418-\u0417\u0414\u0415\u0421\u042c.html",
-    "\u041e\u0422\u0417\u042b\u0412-\u0422\u0415\u0421\u0422\u0418\u0420\u041e\u0412\u0429\u0418\u041a\u0410.txt",
-    "\u0423\u0421\u0422\u0410\u041d\u041e\u0412\u041a\u0410.txt"
-  ],
-  "unexpected_steam_account_files": [],
-  "extracted_archive_verified": true,
-  "extracted_commands": [
-    {
-      "command": [
         "/usr/bin/codesign",
         "--verify",
         "--deep",
         "--strict",
-        "/Users/alibi/Library/Caches/Awiline tester archive lgtk3ajq/Awiline Test 0.1.0-test1/Awiline.app"
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -57,25 +33,30 @@
     },
     {
       "command": [
-        "/Users/alibi/Library/Caches/Awiline tester archive lgtk3ajq/Awiline Test 0.1.0-test1/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/Library/Caches/Awiline tester archive lgtk3ajq/Awiline Test 0.1.0-test1/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/Library/Caches/Awiline tester archive lgtk3ajq/Fresh Check State",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-manifest-check",
         "runtime-check"
       ],
       "exit_code": 0,
       "stdout": "{\"status\": \"runtime_ready\", \"runtime_id\": \"wine-11.0-rosetta\", \"versions\": {\"Wine\": \"11.0\", \"GnuTLS\": \"3.8.13\", \"nettle\": \"3.10.2\", \"GMP\": \"6.3.0\", \"DXVK\": \"1.10.3-20230507-async\", \"MoltenVK\": \"1.4.2\", \"FreeType\": \"2.14.3\", \"included_minitasn1\": \"4.20.0\", \"included_unistring\": \"subset in GnuTLS3.8.13 archive\", \"Python\": \"3.13.18\", \"Pillow\": \"13.0.0\", \"NumPy\": \"2.5.5\"}}\n",
       "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/sbin/spctl",
+        "--assess",
+        "--type",
+        "execute",
+        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app: rejected\n"
     }
   ],
-  "instructions_match_sources": true,
-  "gatekeeper": {
-    "exit_code": 3,
-    "stdout": "",
-    "stderr": "/Users/alibi/Library/Caches/Awiline tester archive lgtk3ajq/Awiline Test 0.1.0-test1/Awiline.app: rejected\n",
-    "expected_not_notarized": true
-  },
-  "temporary_extraction_removed": true
+  "known_limit": "Earlier intermittent reopening not conclusively attributed; no-client shutdown race guarded with -ifrunning."
 }

@@ -1,4 +1,4 @@
-# First tester kit — 0.1.0-test1
+# Tester kit — 0.1.0-test2
 
 User-facing sources:
 
@@ -6,7 +6,7 @@ User-facing sources:
 - `START-HERE.html`: the same instruction in a browser-readable document.
 - `FEEDBACK-RU.txt`: short report form without passwords/account data.
 
-Distribution artifact: `dist/testers/Awiline-0.1.0-test1-AppleSilicon.zip`.
+Distribution artifact: `dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip`.
 It expands once into a folder containing `Awiline.app` and the three Russian
 instruction/feedback files. The app is the runtime-corrected standalone 0.1.0 (1)
 build, including CEF-helper restart and known-demo Vulkan selection. No account,
@@ -40,7 +40,14 @@ Temporary extraction is removed after checking; original app/state are untouched
 expected top-level files and remaining warnings. `SHA256SUMS.txt` sits next to the
 archive for the sender. These are maintainer records; tester setup needs no terminal.
 
-Final ZIP: 554129019 bytes; SHA-256 `8ac76d8cd3a0f1d749f534cd6b190f29efad7ae655993a2f6d022d949e2a9eeb`.
+Final ZIP: 554176460 bytes; SHA-256 `a2bda7cb581075f77b73a8365e874945b149bb6cdb2a10facbe407bfe37412ea`.
 Archive extraction, document equality, strict signature and embedded runtime-check
 passed. Gatekeeper returned exit 3 (`rejected`), as expected without Developer ID
 and notarization. No clean-Mac/Gatekeeper approval is claimed.
+
+Test2 adds explicit Dock Quit handling and `-ifrunning` for the shutdown IPC
+request, preventing that request from bootstrapping an already closed client.
+The latest actual user Dock Quit and isolated no-client probe passed their
+expected outcomes; the older intermittent recurrence is not conclusively
+attributed. See ../verification/2026-12-17-steam-ifrunning/README.md.
+The prior test1 ZIP remains available unchanged.
