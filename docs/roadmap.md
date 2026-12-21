@@ -24,7 +24,7 @@ Existing experimental areas requiring further verification:
 ## Planned
 
 - Publish a reproducible runtime acquisition/build path with complete source and license receipts.
-- Make distribution independent of the development checkout; validate signing/notarization and clean-machine installation.
+- Validate the implemented standalone packaging path on a clean second Mac; complete distribution signing/notarization.
 - Reproduce Duck Game's current configuration and reconcile historical results.
 - Revalidate complete gameplay, input, audio, shutdown, and repeat launches for documented titles.
 - Expand compatibility profiles only with scoped correctness evidence.
