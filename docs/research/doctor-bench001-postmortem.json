@@ -236,9 +236,9 @@
         },
         "new_artifacts": [
           "benchmark-app/SumatraPDF-settings.txt",
-          "users/alibi/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
-          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
-          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt"
+          "users/developer/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
+          "users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
+          "users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -252,8 +252,8 @@
         "runs/S04/baseline/wine.log",
         "runs/S04/baseline/environment-before.json",
         "runs/S04/baseline/environment-after.json",
-        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
-        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp"
+        "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
+        "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp"
       ]
     },
     {
@@ -331,7 +331,7 @@
           "size": 435491
         },
         "new_artifacts": [
-          "users/alibi/Documents/My Games/Neverball/neverball.log"
+          "users/developer/Documents/My Games/Neverball/neverball.log"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -345,7 +345,7 @@
         "runs/S05/baseline/wine.log",
         "runs/S05/baseline/environment-before.json",
         "runs/S05/baseline/environment-after.json",
-        "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log"
+        "runs/S05/baseline/prefix/drive_c/users/developer/Documents/My Games/Neverball/neverball.log"
       ]
     },
     {
@@ -436,9 +436,9 @@
         },
         "new_artifacts": [
           "benchmark-app/openttd-15.3-windows-win64/hwaccel.dat",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.json.log",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.png"
+          "users/developer/Documents/OpenTTD/crash20260925085250.dmp",
+          "users/developer/Documents/OpenTTD/crash20260925085250.json.log",
+          "users/developer/Documents/OpenTTD/crash20260925085250.png"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -452,8 +452,8 @@
         "runs/S06/baseline/wine.log",
         "runs/S06/baseline/environment-before.json",
         "runs/S06/baseline/environment-after.json",
-        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
-        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log"
+        "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.dmp",
+        "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.json.log"
       ]
     },
     {
@@ -725,11 +725,11 @@
       "sha256": "56b86cc5974c60c8a56b871ff721df7cfd820e7aed0aaa694ccee9c1e9359f6b",
       "bytes": 284462
     },
-    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
+    "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
       "sha256": "3a300db5994c26cb13006e087141a4fd22c20ca08d0aacee62221339163705ae",
       "bytes": 135832
     },
-    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
+    "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
       "sha256": "8b8cb0ae3465ea03c433d15d6782b4d7e8bd1aeb6e5267d31711791310d7021e",
       "bytes": 7748
     },
@@ -761,7 +761,7 @@
       "sha256": "ced09a2fe1f9ebd8103ea183b32e1eb7f8867d481964188c0117d1780bbd0205",
       "bytes": 302078
     },
-    "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log": {
+    "runs/S05/baseline/prefix/drive_c/users/developer/Documents/My Games/Neverball/neverball.log": {
       "sha256": "781f236c0cd2f3f9d2cdd1fbe963ba47b3e72a9053ca73e53d83a3709ad29688",
       "bytes": 95
     },
@@ -793,11 +793,11 @@
       "sha256": "915031e2ba4ca53debddc84052437da63c3b1cb751f01d12b4d9a6908cebf80c",
       "bytes": 310330
     },
-    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp": {
+    "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.dmp": {
       "sha256": "64ccaccc5677cb5f1f270c8bf1683ad0668748e6a0207b81b704f2dc8c1c034c",
       "bytes": 299294
     },
-    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log": {
+    "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.json.log": {
       "sha256": "b50eaa2a819c178272619998cb04d1a952bbda92bce41cd0aa59efbb73180028",
       "bytes": 15737
     },

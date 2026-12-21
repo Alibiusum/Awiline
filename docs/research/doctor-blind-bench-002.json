@@ -679,7 +679,7 @@
         "doctor_gap": "Fresh console.err/.out recorded in fresh_files but excluded by .txt/.log/.json/.xml collection allowlist. Generic fatal application/path-rejection normalization is also absent; missing ingestion is the first demonstrated bottleneck.",
         "catalog": "FreeType/Vulkan builds, GNU DLL and controlled providers do not change the path accepted by PhysicsFS. No validated existing candidate for this blocker. No claimed fix or changed args.",
         "sources": [
-          "sealed S05 prefix/drive_c/users/alibi/AppData/Roaming/SuperTux/supertux2/console.err",
+          "sealed S05 prefix/drive_c/users/developer/AppData/Roaming/SuperTux/supertux2/console.err",
           "https://raw.githubusercontent.com/SuperTux/supertux/v0.7.0/src/supertux/main.cpp",
           "https://raw.githubusercontent.com/SuperTux/supertux/v0.7.0/src/physfs/ifile_streambuf.cpp",
           "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/src/physfs.h"
@@ -2837,7 +2837,7 @@
         "artifacts": {
           "cleanup": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-002/preregistration-R02/runs/S03/baseline/cleanup.json",
           "fresh_files": [
-            "users/alibi/AppData/Local/Temp/WinMergeCrashInfo.txt"
+            "users/developer/AppData/Local/Temp/WinMergeCrashInfo.txt"
           ],
           "ingested_sources": [
             {
@@ -2853,7 +2853,7 @@
             {
               "byte_offset": 0,
               "origin": "fresh_artifact",
-              "path": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-002/preregistration-R02/runs/S03/baseline/prefix/drive_c/users/alibi/AppData/Local/Temp/WinMergeCrashInfo.txt"
+              "path": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-002/preregistration-R02/runs/S03/baseline/prefix/drive_c/users/developer/AppData/Local/Temp/WinMergeCrashInfo.txt"
             }
           ],
           "raw_record": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-002/preregistration-R02/runs/S03/baseline/run.json",
@@ -7010,10 +7010,10 @@
         "artifacts": {
           "cleanup": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-002/preregistration-R02/runs/S05/baseline/cleanup.json",
           "fresh_files": [
-            "users/alibi/AppData/Roaming/SuperTux/supertux2/config",
-            "users/alibi/AppData/Roaming/SuperTux/supertux2/console.err",
-            "users/alibi/AppData/Roaming/SuperTux/supertux2/console.out",
-            "users/alibi/AppData/Roaming/SuperTux/supertux2/profile1/info"
+            "users/developer/AppData/Roaming/SuperTux/supertux2/config",
+            "users/developer/AppData/Roaming/SuperTux/supertux2/console.err",
+            "users/developer/AppData/Roaming/SuperTux/supertux2/console.out",
+            "users/developer/AppData/Roaming/SuperTux/supertux2/profile1/info"
           ],
           "ingested_sources": [
             {
