@@ -610,6 +610,68 @@ void TestDoctorRunsWithDefaultProcessRunner(std::vector<std::string>& failures)
 void RunCliTests(std::vector<std::string>& failures)
 {
     {
+        CliFixture fixture{"standalone bridge spaces"};
+        const auto contents = fixture.root / "Moved Awiline.app/Contents";
+        for (const auto& name : {"Helpers/awiline", "Frameworks/Python/bin/python3", "Frameworks/Wine/wine",
+                                 "Frameworks/Wine/server/wineserver", "Resources/app/scripts/awiline-doctor.py",
+                                 "Resources/app/scripts/awiline-launch.py", "Resources/app/scripts/awiline-library.py", "Resources/runtime-manifest.json"}) {
+            const auto file = contents / name;
+            std::filesystem::create_directories(file.parent_path());
+            std::ofstream(file) << "fixture";
+            std::filesystem::permissions(file, std::filesystem::perms::owner_all);
+        }
+        for (const auto& name : {"Resources/support", "Resources/app/launcher", "Resources/app/doctor"})
+            std::filesystem::create_directories(contents / name);
+        std::ofstream(contents / "Resources/standalone-layout") << "awiline-standalone-v1\n";
+        const auto standalone = awiline::core::Paths::Standalone(contents, fixture.root / "managed data");
+        Expect(standalone.ok(), "standalone CLI fixture is valid", failures);
+        if (standalone.ok()) {
+            fixture.paths = standalone.value();
+            const auto catalog = awiline::runtime::RuntimeCatalog::Development(fixture.paths);
+            awiline::bottle::BottleStore store{fixture.paths};
+            awiline::bottle::BottleManager manager{store, fixture.runtimeController};
+            awiline::cli::CliContext context{fixture.paths, catalog, manager, fixture.runtimeController, &fixture.processRunner, contents / "Helpers/awiline"};
+            const auto invoke = [&context](const std::vector<std::string>& arguments) {
+                std::ostringstream out, err;
+                const int result = awiline::cli::Run(arguments, context, out, err);
+                return Invocation{result, out.str(), err.str()};
+            };
+            const auto invocation = invoke({"launch", "--bottle", "game-id", "--register", "/game path/game.exe"});
+            Expect(invocation.exitCode == 0, "standalone CLI invokes bundled coordinator", failures);
+            Expect(fixture.processRunner.Calls().size() == 2, "standalone bridge validates runtime then launches coordinator", failures);
+            if (!fixture.processRunner.Calls().empty()) {
+                const auto& spec = fixture.processRunner.Calls().back();
+                Expect(spec.executable == contents / "Frameworks/Python/bin/python3", "standalone CLI selects embedded Python", failures);
+                Expect(spec.arguments == std::vector<std::string>{"-I", "-B", (contents / "Resources/app/scripts/awiline-launch.py").string(),
+                           "--repository-root", (fixture.root / "managed data").string(), "--cli", context.cliExecutable.string(), "--bottle", "game-id", "--register", "/game path/game.exe"},
+                       "standalone CLI isolates Python and forwards managed data root and helper", failures);
+                Expect(spec.handleSigtermCancellation && spec.cancellationGracePeriod == std::chrono::seconds{30},
+                       "standalone CLI retains scoped cancellation", failures);
+            }
+            const auto first_call_count = fixture.processRunner.Calls().size();
+            Expect(invoke({"--version"}).exitCode == 0 && fixture.processRunner.Calls().size() == first_call_count,
+                   "standalone version does not hash the runtime", failures);
+            fixture.processRunner.SetResult({awiline::process::ProcessTerminationKind::Exited, 17, 0});
+            const auto rejected_create = invoke({"bottle", "create", "blocked-bottle"});
+            Expect(rejected_create.exitCode != 0, "failed standalone manifest check blocks bottle creation", failures);
+            Expect(fixture.runtimeController.BootstrapCalls().empty() && !std::filesystem::exists(fixture.paths.BottlesRoot()),
+                   "failed manifest check creates no prefix or bottle state", failures);
+            Expect(invoke({"run", "--bottle", "blocked-bottle", "/game.exe"}).exitCode != 0,
+                   "failed manifest check blocks direct run", failures);
+            Expect(fixture.runtimeController.RunCalls().empty() && fixture.runtimeController.ProbeCalls().empty(),
+                   "failed manifest check never launches Wine", failures);
+            const auto& validation = fixture.processRunner.Calls().back();
+            Expect(validation.executable == fixture.paths.PythonExecutable()
+                       && validation.arguments == std::vector<std::string>{"-I", "-B", (contents / "Resources/app/scripts/awiline-library.py").string(),
+                           "--repository-root", fixture.paths.RepositoryRoot().string(), "runtime-check"},
+                   "native runtime preflight invokes isolated bundled library runtime-check", failures);
+            fixture.processRunner.SetResult({awiline::process::ProcessTerminationKind::Exited, 0, 0});
+            Expect(invoke({"bottle", "create", "allowed-bottle"}).exitCode == 0 && fixture.runtimeController.BootstrapCalls().size() == 1,
+                   "successful manifest check permits explicit standalone bottle bootstrap", failures);
+        }
+    }
+
+    {
         CliFixture fixture{"product-launch"};
         fixture.context.cliExecutable = fixture.root / "awiline";
         std::filesystem::create_directories(fixture.root / "scripts");

@@ -1,0 +1,9 @@
+{
+  "removed_only_generated_test_artifacts": [
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 2",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+    "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline-before-loader-fix.app",
+    "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/standalone/Awiline-before-loader-fix.app"
+  ]
+}

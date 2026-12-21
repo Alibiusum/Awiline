@@ -128,6 +128,67 @@ struct LibrarySnapshot: Decodable {
     let environments: [WindowsEnvironment]
     let steam: SteamState
     let warnings: [String]
+    let setup: SetupSnapshot?
+}
+
+struct VerifiedGameSetup: Decodable {
+    let appid: Int
+    let name: String
+    let installed: Bool
+    let buildID: String?
+    let verifiedBuild: Bool
+    private enum CodingKeys: String, CodingKey {
+        case appid, name, installed
+        case buildID = "build_id", verifiedBuild = "verified_build"
+    }
+}
+
+struct SetupSnapshot: Decodable {
+    let mode: String
+    let status: String
+    let message: String?
+    let runtimeReady: Bool
+    let rosettaAvailable: Bool
+    let game: VerifiedGameSetup?
+    private enum CodingKeys: String, CodingKey {
+        case mode, status, message, game
+        case runtimeReady = "runtime_ready", rosettaAvailable = "rosetta_available"
+    }
+    var primaryAction: String? {
+        guard mode == "standalone", runtimeReady, rosettaAvailable else { return nil }
+        switch status {
+        case "steam_not_installed": return "prepare-steam"
+        case "steam_sign_in_required", "game_not_installed": return "install-verified-game"
+        case "ready" where game?.installed == true && game?.appid == 5165210: return "launch-verified-game"
+        default: return nil
+        }
+    }
+    var shouldPoll: Bool {
+        mode == "standalone" && ["steam_installing", "steam_sign_in_required", "game_installing"].contains(status)
+    }
+    var actionTitle: String {
+        switch primaryAction {
+        case "prepare-steam": return "Установить Steam"
+        case "install-verified-game": return status == "steam_sign_in_required" ? "Продолжить в Steam" : "Установить демоверсию"
+        case "launch-verified-game": return "Играть"
+        default: return "Ожидание"
+        }
+    }
+    var statusMessage: String {
+        if let message, !message.isEmpty { return message }
+        switch status {
+        case "runtime_missing": return "Комплект среды неполон. Установите Awiline заново."
+        case "rosetta_required": return "Для Windows-игры требуется Rosetta. macOS предложит установку."
+        case "steam_not_installed": return "Начните с установки официального Windows Steam."
+        case "steam_installing": return "Завершите установку в окне Steam."
+        case "steam_sign_in_required": return "Войдите в аккаунт в официальном окне Steam и продолжите."
+        case "game_not_installed": return "Установите бесплатную демоверсию через Steam."
+        case "game_installing": return "Дождитесь завершения загрузки в Steam."
+        case "ready": return "Демоверсия установлена и доступна для запуска."
+        case "error": return "Подготовка не завершена. Обновите сведения и повторите попытку."
+        default: return "Неизвестное состояние подготовки. Обновите сведения или установите Awiline заново."
+        }
+    }
 }
 
 struct WindowsEnvironment: Decodable, Identifiable {

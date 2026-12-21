@@ -5,6 +5,7 @@ launch directory/process group; only explicit Steam shutdown may stop the server
 """
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
+from launcher.layout import Layout, dev_root, code_root
 import fcntl
 import hashlib
 import json
@@ -105,7 +106,7 @@ def make_launch_view(prefix, game_id, executable, graphics=None):
             file_count += 1
             if file.is_symlink(): raise ValueError('Mutable game files contain host links')
             size = file.stat().st_size
-            if entry.is_file() and size > 64*1024**2 and file.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank'): continue
+            if entry.is_file() and size > 64*1024**2 and file.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank','.pck'): continue
             local_bytes += size
             if file_count > 4096 or local_bytes > 256*1024**2:
                 raise OSError('Local launch-view allocation exceeds safe aggregate budget')
@@ -135,7 +136,7 @@ def make_launch_view(prefix, game_id, executable, graphics=None):
             elif entry.is_file() and not entry.is_symlink():
                 if entry.stat().st_size <= 64 * 1024 ** 2 or entry.suffix.lower() in ('.exe','.dll'):
                     clone_small(entry, target)
-                elif entry.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank'):
+                elif entry.suffix.lower() in ('.pak','.vpk','.assets','.bundle','.resource','.bank','.pck'):
                     target.symlink_to(entry)
                 else: raise OSError('Unknown large mutable file requires an explicit safe arrangement')
             else: raise ValueError('Unsupported game source entry')
@@ -193,14 +194,39 @@ def repair_composition(bottle, executable):
 
 class SteamEnvironment:
     def __init__(self, root, config=None):
-        self.root = Path(root).resolve(); self.state = self.root / '.awiline-dev/state/steam'
+        self.root = Path(root).resolve(); self.state = dev_root(self.root) / 'state/steam'
         if config is None:
-            path = self.state / 'environment.json'; config = json.loads(path.read_text()) if path.is_file() else {}
+            path = self.state / 'environment.json'
+            if path.is_symlink(): raise ValueError('Steam environment metadata must be a regular file')
+            if path.exists():
+                from doctor.evidence import open_regular
+                with open_regular(path) as stream: raw=stream.read(1048577)
+                if len(raw)>1048576: raise ValueError('Steam environment metadata exceeds size bound')
+                config=json.loads(raw)
+            else: config={}
+        if not isinstance(config,dict): raise ValueError('Steam environment metadata must be an object')
+        config=dict(config)
+        self.layout = Layout(root)
+        if self.layout.packaged:
+            relative = {'runtime':'Frameworks/Wine','library_path':'Frameworks/Wine/lib',
+                        'wrapper':'Resources/support/steamwebhelper-wrapper.exe',
+                        'status_probe':'Resources/support/steam-status.exe'}
+            for key,value in relative.items():
+                if config.get(key)==value: config[key]=str(self.layout.bundle_path(value))
         allowed = {'schema_version', 'prefix', 'runtime', 'home', 'temp', 'library_path', 'capabilities', 'wrapper', 'status_probe', 'versions'}
         if set(config) - allowed: raise ValueError('Unexpected Steam configuration fields')
         self.config = config
         self.prefix = Path(config.get('prefix', self.state / 'prefix')).absolute()
-        self.runtime = Path(config.get('runtime', self.state / 'runtime/wine-11.0-steam')).absolute()
+        self.runtime = Path(config.get('runtime', self.layout.runtime_root if self.layout.packaged else self.state / 'runtime/wine-11.0-steam')).absolute()
+        if self.layout.packaged:
+            for key, default in [('prefix', self.state/'prefix'), ('home', self.state/'home'), ('temp', self.state/'temp')]:
+                if not self.layout.managed(config.get(key,default)): raise ValueError('Steam '+key+' escapes managed user state')
+            if not self.layout.accepts_runtime(self.runtime): raise ValueError('Steam runtime is outside the bundled Wine')
+            if 'library_path' in config and Path(config['library_path']).resolve()!=(self.layout.runtime_root/'lib').resolve():
+                raise ValueError('Steam library path escapes bundled Wine')
+            for key, name in [('wrapper','steamwebhelper-wrapper.exe'),('status_probe','steam-status.exe')]:
+                expected = self.layout.bundle_path('Resources/support/'+name)
+                if key in config and Path(config[key]).resolve()!=expected: raise ValueError('Unexpected bundled support path')
         self.steam = self.prefix / 'drive_c/Steam/steam.exe'
 
     @contextmanager
@@ -239,7 +265,12 @@ class SteamEnvironment:
         return env
 
     def setup_missing(self):
-        missing = runtime_capabilities(self.config.get('capabilities', {}))
+        if self.layout.packaged:
+            from .setup import load_manifest
+            try: capabilities = load_manifest(self.layout)['capabilities']
+            except (OSError,ValueError,TypeError,KeyError): return ['bundled_runtime_identity']
+        else: capabilities = self.config.get('capabilities', {})
+        missing = runtime_capabilities(capabilities)
         if not self.steam.is_file(): missing.append('official_steam_installation')
         if not (self.runtime / 'wine').is_file(): missing.append('wine')
         if not Path(self.config.get('status_probe', self.state / 'support/steam-status.exe')).is_file(): missing.append('status_probe')
@@ -281,35 +312,76 @@ class SteamEnvironment:
         if not self.steam.parent.exists(): return {}
         return owned_processes(self.steam.parent)
 
+    def start_client(self, emit):
+        """Start and verify the official client without requiring any game SDK DLL."""
+        if not self.steam.is_file(): return {'status':'steam_not_installed'}
+        if self.layout.packaged:
+            from .setup import load_manifest
+            load_manifest(self.layout)
+        with self.session_lock():
+            if self.layout.packaged and self.processes() and not (self.state/"webhelper.json").exists():
+                return self._verify_client_update(0)
+            return self._start_client_unlocked(emit)
+
+    def _start_client_unlocked(self, emit):
+        if not self.processes():
+            from .steam_webhelper import restore_for_verification, prepare_wrapper
+            wrapper = Path(self.config.get('wrapper', self.state / 'support/steamwebhelper-wrapper.exe'))
+            helper = self.steam.parent / 'bin/cef/cef.win64/steamwebhelper.exe'
+            receipt = self.state / 'webhelper.json'
+            if helper.exists() or receipt.exists():
+                restore_for_verification(helper, wrapper, receipt)
+            log = self.steam.parent / 'logs/bootstrap_log.txt'; offset = log.stat().st_size if log.exists() else 0
+            emit('steam_starting')
+            subprocess.Popen([str(self.runtime / 'wine'), str(self.steam)], env=self.environment(), cwd=self.steam.parent,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            return self._verify_client_update(offset)
+        return None
+
+    def _verify_client_update(self, offset):
+        from .steam_webhelper import prepare_wrapper, prepare_quit_hook
+        wrapper = Path(self.config.get('wrapper', self.state/'support/steamwebhelper-wrapper.exe'))
+        helper = self.steam.parent/'bin/cef/cef.win64/steamwebhelper.exe'
+        receipt = self.state/'webhelper.json'
+        log = self.steam.parent/'logs/bootstrap_log.txt'
+        deadline = time.monotonic() + 90; stable = None; last_hash = None
+        while time.monotonic() < deadline:
+            fresh = ''
+            if log.is_file():
+                with log.open('rb') as stream:
+                    stream.seek(offset if log.stat().st_size >= offset else 0); fresh = stream.read(1024*1024).decode('utf-8', 'replace')
+            block = fresh[fresh.rfind('Startup - updater built'):] if 'Startup - updater built' in fresh else fresh
+            verified = block.rfind('Verification complete') > max(block.rfind('Downloading update...'), -1)
+            current = sha256(helper) if verified and helper.is_file() else None
+            if current and current == last_hash and stable is not None and time.monotonic() - stable >= .5:
+                changed = sha256(helper) != sha256(wrapper)
+                prepare_wrapper(helper, wrapper, receipt, verified=True)
+                hook_changed = prepare_quit_hook(helper, wrapper, receipt)
+                if self.layout.packaged and (changed or hook_changed): self._restart_webhelpers()
+                break
+            if current != last_hash: stable = time.monotonic(); last_hash = current
+            time.sleep(.1)
+        else: return {'status':'steam_startup_failed', 'reason':'Official update/verification did not settle'}
+        return None
+
+    def _restart_webhelpers(self):
+        # Valve may already have loaded CEF before its verified file is wrapped.
+        # Restart only helpers whose identity and managed-directory ownership persist.
+        observed = {pid:value for pid,value in self.processes().items()
+                    if 'steamwebhelper' in value.get('command','').lower()}
+        current = self.processes() if observed else {}
+        for pid, identity in observed.items():
+            if current.get(pid) == identity:
+                try: os.kill(pid, signal.SIGTERM)
+                except ProcessLookupError: pass
+
     def ensure_ready(self, api, emit, timeout=120):
         missing = self.setup_missing()
         if missing: emit('steam_setup_required'); return {'status':'steam_setup_required', 'missing_capabilities':missing}
         with self.session_lock():
             if self.ready(api): emit('steam_ready'); return None
-            if not self.processes():
-                from .steam_webhelper import restore_for_verification, prepare_wrapper
-                wrapper = Path(self.config.get('wrapper', self.state / 'support/steamwebhelper-wrapper.exe'))
-                helper = self.steam.parent / 'bin/cef/cef.win64/steamwebhelper.exe'
-                receipt = self.state / 'webhelper.json'
-                restore_for_verification(helper, wrapper, receipt)
-                log = self.steam.parent / 'logs/bootstrap_log.txt'; offset = log.stat().st_size if log.exists() else 0
-                emit('steam_starting')
-                subprocess.Popen([str(self.runtime / 'wine'), str(self.steam)], env=self.environment(), cwd=self.steam.parent,
-                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-                deadline = time.monotonic() + 90; stable = None; last_hash = None
-                while time.monotonic() < deadline:
-                    fresh = ''
-                    if log.is_file():
-                        with log.open('rb') as stream:
-                            stream.seek(offset if log.stat().st_size >= offset else 0); fresh = stream.read(1024*1024).decode('utf-8', 'replace')
-                    block = fresh[fresh.rfind('Startup - updater built'):] if 'Startup - updater built' in fresh else fresh
-                    verified = block.rfind('Verification complete') > max(block.rfind('Downloading update...'), -1)
-                    current = sha256(helper) if verified and helper.is_file() else None
-                    if current and current == last_hash and stable is not None and time.monotonic() - stable >= .5:
-                        prepare_wrapper(helper, wrapper, receipt, verified=True); break
-                    if current != last_hash: stable = time.monotonic(); last_hash = current
-                    time.sleep(.1)
-                else: return {'status':'steam_startup_failed', 'reason':'Official update/verification did not settle'}
+            failure = self._start_client_unlocked(emit)
+            if failure: return failure
             emit('steam_sign_in_required'); deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 if self.ready(api): emit('steam_ready'); return None
@@ -464,22 +536,30 @@ def run_game(command, environment, view, emit, health=None):
 
 def registered_game(root, game_id):
     if not GAME_ID.fullmatch(game_id): raise ValueError('Invalid game identity')
-    path = Path(root) / '.awiline-dev/state/steam/games' / (game_id + '.json')
+    path = dev_root(Path(root)) / 'state/steam/games' / (game_id + '.json')
     return json.loads(path.read_text()) if path.is_file() else None
+
+
+def discovery_roots(root):
+    from .steam_discovery import _library_roots
+    roots, complete = _library_roots(None, [4*1024*1024])
+    if not complete: raise ValueError('Steam library discovery exceeded bounds')
+    managed = SteamEnvironment(root).steam.parent
+    return list(dict.fromkeys([*roots, managed]))
 
 
 def register_game(root, game_id, executable, *, migrate=False):
     from .steam_discovery import discover_steam_game
     if not GAME_ID.fullmatch(game_id): raise ValueError('Invalid game identity')
     executable = Path(executable).resolve(strict=True)
-    discovery = discover_steam_game(executable)
-    path = Path(root) / '.awiline-dev/state/steam/games' / (game_id + '.json')
+    discovery = discover_steam_game(executable, library_roots=discovery_roots(root))
+    path = dev_root(Path(root)) / 'state/steam/games' / (game_id + '.json')
     if discovery['status'] == 'non_steam':
         path.unlink(missing_ok=True); return {'status':'non_steam'}
     # Deliberate allowlist: no SDK/client auth data can enter Awiline metadata.
     metadata = {'schema_version':1, 'game_id':game_id, 'source_executable':str(executable),
                 **{key: discovery[key] for key in ('status','appid','install_dir','library_root','manifest') if key in discovery}}
-    bottles = Path(root) / '.awiline-dev/state/bottles'
+    bottles = dev_root(Path(root)) / 'state/bottles'
     if bottles.is_dir():
         for bottle in sorted(bottles.iterdir(), key=lambda p: ((p / 'repair.json').is_file(), p.name == game_id), reverse=True):
             product = bottle / 'product.json'
@@ -511,14 +591,14 @@ def launch_registered(root, game_id, executable, output, arguments, emit):
     if metadata['status'] != 'steam':
         return {'status':'compatibility_problem', 'reason':'Steam dependency detected; legitimate AppID could not be resolved'}
     executable = Path(executable).resolve(strict=True)
-    current = discover_steam_game(executable)
+    current = discover_steam_game(executable, library_roots=discovery_roots(root))
     if (str(executable) != metadata['source_executable'] or any(current.get(key) != metadata.get(key)
             for key in ('status','appid','install_dir','manifest','library_root'))):
         return {'status':'compatibility_problem', 'reason':'Official Steam installation metadata changed; add the game again'}
     steam = SteamEnvironment(root)
     source = executable; graphics = None
     if metadata.get('repair_bottle_id'):
-        bottle = Path(root) / '.awiline-dev/state/bottles' / metadata['repair_bottle_id']
+        bottle = dev_root(Path(root)) / 'state/bottles' / metadata['repair_bottle_id']
         identity = json.loads((bottle / 'product.json').read_text())
         if Path(identity['source_executable']).resolve() != executable: raise ValueError('Repair belongs to another source')
         candidate = (bottle / 'prefix' / identity['relative_executable']).resolve(strict=True)

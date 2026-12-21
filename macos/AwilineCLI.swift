@@ -1,5 +1,110 @@
 import Foundation
 
+enum AppDeploymentError: LocalizedError {
+    case invalidBundle
+    case invalidDataRoot
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidBundle: return "Комплект Awiline повреждён или неполон. Установите приложение заново."
+        case .invalidDataRoot: return "Папка данных Awiline должна находиться вне приложения и иметь абсолютный путь."
+        }
+    }
+}
+
+struct AppDeployment {
+    let isStandalone: Bool
+    let helperURL: URL
+    let pythonURL: URL
+    let repositoryRoot: URL
+    let codeRoot: URL
+    let contentsURL: URL?
+
+    var reportRoot: URL {
+        repositoryRoot.appendingPathComponent(isStandalone ? "product/runs" : ".awiline-dev/product/runs")
+    }
+
+    func serviceArguments(action: String, gameID: UUID?) -> [String] {
+        var arguments = (isStandalone ? ["-I", "-B"] : ["-B"]) + [
+            codeRoot.appendingPathComponent("scripts/awiline-library.py").path,
+            "--repository-root", repositoryRoot.path, action]
+        if let gameID { arguments += ["--game-id", gameID.uuidString.lowercased()] }
+        return arguments
+    }
+
+    private static func contains(_ root: URL, _ child: URL) -> Bool {
+        let base = root.resolvingSymlinksInPath().standardizedFileURL.path
+        let path = child.resolvingSymlinksInPath().standardizedFileURL.path
+        return path == base || path.hasPrefix(base + "/")
+    }
+
+    static func standalone(contentsURL: URL, dataRoot: URL) throws -> AppDeployment {
+        let fm = FileManager.default
+        let contents = contentsURL.standardizedFileURL
+        guard dataRoot.path.hasPrefix("/"), !contains(contents.deletingLastPathComponent(), dataRoot) else {
+            throw AppDeploymentError.invalidDataRoot
+        }
+        func validate(_ relative: String, executable: Bool = false, within: String? = nil) throws -> URL {
+            let url = contents.appendingPathComponent(relative)
+            let boundary = within.map { contents.appendingPathComponent($0) } ?? contents
+            guard contains(contents, url), contains(boundary, url),
+                  let attributes = try? fm.attributesOfItem(atPath: url.resolvingSymlinksInPath().path),
+                  attributes[.type] as? FileAttributeType == .typeRegular,
+                  fm.isReadableFile(atPath: url.path),
+                  !executable || fm.isExecutableFile(atPath: url.path) else { throw AppDeploymentError.invalidBundle }
+            return url
+        }
+        let marker = try validate("Resources/standalone-layout")
+        let handle = try FileHandle(forReadingFrom: marker)
+        defer { try? handle.close() }
+        guard try handle.read(upToCount: 23) == Data("awiline-standalone-v1\n".utf8) else {
+            throw AppDeploymentError.invalidBundle
+        }
+        let helper = try validate("Helpers/awiline", executable: true, within: "Helpers")
+        let python = try validate("Frameworks/Python/bin/python3", executable: true, within: "Frameworks/Python")
+        _ = try validate("Frameworks/Wine/wine", executable: true, within: "Frameworks/Wine")
+        _ = try validate("Frameworks/Wine/server/wineserver", executable: true, within: "Frameworks/Wine")
+        for script in ["awiline-library.py", "awiline-launch.py", "awiline-doctor.py"] {
+            _ = try validate("Resources/app/scripts/" + script, within: "Resources/app")
+        }
+        let appCode = contents.appendingPathComponent("Resources/app")
+        guard let files = fm.enumerator(at: appCode, includingPropertiesForKeys: [.isDirectoryKey],
+                                        options: [], errorHandler: { _, _ in false }) else {
+            throw AppDeploymentError.invalidBundle
+        }
+        for case let url as URL in files {
+            guard contains(appCode, url), contains(contents, url) else { throw AppDeploymentError.invalidBundle }
+            if url.pathExtension == "py" {
+                let relative = String(url.resolvingSymlinksInPath().path.dropFirst(appCode.resolvingSymlinksInPath().path.count + 1))
+                _ = try validate("Resources/app/" + relative, within: "Resources/app")
+            }
+        }
+        _ = try validate("Resources/runtime-manifest.json", within: "Resources")
+        return AppDeployment(isStandalone: true, helperURL: helper, pythonURL: python,
+                             repositoryRoot: dataRoot.standardizedFileURL,
+                             codeRoot: contents.appendingPathComponent("Resources/app"), contentsURL: contents)
+    }
+
+    static func resolve(bundle: Bundle, executableURL: URL?) throws -> AppDeployment {
+        if bundle.object(forInfoDictionaryKey: "AwilineStandalone") as? Bool == true {
+            let override = ProcessInfo.processInfo.environment["AWILINE_DATA_ROOT"]
+            if let override, !override.hasPrefix("/") { throw AppDeploymentError.invalidDataRoot }
+            let data = override.map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                    .appendingPathComponent("Awiline", isDirectory: true)
+            return try standalone(contentsURL: bundle.bundleURL.appendingPathComponent("Contents"), dataRoot: data)
+        }
+        let root = (bundle.object(forInfoDictionaryKey: "AwilineRepositoryRoot") as? String)
+            .map { URL(fileURLWithPath: $0, isDirectory: true) }
+        guard let root = root ?? executableURL?.deletingLastPathComponent() else { throw AwilineCLIError.missingCLI }
+        return AppDeployment(isStandalone: false,
+                             helperURL: executableURL ?? bundle.url(forResource: "awiline", withExtension: nil)
+                                ?? bundle.bundleURL.appendingPathComponent("Contents/Resources/awiline"),
+                             pythonURL: URL(fileURLWithPath: "/usr/bin/python3"), repositoryRoot: root,
+                             codeRoot: root, contentsURL: nil)
+    }
+}
+
 struct CLIProcessResult {
     let exitCode: Int32
     let standardOutput: String
@@ -17,7 +122,7 @@ struct CLIProcessResult {
 
     var productMessage: String? {
         guard let result = productResult else { return nil }
-        let messages = [result["reason"] as? String, result["next_step"] as? String].compactMap { $0 }
+        let messages = [result["message"] as? String, result["reason"] as? String, result["next_step"] as? String].compactMap { $0 }
         return messages.isEmpty ? nil : messages.joined(separator: "\n")
     }
 
@@ -121,29 +226,30 @@ final class AwilineCLI {
         run(executable: cliURL, arguments: arguments, completion: completion)
     }
 
-    var repositoryRoot: URL? {
-        guard let path = Bundle.main.object(forInfoDictionaryKey: "AwilineRepositoryRoot") as? String else { return nil }
-        return URL(fileURLWithPath: path, isDirectory: true)
+    var repositoryRoot: URL? { try? deployment.get().repositoryRoot }
+    var reportRoot: URL? { try? deployment.get().reportRoot }
+    var isStandalone: Bool { (try? deployment.get().isStandalone) ?? standaloneRequested }
+    var rosettaHelperURL: URL? {
+        try? deployment.get().contentsURL?.appendingPathComponent("Helpers/RosettaCheck.app")
     }
 
     func service(_ action: String, gameID: UUID? = nil,
                  onProgress: @escaping (LaunchStatus) -> Void = { _ in },
                  completion: @escaping CompletionHandler) {
-        guard let root = repositoryRoot else {
-            completion(.failure(AwilineCLIError.missingCLI)); return
-        }
-        var arguments = ["-B", root.appendingPathComponent("scripts/awiline-library.py").path,
-                         "--repository-root", root.path, action]
-        if let gameID { arguments += ["--game-id", gameID.uuidString.lowercased()] }
-        run(executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: arguments,
-            onProgress: onProgress, completeOutput: action == "snapshot", completion: completion)
+        do {
+            let layout = try deployment.get()
+            run(executable: layout.pythonURL, arguments: layout.serviceArguments(action: action, gameID: gameID),
+                onProgress: onProgress, completeOutput: action == "snapshot", completion: completion)
+        } catch { completion(.failure(error)) }
     }
 
-    private let cliURL: URL
+    private let deployment: Result<AppDeployment, Error>
+    private let standaloneRequested: Bool
+    private var cliURL: URL { (try? deployment.get().helperURL) ?? URL(fileURLWithPath: "/nonexistent/awiline") }
 
     init(bundle: Bundle = .main, executableURL: URL? = nil) {
-        self.cliURL = executableURL ?? bundle.url(forResource: "awiline", withExtension: nil)
-            ?? bundle.bundleURL.appendingPathComponent("Contents/Resources/awiline")
+        self.standaloneRequested = bundle.object(forInfoDictionaryKey: "AwilineStandalone") as? Bool == true
+        self.deployment = Result { try AppDeployment.resolve(bundle: bundle, executableURL: executableURL) }
     }
 
     func launch(
@@ -168,6 +274,7 @@ final class AwilineCLI {
         completeOutput: Bool = false,
         completion: @escaping CompletionHandler
     ) {
+        if case .failure(let error) = deployment { completion(.failure(error)); return }
         activeLock.lock()
         guard !operationActive else {
             activeLock.unlock()
@@ -226,6 +333,11 @@ final class AwilineCLI {
                 let process = Process()
                 process.executableURL = executable
                 process.arguments = arguments
+                if let layout = try? self.deployment.get(), layout.isStandalone {
+                    var environment = ProcessInfo.processInfo.environment
+                    environment["AWILINE_DATA_ROOT"] = layout.repositoryRoot.path
+                    process.environment = environment
+                }
                 process.standardOutput = outputPipe
                 process.standardError = stderrHandle
 

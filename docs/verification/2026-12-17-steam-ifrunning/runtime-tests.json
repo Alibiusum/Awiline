@@ -1,0 +1,24 @@
+[
+  {
+    "command": [
+      "C:\\AwilineQuitTest\\run.exe"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS case 0: Dock end-session requests client shutdown\nPASS case 1: crash preserves client and exit code\nPASS case 2: worker exit preserves client\nPASS case 3: wrong client identity is rejected\nPASS case 4: planned clean helper restart preserves client\n",
+    "no_client_directory_files": [
+      "steam.exe"
+    ]
+  },
+  {
+    "command": [
+      "C:\\NoClient\\steam.exe",
+      "-shutdown",
+      "-ifrunning"
+    ],
+    "exit_code": 255,
+    "stdout": "",
+    "no_client_directory_files": [
+      "steam.exe"
+    ]
+  }
+]

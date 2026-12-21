@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(Awiline VERSION 0.0.3 LANGUAGES CXX)
 
 include(CTest)
+option(AWILINE_STANDALONE "Require bundled runtime resources; disable developer fallback" OFF)
 
 add_library(awiline_core STATIC
     src/core/status.cpp
@@ -23,9 +24,11 @@ add_library(awiline_core STATIC
 )
 target_include_directories(awiline_core PUBLIC src)
 target_compile_features(awiline_core PUBLIC cxx_std_20)
-target_compile_definitions(awiline_core PRIVATE
-    AWILINE_DEVELOPMENT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
-)
+if(AWILINE_STANDALONE)
+    target_compile_definitions(awiline_core PUBLIC AWILINE_STANDALONE=1)
+else()
+    target_compile_definitions(awiline_core PRIVATE AWILINE_DEVELOPMENT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(awiline_core PRIVATE -Wall -Wextra -Wpedantic)

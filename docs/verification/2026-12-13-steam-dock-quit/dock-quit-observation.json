@@ -1,0 +1,26 @@
+{
+  "user_action": "User confirmed Quit from Dock",
+  "samples": [
+    {
+      "time": "2026-12-13T16:02:40.413764+00:00",
+      "steam_processes": []
+    },
+    {
+      "time": "2026-12-13T16:02:45.463986+00:00",
+      "steam_processes": []
+    },
+    {
+      "time": "2026-12-13T16:02:50.510135+00:00",
+      "steam_processes": []
+    },
+    {
+      "time": "2026-12-13T16:02:55.559385+00:00",
+      "steam_processes": []
+    },
+    {
+      "time": "2026-12-13T16:03:00.615282+00:00",
+      "steam_processes": []
+    }
+  ],
+  "no_respawn": true
+}

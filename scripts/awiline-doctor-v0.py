@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from doctor.evidence import open_regular, bounded_text
+from launcher.layout import Layout
 
 
 # Capability descriptions, independent of programs and executable names.
@@ -126,6 +127,15 @@ def _feature_from_config(config, name):
 
 def read_manifest(build_directory, probe_prefix):
     build_directory = Path(build_directory).resolve()
+    layout = Layout()
+    if layout.packaged:
+        if build_directory != layout.runtime_root.resolve(): raise ValueError('Unexpected standalone runtime')
+        from launcher.setup import load_manifest
+        manifest = load_manifest(layout)
+        caps = manifest['capabilities']
+        features = {name: True for name in ('coreaudio','vulkan','wow64','x86','x64','rosetta')}
+        features.update(freetype=None,fontconfig=None,wined3d=True,dxvk=None,d3dmetal=None,mono=None,gecko=None)
+        return CapabilityManifest(manifest['runtime_id'], 'wine-11.0', build_directory/'wine', features)
     wine = build_directory / "wine"
     config_file = build_directory / "config.log"
     if not wine.is_file() or not config_file.is_file():
@@ -295,7 +305,9 @@ def probe_windows(pid):
         "print(String(data:data,encoding:.utf8)!)"
     )
     try:
-        result = subprocess.run(["/usr/bin/swift", "-e", code], capture_output=True,
+        layout = Layout()
+        command = [str(layout.contents/"Helpers/doctor-window-probe"),str(int(pid))] if layout.packaged else ["/usr/bin/swift","-e",code]
+        result = subprocess.run(command, capture_output=True,
                                 text=True, timeout=12, check=True)
         observation = json.loads(result.stdout.strip().splitlines()[-1])
         return observation if observation.get("observed") else None

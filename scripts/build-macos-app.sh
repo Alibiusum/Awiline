@@ -3,6 +3,10 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "${script_dir}/.." && pwd)"
+if test "${1:-}" = "--standalone"; then
+    shift
+    exec /bin/bash "${script_dir}/build-standalone-app.sh" "$@"
+fi
 app="${repo_root}/dist/Awiline.app"
 cli="${repo_root}/.awiline-dev/build/awiline-mvp/awiline"
 
