@@ -13,10 +13,10 @@ TrackMania before this experiment.
 The current runtime was tested explicitly from a scratch copy of the
 `trackmania-official` bottle on 2026-09-30. Runtime identity:
 
-- Wine executable: `/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine`
+- Wine executable: `${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine`
 - Wine version: `wine-11.0`
 - Wine SHA-256: `b75003c284dc9ac5582762c05def6ec2b5fd4f85a295fd388940f219a5ae5e80`
-- Configuration file: `/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/config.log`
+- Configuration file: `${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/config.log`
 - Configuration SHA-256: `bb171961ca6a2f2e1e853146292367ad2de92c9f913913046a9b82693fe13637`
 - Scratch bottle: `/tmp/awiline-trackmania-b750-verify/bottle`
 - Scratch user data: `/tmp/awiline-trackmania-b750-verify/UserData`

@@ -1,6 +1,6 @@
 # Current status: final build completed
 
-The final app including diagnosticOutput suppression was successfully rebuilt using Awiline Development and passed strict codesign verification. No signing process or user prompt is pending. The unattended attempt failed with errSecInternalComponent; retry while user was present succeeded. Historical pending-signing notes below are superseded. Current deliverable: `/Users/alibi/Documents/Awiline/dist/Awiline.app`. Do not redo implementation. Reports and8screenshots are in the outputs folder. Remaining items are gameplay/Steam-runtime verification and future richer controls, not build blockers.
+The final app including diagnosticOutput suppression was successfully rebuilt using Awiline Development and passed strict codesign verification. No signing process or user prompt is pending. The unattended attempt failed with errSecInternalComponent; retry while user was present succeeded. Historical pending-signing notes below are superseded. Current deliverable: `${AWILINE_ROOT}/dist/Awiline.app`. Do not redo implementation. Reports and8screenshots are in the outputs folder. Remaining items are gameplay/Steam-runtime verification and future richer controls, not build blockers.
 
 # Awiline UI and library — final handoff, 2026-10-27
 
@@ -22,8 +22,8 @@ User approved the full SwiftUI update and recovery of actual prior games. Curren
 
 ## Continue here
 1. Check pending shell session98710/build PID50115/codesign50147 (PIDs may be stale). It builds a staged app and preserves previous `dist/Awiline.app` until verification. User was asked to acknowledge macOS codesign key request.
-2. After successful final build, verify strict signature and open exactly `/Users/alibi/Documents/Awiline/dist/Awiline.app` using native CUA. Keep app closed during replacement.
-3. Capture home/library/details/Steam/environments/settings screenshots through CUA, save to `/Users/alibi/Documents/Codex/2026-10-27/new-chat/outputs`.
+2. After successful final build, verify strict signature and open exactly `${AWILINE_ROOT}/dist/Awiline.app` using native CUA. Keep app closed during replacement.
+3. Capture home/library/details/Steam/environments/settings screenshots through CUA, save to `${HOME}/Documents/Codex/2026-10-27/new-chat/outputs`.
 4. If practical, launch TrackMania from actual GUI and stop only that test's owned processes. Preexisting managed Windows Steam may be running; do not stop user sessions for the test. Do not claim the historical/user-driven launch attempts as a test performed by this agent.
 5. Update report JSON in the outputs folder with actual final results and limitations. Move our untracked `work/` intermediate files to ignored `.awiline-dev/ui-verification-20261027/` after checking destination, leaving preexisting `output/` untouched.
 6. Final answer in Russian, concise with app/report/screenshot links and PEAK missing-source limitation. No commit/push/merge unless requested.
@@ -38,7 +38,7 @@ python3 -B -m unittest discover -s tests/scripts -p test_product_launch.py
 python3 -B tests/macos/build_macos_app_safety_test.py
 AWILINE_SIGNING_IDENTITY='Awiline Development' scripts/build-macos-app.sh
 /usr/bin/codesign --verify --deep --strict dist/Awiline.app
-python3 -B scripts/awiline-library.py --repository-root /Users/alibi/Documents/Awiline snapshot
+python3 -B scripts/awiline-library.py --repository-root ${AWILINE_ROOT} snapshot
 ```
 
 ## Additional completed checks after resume

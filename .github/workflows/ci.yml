@@ -1,0 +1,49 @@
+name: Source checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain versions
+        run: |
+          sw_vers
+          clang++ --version
+          cmake --version
+          swift --version
+          python3 --version
+      - name: Build C++ CLI and regression suite
+        run: |
+          cmake -S . -B .awiline-dev/build/ci -DCMAKE_BUILD_TYPE=Debug
+          cmake --build .awiline-dev/build/ci -j 3
+          ctest --test-dir .awiline-dev/build/ci --output-on-failure
+      - name: Typecheck SwiftUI sources
+        run: swiftc -swift-version 5 -parse-as-library -typecheck macos/*.swift
+      - name: Swift model and CLI bridge checks
+        run: |
+          swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/AwilineCLI.swift tests/macos/AwilineModelTests.swift -o .awiline-dev/build/ci/model-tests
+          .awiline-dev/build/ci/model-tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Existing image test dependencies
+        run: python -m pip install Pillow==11.3.0 numpy==2.0.2
+      - name: Python full regression suite
+        run: |
+          python3 -m unittest discover -s tests/scripts -p "test_*.py"
+          python3 tests/macos/build_macos_app_safety_test.py
+      - name: Standalone Swift checks
+        run: |
+          swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/AwilineCLI.swift tests/macos/AwilineStandaloneTests.swift -o .awiline-dev/build/ci/standalone-tests
+          .awiline-dev/build/ci/standalone-tests
+      - name: Public documentation links and images
+        run: python3 scripts/check-public-docs.py

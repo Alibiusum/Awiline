@@ -1,4 +1,5 @@
 """The GUI's launch path: ordinary native launch, isolated Doctor, promotion."""
+from launcher.layout import Layout, dev_root, code_root
 import argparse
 import fcntl
 import hashlib
@@ -269,7 +270,7 @@ def stop_source(bottle, root):
     runtime = metadata['runtime_id']
     if runtime not in ('wine-11.0-rosetta', 'wine-11.0-freetype', 'wine-11.0-ft-vulkan'):
         raise ValueError('Unsupported product runtime')
-    server = root / '.awiline-dev/build' / runtime / 'server/wineserver'
+    server = (Layout(root).runtime_root if Layout(root).packaged else dev_root(root)/'build'/runtime) / 'server/wineserver'
     engine(1).stop_prefix_server(server, {**os.environ, 'WINEPREFIX': str(bottle / 'prefix')})
     reap_detached(bottle / 'prefix')
 
@@ -298,9 +299,9 @@ def launch(root, cli, bottle_id, executable, output, *, arguments=(), user_repor
     executable = Path(executable).resolve(strict=True)
     if not re.fullmatch(r'game-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', bottle_id):
         raise ValueError('Product launch requires a per-game UUID bottle')
-    bottle = root / '.awiline-dev/state/bottles' / bottle_id
+    bottle = dev_root(root) / 'state/bottles' / bottle_id
     output.mkdir(parents=True, exist_ok=False)
-    locks = root / '.awiline-dev/state/launch-locks'
+    locks = dev_root(root) / 'state/launch-locks'
     locks.mkdir(parents=True, exist_ok=True)
     with (locks / bottle_id).open('a') as lock:
         # Lock lives outside the exchanged bottle and spans the final game run.
@@ -437,11 +438,11 @@ def confirm_graphics_repair(root, bottle_id, run_id, executable, *, quiesce=stop
     if not re.fullmatch(r'[0-9a-f]{32}', run_id):
         raise ValueError('Invalid pending repair run ID')
     root = Path(root).resolve(strict=True)
-    run_path = root / '.awiline-dev/product/runs' / run_id
+    run_path = dev_root(root) / 'product/runs' / run_id
     if run_path.is_symlink():
         raise ValueError('Pending repair run must not be a symlink')
     output = run_path.resolve()
-    bottle = root / '.awiline-dev/state/bottles' / bottle_id
+    bottle = dev_root(root) / 'state/bottles' / bottle_id
     pending = output / 'result.json'
     report = output / 'doctor/report.json'
     if (output.is_symlink() or not output.is_dir() or pending.is_symlink() or not pending.is_file()
@@ -461,7 +462,7 @@ def confirm_graphics_repair(root, bottle_id, run_id, executable, *, quiesce=stop
             or result['registration'].get('source_bottle_id') != bottle_id
             or not selected or selected.get('kind') != 'graphics_provider'):
         raise ValueError('Pending report is not a user-attributed graphics repair')
-    lock_path = root / '.awiline-dev/state/launch-locks' / bottle_id
+    lock_path = dev_root(root) / 'state/launch-locks' / bottle_id
     with lock_path.open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         quiesce(bottle, root)
@@ -474,6 +475,16 @@ def confirm_graphics_repair(root, bottle_id, run_id, executable, *, quiesce=stop
 
 
 def main(argv=None):
+    """Keep cancellation handlers scoped to this invocation, including errors."""
+    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        return _main(argv)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
+def _main(argv=None):
     parser = argparse.ArgumentParser(prog='awiline launch')
     parser.add_argument('--repository-root', required=True, type=Path)
     parser.add_argument('--cli', required=True, type=Path)
@@ -488,7 +499,7 @@ def main(argv=None):
     parser.add_argument('executable', type=Path, nargs='?')
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
-    output = args.repository_root / '.awiline-dev/product/runs' / uuid4().hex
+    output = dev_root(args.repository_root) / 'product/runs' / uuid4().hex
     report_path = output / 'result.json'
     def emit(phase):
         print(json.dumps({'event': phase}), flush=True)
@@ -513,11 +524,11 @@ def main(argv=None):
         elif args.confirm_graphics_run:
             result = confirm_graphics_repair(args.repository_root, args.bottle, args.confirm_graphics_run,
                                              args.executable)
-            report_path = (args.repository_root / '.awiline-dev/product/runs' /
+            report_path = (dev_root(args.repository_root) / 'product/runs' /
                            args.confirm_graphics_run / 'promotion.json')
         else:
             from .steam_environment import registered_game
-            bottle = args.repository_root / '.awiline-dev/state/bottles' / args.bottle
+            bottle = dev_root(args.repository_root) / 'state/bottles' / args.bottle
             if not (bottle / 'product.json').is_file() and registered_game(args.repository_root, args.bottle) is None:
                 if args.report_graphics_output_broken:
                     result = {'status': 'needs_user', 'outcome': 'UNKNOWN',

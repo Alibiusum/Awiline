@@ -14,22 +14,22 @@
       "cli_sha256": "6c8f6643aaecc47a5355a72fe11db0f5200fad2a92d8d9ffd146cbd8cd6fbd5d",
       "commands": [
         [
-          "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline",
+          "${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline",
           "doctor",
           "benchmark",
           "freeze",
           "--catalog",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+          "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
           "--output",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json"
+          "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json"
         ],
         [
-          "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline",
+          "${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline",
           "doctor",
           "benchmark",
           "verify",
           "--lock",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json",
+          "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json",
           "--seal",
           "844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2"
         ]
@@ -57,7 +57,7 @@
       "benchmark_id": "AWILINE-BENCH-001",
       "raw_results_seal": "531f25b313126a2169c122b683ca5501f920400bc4564908d8e1eb4a32d84386",
       "manifest_sha256": "71c7ab97143feb81d3a9010e8db255a219615e7021604c46f934f1df9097fcc0",
-      "manifest": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/raw-results-seal.json",
+      "manifest": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/raw-results-seal.json",
       "created_at": "2026-09-25T10:52:57.940781+00:00",
       "files_and_directories": 47379,
       "posthoc_research_started": false
@@ -198,7 +198,7 @@
         "window_titles": null,
         "subprocesses": [
           {
-            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S04/baseline/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
+            "command": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S04/baseline/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
             "parent_pid": 4038,
             "pid": 6009
           }
@@ -236,9 +236,9 @@
         },
         "new_artifacts": [
           "benchmark-app/SumatraPDF-settings.txt",
-          "users/alibi/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
-          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
-          "users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt"
+          "users/developer/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
+          "users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
+          "users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -252,8 +252,8 @@
         "runs/S04/baseline/wine.log",
         "runs/S04/baseline/environment-before.json",
         "runs/S04/baseline/environment-after.json",
-        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
-        "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp"
+        "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
+        "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp"
       ]
     },
     {
@@ -303,7 +303,7 @@
         "window_titles": null,
         "subprocesses": [
           {
-            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S05/baseline/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
+            "command": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S05/baseline/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
             "parent_pid": 4038,
             "pid": 6645
           }
@@ -331,7 +331,7 @@
           "size": 435491
         },
         "new_artifacts": [
-          "users/alibi/Documents/My Games/Neverball/neverball.log"
+          "users/developer/Documents/My Games/Neverball/neverball.log"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -345,7 +345,7 @@
         "runs/S05/baseline/wine.log",
         "runs/S05/baseline/environment-before.json",
         "runs/S05/baseline/environment-after.json",
-        "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log"
+        "runs/S05/baseline/prefix/drive_c/users/developer/Documents/My Games/Neverball/neverball.log"
       ]
     },
     {
@@ -404,7 +404,7 @@
         ],
         "subprocesses": [
           {
-            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S06/baseline/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
+            "command": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S06/baseline/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
             "parent_pid": 4038,
             "pid": 7624
           }
@@ -436,9 +436,9 @@
         },
         "new_artifacts": [
           "benchmark-app/openttd-15.3-windows-win64/hwaccel.dat",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.json.log",
-          "users/alibi/Documents/OpenTTD/crash20260925085250.png"
+          "users/developer/Documents/OpenTTD/crash20260925085250.dmp",
+          "users/developer/Documents/OpenTTD/crash20260925085250.json.log",
+          "users/developer/Documents/OpenTTD/crash20260925085250.png"
         ]
       },
       "historical_doctor_class": "UNKNOWN",
@@ -452,8 +452,8 @@
         "runs/S06/baseline/wine.log",
         "runs/S06/baseline/environment-before.json",
         "runs/S06/baseline/environment-after.json",
-        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp",
-        "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log"
+        "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.dmp",
+        "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.json.log"
       ]
     },
     {
@@ -490,7 +490,7 @@
         "window_titles": null,
         "subprocesses": [
           {
-            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
+            "command": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
             "parent_pid": 4038,
             "pid": 8184
           }
@@ -579,7 +579,7 @@
         "window_titles": null,
         "subprocesses": [
           {
-            "command": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/loader/wine",
+            "command": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/loader/wine",
             "parent_pid": 4038,
             "pid": 9323
           }
@@ -695,7 +695,7 @@
     "E5"
   ],
   "active_experiments_authorized_or_run": false,
-  "evidence_root": "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001",
+  "evidence_root": "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001",
   "evidence_index": {
     "observations/S06/baseline/4s-pid7624.png": {
       "sha256": "429de4d90286dca14c6b80111c6963a193927b2f222f611686e4b4eecb765540",
@@ -725,11 +725,11 @@
       "sha256": "56b86cc5974c60c8a56b871ff721df7cfd820e7aed0aaa694ccee9c1e9359f6b",
       "bytes": 284462
     },
-    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
+    "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
       "sha256": "3a300db5994c26cb13006e087141a4fd22c20ca08d0aacee62221339163705ae",
       "bytes": 135832
     },
-    "runs/S04/baseline/prefix/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
+    "runs/S04/baseline/prefix/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
       "sha256": "8b8cb0ae3465ea03c433d15d6782b4d7e8bd1aeb6e5267d31711791310d7021e",
       "bytes": 7748
     },
@@ -761,7 +761,7 @@
       "sha256": "ced09a2fe1f9ebd8103ea183b32e1eb7f8867d481964188c0117d1780bbd0205",
       "bytes": 302078
     },
-    "runs/S05/baseline/prefix/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log": {
+    "runs/S05/baseline/prefix/drive_c/users/developer/Documents/My Games/Neverball/neverball.log": {
       "sha256": "781f236c0cd2f3f9d2cdd1fbe963ba47b3e72a9053ca73e53d83a3709ad29688",
       "bytes": 95
     },
@@ -793,11 +793,11 @@
       "sha256": "915031e2ba4ca53debddc84052437da63c3b1cb751f01d12b4d9a6908cebf80c",
       "bytes": 310330
     },
-    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.dmp": {
+    "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.dmp": {
       "sha256": "64ccaccc5677cb5f1f270c8bf1683ad0668748e6a0207b81b704f2dc8c1c034c",
       "bytes": 299294
     },
-    "runs/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925085250.json.log": {
+    "runs/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925085250.json.log": {
       "sha256": "b50eaa2a819c178272619998cb04d1a952bbda92bce41cd0aa59efbb73180028",
       "bytes": 15737
     },
@@ -1033,7 +1033,7 @@
   ],
   "full_analysis_and_plan_sections": {
     "Executive findings": "- **S04:** a text/font crash had an address, module list and matching Wine exception. Doctor reduced it to an unknown dump. A FreeType-enabled runtime was already available, but its benefit remains untested.\n- **S05/S06:** both hit the same FAudio mastering-voice problem after audio-driver initialization failed. These are not two proven graphics failures. The Wine wrapper ignores the underlying mastering-voice creation result; later source-voice creation dereferences a missing master. All frozen runtimes lack CoreAudio. Secondary font crashes complicate the evidence.\n- **S07:** OpenGL renderer initialization succeeded, then a pixel shader failed to compile and the application exited 0. The fresh application log contains the failure chain; Doctor's artifact filter and diagnosis input omit it.\n- **S09:** the managed bootstrap DLL is present on disk but disabled by `WINEDLLOVERRIDES=mscoree,mshtml=`. The CLR header and static import were already collected. The generic missing-dependency class is useful, but the component and effective loading policy are lost. No managed-runtime provider exists; copying one DLL is not a CLR installation.\n- No case proves a launcher survived a dead application child. Two cases remained alive after a known failure, but this does not establish a new universal hang class. Process liveness, functional failure, visibility and oracle availability should be independent observations.\n\nThe original **4 WORKS / 5 FAILS / 1 UNKNOWN**, **0 candidates**, **0 fixes**, **7/10 raw UNKNOWN** and verdict **FAILED TO GENERALIZE** remain unchanged.",
-    "Evidence discipline": "Read: original reports and RunRecords, stdout/Wine logs, application logs, minidump headers, source/output filesystem and registry snapshots, process/window observations, Doctor source, frozen runtime/provider/graphics declarations, local Wine source, and primary upstream documentation/source. Static PE and minidump decoding only reads bytes; it does not load executable code.\n\nNo sample was relaunched. No Wine invocation, build, package installation, runtime probe, provider change, threshold adjustment or UI interaction was performed. Only this document and its companion [JSON](doctor-bench001-postmortem.json) are new deliverables. All BENCH-001 artifacts remain immutable. The JSON records exact evidence hashes, source locations, original seals, and the final integrity result.\n\nEvidence root on the study host: `/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/`. Paths below beginning with `runs/` or `observations/` are relative to that root. The original [benchmark report](AWILINE_DOCTOR_BLIND_BENCH_001.md), [machine report](doctor-blind-bench-001.json) and [evidence archive](doctor-blind-bench-001-evidence.zip) remain the historical record.\n\nConfidence distinguishes **observed incident/locus** from **causal trigger** and **proposed remedy**. HIGH confidence in a crash address does not establish that changing one capability will make the whole application work.\n\n### Versions and analysis commands\n\nVersion identities come from the sealed run records: Wine **11.0**, macOS **26.6.2 (25G83)** on Apple M2 arm64, Python **3.9.6**, Pillow **11.3.0**, NumPy **2.0.2**. No Wine version probe was rerun. Application versions are specified in the five case headings. Offline symbolication results were already sealed in `posthoc-symbolication.json`; this task read them and the corresponding source, without invoking a debugger or rerunning symbolication.\n\nRead-only commands used include `rg -n` and `nl -ba`/`sed -n` for source/log inspection, native `python3` with JSON/hashlib/struct for recorded data and PE/minidump decoding, and these Git checks:\n\n```sh\ngit status --short\ngit log -3 --oneline\ngit diff --exit-code 9a35cb5 -- doctor scripts src CMakeLists.txt docs/research/AWILINE_DOCTOR_BLIND_BENCH_001.md docs/research/doctor-blind-bench-001.json docs/research/doctor-blind-bench-001-evidence.zip\ngit diff --check\n```\n\nIntegrity checks used native Python with `PYTHONDONTWRITEBYTECODE=1`, calling the existing pure `doctor.benchmark.verify_seal` and `assert_inventory` on the evaluator lock, raw-results inventory, registration/input inventories and judgment seal. These functions hash local files; they do not launch Wine. The postmortem's 50 referenced evidence files were also checked individually. Native Python file writes were restricted to the two new postmortem deliverables. No application or regression test suite was executed in this analysis-only task.",
+    "Evidence discipline": "Read: original reports and RunRecords, stdout/Wine logs, application logs, minidump headers, source/output filesystem and registry snapshots, process/window observations, Doctor source, frozen runtime/provider/graphics declarations, local Wine source, and primary upstream documentation/source. Static PE and minidump decoding only reads bytes; it does not load executable code.\n\nNo sample was relaunched. No Wine invocation, build, package installation, runtime probe, provider change, threshold adjustment or UI interaction was performed. Only this document and its companion [JSON](doctor-bench001-postmortem.json) are new deliverables. All BENCH-001 artifacts remain immutable. The JSON records exact evidence hashes, source locations, original seals, and the final integrity result.\n\nEvidence root on the study host: `${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/`. Paths below beginning with `runs/` or `observations/` are relative to that root. The original [benchmark report](AWILINE_DOCTOR_BLIND_BENCH_001.md), [machine report](doctor-blind-bench-001.json) and [evidence archive](doctor-blind-bench-001-evidence.zip) remain the historical record.\n\nConfidence distinguishes **observed incident/locus** from **causal trigger** and **proposed remedy**. HIGH confidence in a crash address does not establish that changing one capability will make the whole application work.\n\n### Versions and analysis commands\n\nVersion identities come from the sealed run records: Wine **11.0**, macOS **26.6.2 (25G83)** on Apple M2 arm64, Python **3.9.6**, Pillow **11.3.0**, NumPy **2.0.2**. No Wine version probe was rerun. Application versions are specified in the five case headings. Offline symbolication results were already sealed in `posthoc-symbolication.json`; this task read them and the corresponding source, without invoking a debugger or rerunning symbolication.\n\nRead-only commands used include `rg -n` and `nl -ba`/`sed -n` for source/log inspection, native `python3` with JSON/hashlib/struct for recorded data and PE/minidump decoding, and these Git checks:\n\n```sh\ngit status --short\ngit log -3 --oneline\ngit diff --exit-code 9a35cb5 -- doctor scripts src CMakeLists.txt docs/research/AWILINE_DOCTOR_BLIND_BENCH_001.md docs/research/doctor-blind-bench-001.json docs/research/doctor-blind-bench-001-evidence.zip\ngit diff --check\n```\n\nIntegrity checks used native Python with `PYTHONDONTWRITEBYTECODE=1`, calling the existing pure `doctor.benchmark.verify_seal` and `assert_inventory` on the evaluator lock, raw-results inventory, registration/input inventories and judgment seal. These functions hash local files; they do not launch Wine. The postmortem's 50 referenced evidence files were also checked individually. Native Python file writes were restricted to the two new postmortem deliverables. No application or regression test suite was executed in this analysis-only task.",
     "Root-cause matrix": "| Sample | Actual symptom | Available evidence | Doctor saw | Doctor missed | Likely root cause | Missing mechanism | Existing candidate possible? |\n|---|---|---|---|---|---|---|---|\n| S04 SumatraPDF | Toolbar startup crash; process survives until bound; PDF not verified | Crash text, dump, repeated AV, gdi32 load base, font-sizing log | Fatal dump; unknown module/address/class | Text crash format, x64 mapping, causal font context | Invalid glyph/font cache during string sizing; absent FreeType is a plausible trigger | Crash normalization and module correlation | **Yes, relevant FreeType runtime experiment**; no proven fix |\n| S05 Neverball | AV before observed gameplay; debugger error cascade; timeout | XAudio load, no audio driver, AV address, 86 console-font errors after first fault | Unknown access violation | Primary audio fault versus secondary debugger failures | No audio endpoint/master, followed by FAudio null dereference | Incident ordering plus effective audio capability model | **No audio candidate**; font runtime would target secondary errors |\n| S06 OpenTTD | Black window, audio crash, later font fault, exit 2 | JSON stack, XAudio load/base, no audio driver, capture, dump | Unknown fatal dump; nonzero exit | Named audio stack and later secondary text fault | Same FAudio master-voice failure as S05 | Structured stack normalization and multi-incident attribution | **No primary audio candidate**; FreeType may affect later crash UI only |\n| S07 GpuTest | Renderer starts; shader compilation fails; shutdown with exit 0 | Fresh application log, GL/GLSL versions, shader error, terminal init failure | Exit-zero-unverified; no failure | Changed text log and functional initialization failure | Shader/compiler-language incompatibility in the observed native OpenGL path | Fresh-log ingestion plus stage-specific initialization diagnosis | **No relevant native OpenGL candidate** in D3D9 catalog |\n| S09 KeePass | Loader exits 53 before managed entry | IL-only error, mscoree import/CLR header, disabled override, DLL files on disk | MISSING_DEPENDENCY; empty component list | IL-only diagnostic format, effective disablement, managed capability | Managed bootstrap disabled; usable CLR environment also not demonstrated | Requirement/capability reconciliation and explicit no-provider reason | **No**; app-local DLL providers do not supply a managed runtime |",
     "1. S04 — SumatraPDF 3.6.1 x64": "### Expected and observed\n\nExpected: open the registered PDF with legible heading/subtitle and the ordered red/green/blue squares. Actual: toolbar initialization raises an access violation, invokes the application's crash handler, and remains alive until the 24-second bound (recorded 24.455 s). `exit_code=null` denotes harness termination, not a clean application exit. Captures at 4/12/20 seconds reject an eligible window as hidden/on another Space. Neither blank content nor a deadlocked event loop was observed.\n\n### Failure chain\n\n1. The correct registered PDF path is resolved; toolbar font size 11 is selected.\n2. Wine records AV `c0000005` at `0x6ffffe16bc39`, read target `0x70` (`wine.log:239–271`). The first callback exception is ignored by Wine; a later occurrence reaches the crash handler. A first-chance exception alone would not prove fatal failure.\n3. `sumatrapdfcrash.txt:21–23` names `gdi32.dll`; line 84 gives mapped base `0x6ffffe130000`. The resulting **RVA is `0x3bc39`**. The adjacent `01:...3ac39` notation is a section-relative address, not the module RVA.\n4. Previously sealed offline symbolication resolves the RVA to `ScriptString_pSize`, local Wine `dlls/gdi32/uniscribe/usp10.c:3799`: accessing the first glyph cache's text metrics. Registers show a null value and the low invalid read address.\n5. The crash handler attempts symbol download/report activity, fails to obtain symbols, and produces text plus a minidump. Later network errors are consequences, not the initial fault.\n\nStatic decoding of the dump confirms thread `0x24`, `c0000005`, the same IP and read target. Its standard module-list count is zero despite a reserved stream region. A dump-only mapper is insufficient here; the text module list and Wine load log supply the missing context. No full memory/debugger execution was required.\n\n### Why Doctor loses the diagnosis\n\n- `artifact_snapshot` finds crash-named files, but `FATAL_TEXT` does not match the report's `Exception: C0000005 EXCEPTION_ACCESS_VIOLATION` spelling. The `.dmp` is accepted by extension and then read as text, producing a generic fatal exception.\n- `parse_crash_artifact` expects `at address 0x...` and `START-END: module`, not `Faulting IP: ...` and `Module: BASE SIZE NAME`.\n- `symbolize` chooses `i386-windows` and an i686 tool regardless of actual module architecture. Its tools are found through PATH; the frozen PATH has no cross-addr2line/objdump, although post-hoc tools exist under `/opt/homebrew/bin`. This is an additional limitation, not the original parser failure.\n- The module/address is therefore lost before the existing `TEXT_FONT` classifier and runtime-capability ranker can work.\n\n**Hypothesis/confidence:** text/font cache crash **HIGH**; missing FreeType as the upstream trigger **MEDIUM**. `init_script_cache` has failure paths when font metrics are unavailable, and the baseline lacks FreeType, but no log proves the exact failed call/return. A further application bug or later blocker is not excluded.\n\n**Frozen space:** the FreeType runtime is already compatible with x64 and enables a relevant capability. The necessary diagnostic information existed; a working repair has not been demonstrated. Gaps: `MISSING_SIGNAL` at normalization and interpretation, plus `ORACLE_LIMITATION` for confirming PDF display. This is not evidence for a Sumatra-specific rule.",
     "2. S05 — Neverball 1.6.0 x86": "### Expected and observed\n\nExpected: load the bundled bumps course, showing ball, textured platform and HUD in two captures. Actual: unhandled read at `0x84`; no eligible window at 4/12/20 seconds; process still observed at the bound (24.782 s). There is no recorded child exit or proven deadlock.\n\n### Failure chain\n\n1. SDL and imported OpenGL libraries load. Loading `opengl32.dll` alone does not demonstrate a renderer/context or first frame.\n2. `xaudio2_7.dll` loads at `0x78430000` (`wine.log:416`). `mmdevapi` immediately reports that none of the configured audio drivers initialized (line 418).\n3. The first relevant AV is at `0x78441c64`, read `0x84` (lines 505–533). **RVA `0x11c64`** resolves to `FAudio_INTERNAL_VoiceOutputFrequency`, `FAudio_internal.c:1600`, dereferencing `audio->master`.\n4. Wine starts debugger handling. Only afterward the log contains **86** console-font errors and **85** unhandled divide-by-zero notices. These are a diagnostic failure cascade; counting or classifying the most frequent message would target the wrong primary blocker.\n5. The application log only reports startup and a locale warning. It contains no level-render evidence.\n\nThe tagged [Neverball startup source](https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/ball/main.c) calls audio initialization before video initialization and level loading. Its [audio code](https://raw.githubusercontent.com/Neverball/neverball/neverball-1.6.0/share/audio.c) uses `SDL_OpenAudio`. This supports a pre-video audio failure; the exact SDL/XAudio return sequence was not traced in this run.\n\n### Why Doctor loses the diagnosis\n\nThe Wine line says `at address 78441C64` without `0x`; the parser misses it. The already recorded `loaddll` base is never joined to that event. `diagnose` receives only a generic crash with unknown subsystem, not the audio initialization chain. Although the legacy v0 code knows some AUDIO modules, the integrated `FailureEvidence` only admits three failure classes; an AUDIO result would be retained as an unhandled observation and demoted to UNKNOWN. Merely adding another regex would not create an audio candidate.\n\n**Hypothesis/confidence:** audio failure locus **HIGH**; absent audio endpoint/master followed by unchecked failure propagation **HIGH as the leading explanation**, not an observed API-return trace. All frozen runtimes disable CoreAudio, and there is no audio driver/provider action. The secondary font problems may remain after audio progress.\n\n**Gaps:** `MISSING_SIGNAL`/incident attribution, `MISSING_FAILURE_CLASS` in the supported action vocabulary, and `MISSING_PROVIDER`/runtime capability. The richer domain can be preserved without immediately creating a new top-level class. No graphics-output fix is justified by the absence of a window.",

@@ -1,4 +1,5 @@
 """One diagnostic execution for an unregistered local input; never a repair."""
+from launcher.layout import Layout, dev_root, code_root
 import fcntl
 import os
 from pathlib import Path
@@ -63,7 +64,7 @@ def launch_baseline(root, bottle_id, executable, output, *, arguments=(), emit=l
         return {'status': 'needs_user', 'outcome': 'UNKNOWN', 'reason': str(error),
                 'next_step': 'Выберите самодостаточную локальную папку приложения с её EXE.'}
     output.mkdir(parents=True, exist_ok=False)
-    locks = root / '.awiline-dev/state/launch-locks'
+    locks = dev_root(root) / 'state/launch-locks'
     locks.mkdir(parents=True, exist_ok=True)
     with (locks / bottle_id).open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

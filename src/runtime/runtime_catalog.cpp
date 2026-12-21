@@ -35,6 +35,9 @@ const bottle::RuntimeId& RuntimeCatalog::DefaultRuntimeId()
 
 RuntimeCatalog RuntimeCatalog::Development(const core::Paths& paths)
 {
+    if (paths.IsStandalone()) {
+        return RuntimeCatalog{{RuntimeDescriptor{DefaultRuntimeId(), paths.WineExecutable(), "arm64", "x86_64", true, true, "Rosetta"}}};
+    }
     return RuntimeCatalog{{
         RuntimeDescriptor{
             DefaultRuntimeId(),

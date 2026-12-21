@@ -319,30 +319,30 @@
   "launches": [
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
           "benchmark.pdf"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -400,7 +400,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -432,18 +432,18 @@
           "drive_c/windows/syswow64/dll4d1.tmp",
           "drive_c/windows/syswow64/dll397.tmp",
           "drive_c/windows/system32/dllfcb6.tmp",
-          "drive_c/users/alibi/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
+          "drive_c/users/developer/AppData/Local/Microsoft/Windows/INetCookies/index.dat",
           "drive_c/windows/syswow64/dll108.tmp",
           "drive_c/windows/system32/dllfb20.tmp",
           "drive_c/windows/system32/dllfcb7.tmp",
           "drive_c/windows/system32/dllf8ad.tmp",
-          "drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
+          "drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp",
           "drive_c/windows/system32/dllf998.tmp",
           "drive_c/windows/syswow64/dll19e.tmp",
           "drive_c/windows/syswow64/dll1f5.tmp",
           "drive_c/windows/system32/dllf8b5.tmp",
           "drive_c/windows/system32/dllfca2.tmp",
-          "drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
+          "drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt",
           "drive_c/windows/system32/dllf9c0.tmp",
           "drive_c/windows/system32/dllfafa.tmp",
           "drive_c/windows/syswow64/dll3e7.tmp",
@@ -484,7 +484,7 @@
           "drive_c/windows/system32/dllf9dd.tmp",
           "drive_c/windows/system32/dllf8b6.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-A/command.json",
         "duration_seconds": 26.001,
         "exit_code": null,
         "id": "E1-A",
@@ -498,30 +498,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
           "benchmark.pdf"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -579,7 +579,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-freetype",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
           "wine_sha256": "e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c",
           "wine_version": "wine-11.0"
         },
@@ -931,7 +931,7 @@
           "drive_c/windows/system32/schannel.dll",
           "drive_c/windows/system32/comsvcs.dll",
           "drive_c/windows/syswow64/qmgrprxy.dll",
-          "drive_c/users/alibi/AppData/Roaming/Microsoft/Windows/Recent/benchmark.pdf.lnk",
+          "drive_c/users/developer/AppData/Roaming/Microsoft/Windows/Recent/benchmark.pdf.lnk",
           "drive_c/windows/syswow64/snmpapi.dll",
           "drive_c/windows/syswow64/mshtml.dll",
           "drive_c/windows/system32/clusapi.dll",
@@ -2151,7 +2151,7 @@
           "drive_c/windows/system32/mmcndmgr.dll",
           "drive_c/windows/syswow64/regsvr32.exe"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/command.json",
         "duration_seconds": 26.596,
         "exit_code": null,
         "id": "E1-B",
@@ -2165,31 +2165,31 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
           "--level",
           "map-easy/bumps.sol"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix/drive_c/benchmark-app/neverball-1.6.0",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix/drive_c/benchmark-app/neverball-1.6.0",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/temp",
           "WINEDEBUG": "+seh,+loaddll,+mmdevapi,+xaudio2",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -2238,7 +2238,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -2264,7 +2264,7 @@
           "drive_c/windows/syswow64/dll42b.tmp",
           "drive_c/windows/system32/dllfb12.tmp",
           "drive_c/windows/syswow64/dll4be.tmp",
-          "drive_c/users/alibi/Documents/My Games/Neverball/neverball.log",
+          "drive_c/users/developer/Documents/My Games/Neverball/neverball.log",
           "drive_c/windows/system32/dllf8aa.tmp",
           "drive_c/windows/system32/dllf9c0.tmp",
           "drive_c/windows/syswow64/dll43f.tmp",
@@ -2319,7 +2319,7 @@
           "drive_c/windows/syswow64/dll467.tmp",
           "drive_c/windows/system32/dllfbd4.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-A/command.json",
         "duration_seconds": 27.172,
         "exit_code": null,
         "id": "E2-A",
@@ -2333,30 +2333,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix/drive_c/research-fixtures/audio-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix/drive_c/research-fixtures/audio-probe.exe",
           "27"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/temp",
           "WINEDEBUG": "+seh,+loaddll,+mmdevapi,+xaudio2",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -2409,7 +2409,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -2489,7 +2489,7 @@
           "drive_c/windows/syswow64/dllfe.tmp",
           "drive_c/windows/system32/dllfb14.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E2-audio-probe/command.json",
         "duration_seconds": 3.009,
         "exit_code": 90,
         "id": "E2-audio-probe",
@@ -2503,34 +2503,34 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
           "-g",
           "-G",
           "1",
           "-r",
           "800x600"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/temp",
           "WINEDEBUG": "+seh,+loaddll,+mmdevapi,+xaudio2",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -2582,7 +2582,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -2599,7 +2599,7 @@
           "drive_c/windows/system32/dllfb66.tmp",
           "user.reg",
           "drive_c/windows/system32/dllfb46.tmp",
-          "drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.json.log",
+          "drive_c/users/developer/Documents/OpenTTD/crash20260925121907.json.log",
           "drive_c/windows/syswow64/dlld9.tmp",
           "drive_c/windows/system32/dllfb7f.tmp",
           "drive_c/windows/syswow64/dll109.tmp",
@@ -2619,12 +2619,12 @@
           "drive_c/windows/system32/dllfb20.tmp",
           "drive_c/windows/system32/dllfb7a.tmp",
           "drive_c/windows/syswow64/dll19e.tmp",
-          "drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.dmp",
+          "drive_c/users/developer/Documents/OpenTTD/crash20260925121907.dmp",
           "drive_c/windows/system32/dllfa47.tmp",
           "drive_c/windows/syswow64/dll37e.tmp",
           "drive_c/windows/syswow64/dll101.tmp",
           "drive_c/windows/system32/dllf9dc.tmp",
-          "drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.png",
+          "drive_c/users/developer/Documents/OpenTTD/crash20260925121907.png",
           "drive_c/windows/syswow64/dll1f7.tmp",
           "drive_c/windows/syswow64/dll37b.tmp",
           "drive_c/windows/system32/dllfb29.tmp",
@@ -2666,7 +2666,7 @@
           "drive_c/windows/system32/dllfcb6.tmp",
           "drive_c/windows/system32/dllfcb5.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-A/command.json",
         "duration_seconds": 7.111,
         "exit_code": 2,
         "id": "E3-A",
@@ -2680,30 +2680,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix/drive_c/research-fixtures/audio-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix/drive_c/research-fixtures/audio-probe.exe",
           "28"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/temp",
           "WINEDEBUG": "+seh,+loaddll,+mmdevapi,+xaudio2",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -2756,7 +2756,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -2836,7 +2836,7 @@
           "drive_c/windows/system32/dllf9dd.tmp",
           "drive_c/windows/system32/dllfb90.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E3-audio-probe/command.json",
         "duration_seconds": 2.963,
         "exit_code": 90,
         "id": "E3-audio-probe",
@@ -2850,34 +2850,34 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
           "/test=pixmark_piano",
           "/width=640",
           "/height=480",
           "/display_info",
           "/debug_log_frame_data"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/temp",
           "WINEDEBUG": "+seh,+loaddll,+wgl,+opengl",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -2919,7 +2919,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3000,7 +3000,7 @@
           "drive_c/windows/syswow64/dll19e.tmp",
           "drive_c/windows/system32/dllfb90.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-A/command.json",
         "duration_seconds": 3.363,
         "exit_code": 0,
         "id": "E4-A",
@@ -3014,29 +3014,29 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix/drive_c/research-fixtures/shader-probe.exe"
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix/drive_c/research-fixtures/shader-probe.exe"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/temp",
           "WINEDEBUG": "+seh,+loaddll,+wgl,+opengl",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -3086,7 +3086,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3166,7 +3166,7 @@
           "drive_c/windows/system32/dllf9bf.tmp",
           "drive_c/windows/system32/dllfb66.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E4-shader-control/command.json",
         "duration_seconds": 8.36,
         "exit_code": 0,
         "id": "E4-shader-control",
@@ -3180,29 +3180,29 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix/drive_c/benchmark-app/KeePass.exe"
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix/drive_c/benchmark-app/KeePass.exe"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/temp",
           "WINEDEBUG": "+seh,+loaddll,+mscoree",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -3241,7 +3241,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3320,7 +3320,7 @@
           "drive_c/windows/syswow64/dll108.tmp",
           "drive_c/windows/system32/dllfb85.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-A/command.json",
         "duration_seconds": 2.734,
         "exit_code": 53,
         "id": "E5-A",
@@ -3334,29 +3334,29 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix/drive_c/benchmark-app/KeePass.exe"
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix/drive_c/benchmark-app/KeePass.exe"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/temp",
           "WINEDEBUG": "+seh,+loaddll,+mscoree",
           "WINEDLLOVERRIDES": "mscoree=b;mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -3395,7 +3395,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3475,7 +3475,7 @@
           "user.reg",
           "drive_c/windows/syswow64/dll23b.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-B/command.json",
         "duration_seconds": 2.909,
         "exit_code": 255,
         "id": "E5-B",
@@ -3489,29 +3489,29 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix/drive_c/benchmark-app/KeePass.exe"
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix/drive_c/benchmark-app/KeePass.exe"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/temp",
           "WINEDEBUG": "+seh,+loaddll,+mscoree",
           "WINEDLLOVERRIDES": "mscoree=b;mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -3550,7 +3550,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3565,7 +3565,7 @@
           "system.reg",
           "user.reg"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C/command.json",
         "duration_seconds": 26.777,
         "exit_code": null,
         "id": "E5-C",
@@ -3579,29 +3579,29 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix/drive_c/benchmark-app/KeePass.exe"
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix/drive_c/benchmark-app/KeePass.exe"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix/drive_c/benchmark-app",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix/drive_c/benchmark-app",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/temp",
           "WINEDEBUG": "+seh,+loaddll,+mscoree",
           "WINEDLLOVERRIDES": "mscoree=b;mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix",
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/prefix",
           "WINE_MONO_TRACE": "program"
         },
         "host": {
@@ -3641,7 +3641,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -3656,7 +3656,7 @@
           "user.reg",
           "system.reg"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-C-trace/command.json",
         "duration_seconds": 42.941,
         "exit_code": null,
         "id": "E5-C-trace",
@@ -3670,17 +3670,17 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix/drive_c/windows/system32/msiexec.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix/drive_c/windows/system32/msiexec.exe",
           "/i",
           "C:\\research-input\\wine-mono.msi",
           "/qn",
@@ -3688,17 +3688,17 @@
           "/l*v",
           "C:\\mono-install.log"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix/drive_c/windows/system32",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix/drive_c/windows/system32",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/temp",
           "WINEDEBUG": "+seh,+loaddll,+mscoree",
           "WINEDLLOVERRIDES": "mscoree=b;mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -3744,7 +3744,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -6804,7 +6804,7 @@
           "drive_c/windows/mono/mono-2.0/lib/mono/4.6-api/ICSharpCode.SharpZipLib.dll",
           "drive_c/windows/mono/mono-2.0/lib/mono/4.5/Microsoft.CodeAnalysis.CSharp.Scripting.dll"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E5-Mono-install/command.json",
         "duration_seconds": 7.793,
         "exit_code": 0,
         "id": "E5-Mono-install",
@@ -6818,30 +6818,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
           "dll"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -6888,7 +6888,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -6967,7 +6967,7 @@
           "drive_c/windows/syswow64/dllfe.tmp",
           "drive_c/windows/system32/dllfc46.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-disabled/command.json",
         "duration_seconds": 2.673,
         "exit_code": 7,
         "id": "SYN-dll-disabled",
@@ -6981,30 +6981,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
           "dll"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree=b;mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -7051,7 +7051,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -7130,7 +7130,7 @@
           "drive_c/windows/syswow64/dllfe.tmp",
           "drive_c/windows/system32/dllfc46.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-dll-enabled/command.json",
         "duration_seconds": 2.751,
         "exit_code": 0,
         "id": "SYN-dll-enabled",
@@ -7144,30 +7144,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
           "exit0"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -7214,7 +7214,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -7293,7 +7293,7 @@
           "drive_c/windows/syswow64/dllfe.tmp",
           "drive_c/windows/system32/dllfc46.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-exit0/command.json",
         "duration_seconds": 2.894,
         "exit_code": 0,
         "id": "SYN-exit0",
@@ -7307,30 +7307,30 @@
     },
     {
       "artifacts": {
-        "filesystem-after.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-after.json",
-        "filesystem-before.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-before.json",
-        "filesystem-delta.json": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-delta.json",
-        "observations.jsonl": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/observations.jsonl",
-        "stdout.txt": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/stdout.txt",
-        "wine.log": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/wine.log"
+        "filesystem-after.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-after.json",
+        "filesystem-before.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-before.json",
+        "filesystem-delta.json": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/filesystem-delta.json",
+        "observations.jsonl": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/observations.jsonl",
+        "stdout.txt": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/stdout.txt",
+        "wine.log": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/wine.log"
       },
       "command": {
         "argv": [
-          "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
-          "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
+          "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix/drive_c/research-fixtures/lifecycle-probe.exe",
           "parent"
         ],
-        "cwd": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix/drive_c/research-fixtures",
+        "cwd": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix/drive_c/research-fixtures",
         "environment": {
-          "HOME": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/home",
+          "HOME": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/home",
           "LANG": "C.UTF-8",
           "LC_ALL": "C.UTF-8",
           "LC_CTYPE": "C.UTF-8",
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-          "TMPDIR": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/temp",
+          "TMPDIR": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/temp",
           "WINEDEBUG": "+seh,+loaddll",
           "WINEDLLOVERRIDES": "mscoree,mshtml=",
-          "WINEPREFIX": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix"
+          "WINEPREFIX": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/prefix"
         },
         "host": {
           "machine": "arm64",
@@ -7377,7 +7377,7 @@
             "x86": true
           },
           "runtime_id": "wine-11.0-rosetta",
-          "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+          "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
           "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
           "wine_version": "wine-11.0"
         },
@@ -7457,7 +7457,7 @@
           "drive_c/windows/syswow64/dllfe.tmp",
           "drive_c/windows/system32/dllfc46.tmp"
         ],
-        "command": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/command.json",
+        "command": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/SYN-parent-child/command.json",
         "duration_seconds": 7.251,
         "exit_code": 0,
         "id": "SYN-parent-child",
@@ -7477,7 +7477,7 @@
     "Keep exit/liveness, known failure, observability, milestone progress and verified functional success independent; preserve successive blockers and positive fallback controls."
   ],
   "mono_candidate": {
-    "cached_package": "/Users/alibi/Documents/Awiline/.awiline-dev/cache/dependencies/wine-mono-10.4.1-x86.msi",
+    "cached_package": "${AWILINE_ROOT}/.awiline-dev/cache/dependencies/wine-mono-10.4.1-x86.msi",
     "id": "research-wine-mono-10.4.1",
     "installation": "msiexec /i C:\\research-input\\wine-mono.msi /qn /norestart /l*v C:\\mono-install.log in isolated clone only",
     "license": "Mixed upstream licenses: MIT/X11, LGPL, GPL with exceptions, MS-PL, zlib, BSD; see exact upstream COPYING. Not a proprietary .NET redistributable.",
@@ -7754,11 +7754,11 @@
         "sha256": "5535c50ae75f46fa679b83d6989e7f3594062a1a62e1cc0c39a7418f4a3d5f03",
         "size": 2198
       },
-      "runs/E1-A/fresh-artifacts/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
+      "runs/E1-A/fresh-artifacts/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.dmp": {
         "sha256": "28bffb8713dd5fe71d010ba2c689afcd18d677e1c30c796044e181e024d8d87d",
         "size": 135832
       },
-      "runs/E1-A/fresh-artifacts/drive_c/users/alibi/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
+      "runs/E1-A/fresh-artifacts/drive_c/users/developer/AppData/Local/SumatraPDF-data/crashinfo-rel-3.6.1-64/sumatrapdfcrash.txt": {
         "sha256": "393cb0fdad3780d40044a362acf0b6153638b08b7b1e0a058d8f4869dd3dfa34",
         "size": 7748
       },
@@ -7858,7 +7858,7 @@
         "sha256": "2d7822c43c1abf2cf17c7176dc58959a9c9ee43cdb872bd6f8f01c285ccc98fe",
         "size": 13452
       },
-      "runs/E2-A/fresh-artifacts/drive_c/users/alibi/Documents/My Games/Neverball/neverball.log": {
+      "runs/E2-A/fresh-artifacts/drive_c/users/developer/Documents/My Games/Neverball/neverball.log": {
         "sha256": "1b7ed709cac0364303451345b3ff31b172fe560f7935fbeaa47b2825f67d6cd6",
         "size": 95
       },
@@ -7946,15 +7946,15 @@
         "sha256": "f02c48b5dc0cab27abb3da0264cbdf75129fc19a49cbd9825bbace9bec13ec41",
         "size": 14111
       },
-      "runs/E3-A/fresh-artifacts/drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.dmp": {
+      "runs/E3-A/fresh-artifacts/drive_c/users/developer/Documents/OpenTTD/crash20260925121907.dmp": {
         "sha256": "d70a3492503c6bc4cb5ffaf273d59fec241f2f00b292b6852dbb42e43fd17e6e",
         "size": 299294
       },
-      "runs/E3-A/fresh-artifacts/drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.json.log": {
+      "runs/E3-A/fresh-artifacts/drive_c/users/developer/Documents/OpenTTD/crash20260925121907.json.log": {
         "sha256": "8116ed26469eeaf0152fa234a86d8b397c118156ba7ee4a7bcf7f096910e7211",
         "size": 15737
       },
-      "runs/E3-A/fresh-artifacts/drive_c/users/alibi/Documents/OpenTTD/crash20260925121907.png": {
+      "runs/E3-A/fresh-artifacts/drive_c/users/developer/Documents/OpenTTD/crash20260925121907.png": {
         "sha256": "e03a92acd477651c9d4a1104a1239bf62946da58deb2b1f03a6824201031e561",
         "size": 1600
       },
@@ -8483,7 +8483,7 @@
         "size": 1611
       }
     },
-    "manifest": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/evidence-manifest.json",
+    "manifest": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/evidence-manifest.json",
     "manifest_sha256": "cf0142ee9d7b3f9bb50475237ec88512deb114df628f09e4bddebaeab92255ac"
   },
   "schema_version": 1,
@@ -8502,9 +8502,9 @@
       ],
       "exit_code": 0,
       "image_base": "0x180000000",
-      "module": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/gdi32/x86_64-windows/gdi32.dll",
+      "module": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/gdi32/x86_64-windows/gdi32.dll",
       "sha256": "6c3d44226252daf3722b192ea0becd48ad203bc310efa5fe11d0fed5f32a1675",
-      "symbol": "ScriptString_pSize\n/Users/alibi/Documents/Awiline/.awiline-dev/sources/wine-11.0-rosetta/dlls/gdi32/uniscribe/usp10.c:3799\n"
+      "symbol": "ScriptString_pSize\n${AWILINE_ROOT}/.awiline-dev/sources/wine-11.0-rosetta/dlls/gdi32/uniscribe/usp10.c:3799\n"
     },
     "E2-A": {
       "RVA": "0x11c64",
@@ -8517,9 +8517,9 @@
       ],
       "exit_code": 0,
       "image_base": "0x10000000",
-      "module": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_7/i386-windows/xaudio2_7.dll",
+      "module": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_7/i386-windows/xaudio2_7.dll",
       "sha256": "e7aaf01a246aabf584896a803c79532c80ceccf83b3b64609e8e76b905f63ed1",
-      "symbol": "FAudio_INTERNAL_VoiceOutputFrequency\n/Users/alibi/Documents/Awiline/.awiline-dev/sources/wine-11.0-rosetta/libs/faudio/src/FAudio_internal.c:1600\n"
+      "symbol": "FAudio_INTERNAL_VoiceOutputFrequency\n${AWILINE_ROOT}/.awiline-dev/sources/wine-11.0-rosetta/libs/faudio/src/FAudio_internal.c:1600\n"
     },
     "E3-A": {
       "RVA": "0x15a85",
@@ -8532,9 +8532,9 @@
       ],
       "exit_code": 0,
       "image_base": "0x180000000",
-      "module": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_8/x86_64-windows/xaudio2_8.dll",
+      "module": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_8/x86_64-windows/xaudio2_8.dll",
       "sha256": "3415dfd36217ae34335637f107e79368252444c86d98f90ce1c554c51a2284ed",
-      "symbol": "FAudio_INTERNAL_VoiceOutputFrequency\n/Users/alibi/Documents/Awiline/.awiline-dev/sources/wine-11.0-rosetta/libs/faudio/src/FAudio_internal.c:1600\n"
+      "symbol": "FAudio_INTERNAL_VoiceOutputFrequency\n${AWILINE_ROOT}/.awiline-dev/sources/wine-11.0-rosetta/libs/faudio/src/FAudio_internal.c:1600\n"
     }
   },
   "validation": {
@@ -8947,5 +8947,5 @@
     "Foreground helper deprecation warning; activation attempt after process exit returned not-found.",
     "No ordinary CTest/TrackMania recertification in this research-only task."
   ],
-  "workspace": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001"
+  "workspace": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001"
 }

@@ -31,7 +31,7 @@ The recipe uses the existing verified official WineHQ archive and existing
 local toolchain. It does not download or install anything:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 ./scripts/build-wine-runtime.sh
 ```
 

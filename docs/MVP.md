@@ -59,7 +59,7 @@ guest x64: supported
 guest x86: supported
 CPU translation: Rosetta
 Wine version: wine-11.0
-Wine path: /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine
+Wine path: ${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine
 ```
 
 The production logical runtime includes the validated Gcenx/CrossOver Wine
@@ -88,7 +88,7 @@ bootstrap_addons=disabled_during_bootstrap
 Its development layout is:
 
 ```text
-/Users/alibi/Documents/Awiline/.awiline-dev/state/bottles/mvp-e2e/
+${AWILINE_ROOT}/.awiline-dev/state/bottles/mvp-e2e/
     metadata.conf
     state
     prefix/
@@ -113,7 +113,7 @@ Production Wine Mono, Wine Gecko, online add-on installation, and offline/cached
 ## Build and test Awiline
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 
 cmake -S . \
   -B .awiline-dev/build/awiline-mvp \
@@ -131,7 +131,7 @@ The implementation uses C++20 and no third-party C++ library.
 ## CLI commands
 
 ```sh
-awiline=/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline
+awiline=${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline
 
 "${awiline}" --version
 "${awiline}" doctor
@@ -155,15 +155,15 @@ bootstrap add-ons: disabled_during_bootstrap
 The already-built A2 fixtures can be launched through the verified `mvp-e2e` bottle:
 
 ```sh
-awiline=/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline
+awiline=${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline
 
 "${awiline}" run \
   --bottle mvp-e2e \
-  /Users/alibi/Documents/Awiline/.awiline-dev/build/pe-smoke/hello-x64.exe
+  ${AWILINE_ROOT}/.awiline-dev/build/pe-smoke/hello-x64.exe
 
 "${awiline}" run \
   --bottle mvp-e2e \
-  /Users/alibi/Documents/Awiline/.awiline-dev/build/pe-smoke/hello-x86.exe
+  ${AWILINE_ROOT}/.awiline-dev/build/pe-smoke/hello-x86.exe
 ```
 
 Verified outputs:
@@ -183,7 +183,7 @@ Compile-time target: i386 / PE32
 Build both Windows architectures using the existing MinGW GCC 16.1.0 toolchains:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 ./scripts/build-game-smoke.sh
 ```
 
@@ -197,18 +197,18 @@ Verified outputs:
 Run the bounded automated x86 graphics test:
 
 ```sh
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline run \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline run \
   --bottle mvp-e2e \
-  /Users/alibi/Documents/Awiline/.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe \
+  ${AWILINE_ROOT}/.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe \
   -- --auto-test
 ```
 
 Run interactive mode:
 
 ```sh
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline run \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline run \
   --bottle mvp-e2e \
-  /Users/alibi/Documents/Awiline/.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe
+  ${AWILINE_ROOT}/.awiline-dev/build/windows-game-smoke/awiline_game_smoke-x86.exe
 ```
 
 Arrow keys or WASD move the player rectangle; ESC exits.
@@ -220,7 +220,7 @@ The observed backend was WineD3D using Apple's OpenGL implementation through win
 Create a dedicated bottle, then use an absolute executable path:
 
 ```sh
-awiline=/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline
+awiline=${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline
 
 "${awiline}" bottle create my-game
 
@@ -257,10 +257,10 @@ The normal Steam library metadata contained App ID 105600 only. There was no App
 If a legitimate installation later appears at the normal path, the intended command shape is:
 
 ```sh
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline run \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline run \
   --bottle duck-game-test \
-  --cwd "/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game" \
-  "/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe"
+  --cwd "${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game" \
+  "${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe"
 ```
 
 Create `duck-game-test` first, and run this only after confirming the legitimate executable exists. Managed-runtime requirements such as XNA, .NET, Steam API, and audio have not been tested.

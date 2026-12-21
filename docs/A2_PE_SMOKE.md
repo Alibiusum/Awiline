@@ -10,19 +10,19 @@ Prove that the source-built Wine baseline can execute real external Windows PE b
 
 ## Build inputs and outputs
 
-The source fixture is `/Users/alibi/Documents/Awiline/tests/pe-smoke/hello.c`.
+The source fixture is `${AWILINE_ROOT}/tests/pe-smoke/hello.c`.
 
 | Target | Compiler | Produced architecture | Binary path | SHA-256 |
 | --- | --- | --- | --- | --- |
-| x86_64 | `x86_64-w64-mingw32-gcc` (GCC 16.1.0) | PE32+ x86-64 | `/Users/alibi/Documents/Awiline/.awiline-dev/build/pe-smoke/hello-x64.exe` | `e3d0255d9816f73eff0bf3c511b3746725caf52d95a5419b3ed1b042946ab37d` |
-| i386 | `i686-w64-mingw32-gcc` (GCC 16.1.0) | PE32 Intel 80386 | `/Users/alibi/Documents/Awiline/.awiline-dev/build/pe-smoke/hello-x86.exe` | `65a4da63481eed662358712feab467f24269f74bdab5d064ee847f23bf955c63` |
+| x86_64 | `x86_64-w64-mingw32-gcc` (GCC 16.1.0) | PE32+ x86-64 | `${AWILINE_ROOT}/.awiline-dev/build/pe-smoke/hello-x64.exe` | `e3d0255d9816f73eff0bf3c511b3746725caf52d95a5419b3ed1b042946ab37d` |
+| i386 | `i686-w64-mingw32-gcc` (GCC 16.1.0) | PE32 Intel 80386 | `${AWILINE_ROOT}/.awiline-dev/build/pe-smoke/hello-x86.exe` | `65a4da63481eed662358712feab467f24269f74bdab5d064ee847f23bf955c63` |
 
 ## Verified external runtime result
 
 The successful Terminal.app test used Wine `wine-11.0` with:
 
 ```sh
-WINEPREFIX=/Users/alibi/Documents/Awiline/.awiline-dev/prefixes/pe-smoke-noaddons
+WINEPREFIX=${AWILINE_ROOT}/.awiline-dev/prefixes/pe-smoke-noaddons
 WINEARCH=wow64
 WINEDLLOVERRIDES="mscoree,mshtml="
 ```
@@ -50,7 +50,7 @@ Both executables completed successfully.
 Run the following manually in Terminal.app, outside the Codex sandbox:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 ./scripts/run-pe-smoke.sh
 ```
 

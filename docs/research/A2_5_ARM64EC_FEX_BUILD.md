@@ -92,22 +92,22 @@ Testing, graphics, profiling, Linux-runtime test-data, and unrelated submodules 
 The toolchain `bin` directory was prepended only to the environment of the configure and build commands:
 
 ```text
-PATH=/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+PATH=${AWILINE_ROOT}/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 ```
 
 Exact successful CMake invocation:
 
 ```bash
-PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+PATH="${AWILINE_ROOT}/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
 /opt/homebrew/bin/cmake --fresh \
-  -S /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-arm64ec \
+  -S ${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX \
+  -B ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-arm64ec \
   -G "Unix Makefiles" \
   -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX/Data/CMake/toolchain_mingw.cmake \
+  -DCMAKE_TOOLCHAIN_FILE=${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX/Data/CMake/toolchain_mingw.cmake \
   -DMINGW_TRIPLE=arm64ec-w64-mingw32 \
-  -DCMAKE_INSTALL_PREFIX=/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/install-arm64ec \
+  -DCMAKE_INSTALL_PREFIX=${AWILINE_ROOT}/.awiline-dev/research/a2.5/install-arm64ec \
   -DCMAKE_INSTALL_LIBDIR=lib/wine/aarch64-windows \
   -DCMAKE_DISABLE_FIND_PACKAGE_fmt=TRUE \
   -DENABLE_LTO=False \
@@ -126,9 +126,9 @@ PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-
 Exact build command:
 
 ```bash
-PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+PATH="${AWILINE_ROOT}/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
 /opt/homebrew/bin/cmake \
-  --build /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-arm64ec \
+  --build ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-arm64ec \
   --target arm64ecfex \
   --parallel 8
 ```

@@ -96,12 +96,12 @@ awiline run --bottle <id> [--cwd <path>] <windows-executable> [-- args...]
 ## Build and test
 
 ```sh
-cmake -S /Users/alibi/Documents/Awiline \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp \
+cmake -S ${AWILINE_ROOT} \
+  -B ${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp \
   -G "Unix Makefiles"
-cmake --build /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp
+cmake --build ${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp
 ctest \
-  --test-dir /Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp \
+  --test-dir ${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp \
   --output-on-failure
 ```
 
@@ -144,7 +144,7 @@ It creates a visible Win32 window and D3D9 HAL device, draws an animated backgro
 Build both Windows architectures with the existing MinGW 16.1.0 compilers:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 ./scripts/build-game-smoke.sh
 ```
 

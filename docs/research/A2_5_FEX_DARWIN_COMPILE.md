@@ -137,8 +137,8 @@ This is a deliberate compile probe. The dependency graph above establishes that 
 
 ```bash
 /opt/homebrew/bin/cmake --fresh \
-  -S /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-darwin-c1 \
+  -S ${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX \
+  -B ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-darwin-c1 \
   -G "Unix Makefiles" \
   -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
   -DCMAKE_C_COMPILER=/usr/bin/clang \
@@ -166,7 +166,7 @@ This is a deliberate compile probe. The dependency graph above establishes that 
 
 ```bash
 /opt/homebrew/bin/cmake \
-  --build /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-darwin-c1 \
+  --build ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-darwin-c1 \
   --target FEXCore \
   --parallel 8
 ```
@@ -236,8 +236,8 @@ It does not link FEXCore.
 
 ```bash
 /opt/homebrew/bin/cmake --fresh \
-  -S /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX/Source/Windows/UnixLib \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-darwin-c2 \
+  -S ${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX/Source/Windows/UnixLib \
+  -B ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-darwin-c2 \
   -G "Unix Makefiles" \
   -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
   -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
@@ -249,7 +249,7 @@ It does not link FEXCore.
 
 ```bash
 /opt/homebrew/bin/cmake \
-  --build /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-darwin-c2 \
+  --build ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-darwin-c2 \
   --target arm64ecfex_unixlib \
   --clean-first \
   --parallel 8

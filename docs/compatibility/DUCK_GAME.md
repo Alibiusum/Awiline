@@ -6,7 +6,7 @@ Verification date: 2026-07-27
 
 Observed:
 
-- Awiline repository: `/Users/alibi/Documents/Awiline`
+- Awiline repository: `${AWILINE_ROOT}`
 - Awiline runtime: `wine-11.0`
 - Runtime host side: x86_64 macOS through Rosetta 2
 - Bottle: `duck-game-test`
@@ -14,9 +14,9 @@ Observed:
 - Bootstrap add-on policy: `disabled_during_bootstrap`
 - Bottle state after the final experiment: `ready`
 - Game: the user's legitimate Steam installation at
-  `/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game`
+  `${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game`
 - Game executable:
-  `/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe`
+  `${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe`
 
 All Windows dependency experiments were confined to `duck-game-test`.
 No game file was modified. The failed native-.NET bottle was preserved at
@@ -173,21 +173,21 @@ The one-time comparison reset preserved the failed native-.NET bottle
 before Awiline created a replacement with the same bottle ID:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 
 mkdir -p .awiline-dev/backups
 mv \
   .awiline-dev/state/bottles/duck-game-test \
   .awiline-dev/backups/duck-game-test-native-dotnet-failed-20260727
 
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline \
   bottle create duck-game-test
 ```
 
 The verified Wine Mono package was then cached and installed:
 
 ```sh
-cd /Users/alibi/Documents/Awiline
+cd ${AWILINE_ROOT}
 
 mkdir -p .awiline-dev/cache/dependencies
 curl -L --fail --show-error \
@@ -198,15 +198,15 @@ shasum -a 256 \
   .awiline-dev/cache/dependencies/wine-mono-10.4.1-x86.msi
 
 env -i \
-  HOME=/Users/alibi \
+  HOME=${HOME} \
   USER=alibi \
   LOGNAME=alibi \
   LANG=en_US.UTF-8 \
   PATH=/usr/bin:/bin:/usr/sbin:/sbin \
-  WINEPREFIX=/Users/alibi/Documents/Awiline/.awiline-dev/state/bottles/duck-game-test/prefix \
-  /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-minimal/wine \
+  WINEPREFIX=${AWILINE_ROOT}/.awiline-dev/state/bottles/duck-game-test/prefix \
+  ${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-minimal/wine \
   msiexec /i \
-  'Z:\Users\alibi\Documents\Awiline\.awiline-dev\cache\dependencies\wine-mono-10.4.1-x86.msi' \
+  'Z:\Users\developer\Documents\Awiline\.awiline-dev\cache\dependencies\wine-mono-10.4.1-x86.msi' \
   /quiet /norestart
 ```
 
@@ -217,10 +217,10 @@ settings were restored before the bottle was preserved.
 ## Exact launch command
 
 ```sh
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline run \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline run \
   --bottle duck-game-test \
-  --cwd "/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game" \
-  "/Users/alibi/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe"
+  --cwd "${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game" \
+  "${HOME}/Library/Application Support/Steam/steamapps/common/Duck Game/DuckGame.exe"
 ```
 
 ## Current compatibility status

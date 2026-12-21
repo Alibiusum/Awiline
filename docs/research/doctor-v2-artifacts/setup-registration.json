@@ -7,11 +7,11 @@
     "-municode",
     "-static-libgcc",
     "-static-libstdc++",
-    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/sources/Vertices-observed.cpp",
+    "${AWILINE_ROOT}/.awiline-dev/doctor-v2/sources/Vertices-observed.cpp",
     "-ld3d9",
     "-lgdi32",
     "-o",
-    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe"
+    "${AWILINE_ROOT}/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe"
   ],
   "executable": {
     "architecture": "x86",

@@ -32,6 +32,28 @@ class SteamEnvironmentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_launch_view(self.env.prefix, 'game-12345678-1234-1234-1234-123456789abc', self.source / 'Game.exe')
 
+    def test_large_godot_pack_is_reused_without_copying_mutable_files(self):
+        for index, size_mib in enumerate((65, 513)):
+            with self.subTest(size_mib=size_mib):
+                source = self.source / str(size_mib); source.mkdir()
+                (source / 'Game.exe').write_bytes(b'MZ')
+                (source / 'settings.cfg').write_text('original')
+                pack = source / 'Game.PCK'
+                with pack.open('wb') as stream:
+                    stream.truncate(size_mib * 1024**2)
+                game_id = f'game-12345678-1234-1234-1234-{index:012d}'
+                try:
+                    view = make_launch_view(self.env.prefix, game_id, source / 'Game.exe')
+                except OSError as error:
+                    self.fail(f'Godot resource pack should be reusable: {error}')
+                self.assertTrue((view / 'Game.PCK').is_symlink())
+                self.assertEqual((view / 'Game.PCK').resolve(), pack)
+                self.assertFalse((view / 'Game.exe').is_symlink())
+                self.assertFalse((view / 'settings.cfg').is_symlink())
+                (view / 'settings.cfg').write_text('changed')
+                self.assertEqual((source / 'settings.cfg').read_text(), 'original')
+                self.assertEqual(pack.stat().st_size, size_mib * 1024**2)
+
     def test_capabilities_distinguish_missing_modules_and_changed_hash(self):
         import hashlib
         module = self.root / 'module'; module.write_bytes(b'proved')
@@ -91,7 +113,9 @@ deadline = time.monotonic() + 16.5
 payload = b"game network state " + b"x" * 4076 + b"\\n"
 longest = 0.0
 writes = 0
-while time.monotonic() < deadline:
+# macOS timer coalescing can make a 2 ms sleep last much longer.
+# Keep the health overlap AND a fixed minimum workload on slower hosts.
+while time.monotonic() < deadline or writes < 2000:
     start = time.monotonic()
     os.write(1, payload)
     longest = max(longest, time.monotonic() - start)

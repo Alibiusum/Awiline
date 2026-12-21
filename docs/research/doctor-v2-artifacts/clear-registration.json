@@ -7,11 +7,11 @@
     "-municode",
     "-static-libgcc",
     "-static-libstdc++",
-    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/sources/CreateDevice-observed.cpp",
+    "${AWILINE_ROOT}/.awiline-dev/doctor-v2/sources/CreateDevice-observed.cpp",
     "-ld3d9",
     "-lgdi32",
     "-o",
-    "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/clear-seed/prefix/drive_c/second/other.exe"
+    "${AWILINE_ROOT}/.awiline-dev/doctor-v2/clear-seed/prefix/drive_c/second/other.exe"
   ],
   "executable": {
     "architecture": "x86",

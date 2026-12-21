@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "archive": "${AWILINE_ROOT}/dist/standalone/Awiline-0.1.0-local-validation.zip",
+  "size_bytes": 553583535,
+  "sha256": "e17873655bc59a0a2916127ea2fe4ce004ab882de67d2bfb56c2c81280077bfd",
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--deep",
+        "--strict",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Archive Check/Awiline.app"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Archive Check/Awiline.app/Contents/Helpers/awiline",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Awiline 0.0.3-dev\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Archive Check/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "-I",
+        "-B",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Archive Check/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "--repository-root",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Archive State",
+        "runtime-check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"status\": \"runtime_ready\", \"runtime_id\": \"wine-11.0-rosetta\", \"versions\": {\"Wine\": \"11.0\", \"GnuTLS\": \"3.8.13\", \"nettle\": \"3.10.2\", \"GMP\": \"6.3.0\", \"DXVK\": \"1.10.3-20230507-async\", \"MoltenVK\": \"1.4.2\", \"FreeType\": \"2.14.3\", \"included_minitasn1\": \"4.20.0\", \"included_unistring\": \"subset in GnuTLS3.8.13 archive\", \"Python\": \"3.13.18\", \"Pillow\": \"13.0.0\", \"NumPy\": \"2.5.5\"}}\n",
+      "stderr": ""
+    }
+  ]
+}

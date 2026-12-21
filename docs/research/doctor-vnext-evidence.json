@@ -23,9 +23,9 @@
     "scripts/awiline_doctor_graphics.py": "fac02d72126c381d047d0523e87c64feeba9056db65978573d9272a635c5da26",
     "scripts/doctor-capture-window.swift": "05882eba75c71dcb8b4a0a68b2434943b0e301865617167c5b62e058da310a06"
   },
-  "evidence_directory": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext",
+  "evidence_directory": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext",
   "evidence_manifest": {
-    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/evidence-manifest.json",
+    "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/evidence-manifest.json",
     "sha256": "7f35b510d404c6165e4b26e007a691388c74f2ea76508cdabce7b605873e530a",
     "size": 115869
   },
@@ -34,19 +34,19 @@
     {
       "case": "v0",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v0/seed-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v0/seed-official/prefix/drive_c/Program Files (x86)/TmNationsForever/TmForever.exe",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0"
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0"
       ],
       "duration_seconds": 95.876,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/report.json",
         "sha256": "0286467a69ea3512eb4464e5186c5a3990b9a56d2bfb29587465f9306523b9f6",
         "size": 660348
       },
@@ -357,7 +357,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/baseline/wine.log:1229",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/baseline/wine.log:1229",
             "id": "i3",
             "module": "gdi32.dll",
             "order": 1229,
@@ -367,7 +367,7 @@
             "raw_message": "0020:0024:warn:seh:dispatch_exception \"Win32 Exception : Access violation\\r\\n\\t=>Occured at address 0x7A76B5FB\\r\\n\\tThe thread tried to read from the invalid address (data) 0x00000068\\r\\n\\teax=0x00000000   ebx=0x00119890   ecx=0x01C5D140   edx=0x00000000\\r\\n\\tedi=0x01C28ED8   esi=0x01C5D044   ebp=0x0022F540   esp=0x0022F51C   ei\"...",
             "required_capability": "TEXT_RASTERIZER",
             "rva": "0x3b5fb",
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/baseline/wine.log",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/baseline/wine.log",
             "stage": "text",
             "symbol": "ScriptString_pSize",
             "terminal": true,
@@ -401,7 +401,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -462,7 +462,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -506,7 +506,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -567,7 +567,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-freetype",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
             "wine_sha256": "e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c",
             "wine_version": "wine-11.0"
           },
@@ -611,7 +611,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v0/retry-1/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v0/retry-1/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -672,7 +672,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-ft-vulkan",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
             "wine_sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6",
             "wine_version": "wine-11.0"
           },
@@ -685,17 +685,17 @@
     {
       "case": "v1",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v1/seed-real/prefix/drive_c/subject/bin/sed.exe",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v1/seed-real/prefix/drive_c/subject/bin/sed.exe",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-freetype",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1",
         "--oracle",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/sed-oracle.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/sed-oracle.json",
         "--",
         "-b",
         "-f",
@@ -704,7 +704,7 @@
       ],
       "duration_seconds": 19.306,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/report.json",
         "sha256": "99a0dc86382190026d7c64af922a845fdb072637a90d4a386fbd7ceda1281098",
         "size": 50471
       },
@@ -1013,7 +1013,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log:191",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log:191",
             "id": "i1",
             "module": null,
             "order": 191,
@@ -1023,7 +1023,7 @@
             "raw_message": "0020:0024:err:module:import_dll Library libintl3.dll (which is needed by L\"C:\\\\subject\\\\bin\\\\sed.exe\") not found",
             "required_capability": "DLL_PROVIDER",
             "rva": null,
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log",
             "stage": "loader",
             "symbol": null,
             "terminal": true,
@@ -1061,12 +1061,12 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
             "DLL_PROVIDER": {
-              "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log:192",
+              "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/baseline/wine.log:192",
               "installed_components": [],
               "scope": "hash-verified isolated app-local installation",
               "state": "MISSING"
@@ -1123,7 +1123,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-freetype",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
             "wine_sha256": "e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c",
             "wine_version": "wine-11.0"
           },
@@ -1169,7 +1169,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v1/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v1/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -1252,7 +1252,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-freetype",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
             "wine_sha256": "e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c",
             "wine_version": "wine-11.0"
           },
@@ -1263,21 +1263,21 @@
     {
       "case": "v2",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wined3d-opengl",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2",
         "--oracle",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/oracle-triangle.json"
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v2/oracle-triangle.json"
       ],
       "duration_seconds": 112.192,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2/report.json",
         "sha256": "adbfb585bb3fa170cdd49cc7986b715fa3f06b5912b224d3e56482aa828b815e",
         "size": 81426
       },
@@ -1568,7 +1568,7 @@
             "causal_role": "PRIMARY",
             "confidence": "SUPPORTED",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2/baseline/run.json",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2/baseline/run.json",
             "id": "legacy",
             "module": null,
             "order": 0,
@@ -1615,7 +1615,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -1635,11 +1635,11 @@
                 "availability_evidence": {
                   "exit_code": 0,
                   "frames": 810,
-                  "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+                  "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
                   "visible_window": true
                 },
                 "available": true,
-                "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+                "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
                 "changes": {
                   "renderer": "opengl"
                 },
@@ -1656,15 +1656,15 @@
                 },
                 "required_files": [
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                     "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                     "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                     "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                   }
                 ],
@@ -1728,11 +1728,11 @@
               "availability_evidence": {
                 "exit_code": 0,
                 "frames": 810,
-                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+                "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
                 "visible_window": true
               },
               "available": true,
-              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
               "changes": {
                 "renderer": "opengl"
               },
@@ -1749,22 +1749,22 @@
               },
               "required_files": [
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                   "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                   "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                   "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                 }
               ],
               "source": "Wine 11.0 local public-source build"
             },
             "runtime_id": "wine-11.0-ft-vulkan",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
             "wine_version": "wine-11.0"
           },
           "limitations": []
@@ -1808,7 +1808,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2/retry-0/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -1828,11 +1828,11 @@
                 "availability_evidence": {
                   "exit_code": 0,
                   "frames": 810,
-                  "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+                  "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
                   "visible_window": true
                 },
                 "available": true,
-                "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+                "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
                 "changes": {
                   "renderer": "d9vk"
                 },
@@ -1846,22 +1846,22 @@
                 "install_files": [
                   {
                     "name": "d3d9.dll",
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
                     "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
                   }
                 ],
                 "license": "Zlib; Apache-2.0",
                 "required_files": [
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                     "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                     "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                     "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                   }
                 ],
@@ -1925,11 +1925,11 @@
               "availability_evidence": {
                 "exit_code": 0,
                 "frames": 810,
-                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+                "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
                 "visible_window": true
               },
               "available": true,
-              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
               "changes": {
                 "renderer": "d9vk"
               },
@@ -1943,29 +1943,29 @@
               "install_files": [
                 {
                   "name": "d3d9.dll",
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
                   "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
                 }
               ],
               "license": "Zlib; Apache-2.0",
               "required_files": [
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                   "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                   "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                   "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                 }
               ],
               "source": "Sikarugir-App/d9vk f229921c1b7f14edeadeccff04a9e65d0a016148 plus public TrackMania-MacOS v0.3.0 patches; MoltenVK 1.4.2"
             },
             "runtime_id": "wine-11.0-ft-vulkan",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
             "wine_version": "wine-11.0"
           },
           "limitations": []
@@ -2009,7 +2009,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/v2/retry-1/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/v2/retry-1/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -2029,11 +2029,11 @@
                 "availability_evidence": {
                   "exit_code": 0,
                   "frames": 690,
-                  "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+                  "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
                   "visible_window": true
                 },
                 "available": true,
-                "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+                "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
                 "changes": {
                   "renderer": "vulkan"
                 },
@@ -2050,15 +2050,15 @@
                 },
                 "required_files": [
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                     "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                     "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                   },
                   {
-                    "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                    "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                     "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                   }
                 ],
@@ -2122,11 +2122,11 @@
               "availability_evidence": {
                 "exit_code": 0,
                 "frames": 690,
-                "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+                "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
                 "visible_window": true
               },
               "available": true,
-              "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+              "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
               "changes": {
                 "renderer": "vulkan"
               },
@@ -2143,22 +2143,22 @@
               },
               "required_files": [
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
                   "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
                   "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
                 },
                 {
-                  "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+                  "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
                   "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
                 }
               ],
               "source": "Wine 11.0 local public-source build; MoltenVK 1.4.2"
             },
             "runtime_id": "wine-11.0-ft-vulkan",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
             "wine_version": "wine-11.0"
           },
           "limitations": []
@@ -2168,25 +2168,25 @@
     {
       "case": "S04",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S04/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S04/prefix/drive_c/benchmark-app/SumatraPDF-3.6.1-64.exe",
         "--source-prefix",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S04/prefix",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S04/prefix",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04",
         "--oracle",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/pdf-oracle.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/pdf-oracle.json",
         "--",
         "benchmark.pdf"
       ],
       "duration_seconds": 97.155,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/report.json",
         "sha256": "f787270aa0d282e83ba698db72e85ce78fa60df4019694cbb240896068b133bc",
         "size": 242126
       },
@@ -2497,7 +2497,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/baseline/stdout.txt:48",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/baseline/stdout.txt:48",
             "id": "i3",
             "module": "gdi32.dll",
             "order": 48,
@@ -2507,7 +2507,7 @@
             "raw_message": "Faulting IP: 00006FFFFE16BC39 01:000000000003AC39 gdi32.dll",
             "required_capability": "TEXT_RASTERIZER",
             "rva": "0x3bc39",
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/baseline/stdout.txt",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/baseline/stdout.txt",
             "stage": "text",
             "symbol": "ScriptString_pSize",
             "terminal": true,
@@ -2621,7 +2621,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/baseline/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/baseline/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -2682,7 +2682,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -2711,7 +2711,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-0.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-0.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 12.223492583999999,
@@ -2725,7 +2725,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-0-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-0-normalized.png",
                 "on_screen": true,
                 "pid": 20074,
                 "point_pixel_scale": 2,
@@ -2784,7 +2784,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-1.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-1.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 16.063369875,
@@ -2798,7 +2798,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-1-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-1-normalized.png",
                 "on_screen": true,
                 "pid": 20074,
                 "point_pixel_scale": 2,
@@ -2857,7 +2857,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-2.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-2.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 20.231680792,
@@ -2871,7 +2871,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-2-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/capture-2-normalized.png",
                 "on_screen": true,
                 "pid": 20074,
                 "point_pixel_scale": 2,
@@ -2960,7 +2960,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-0/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-0/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -3021,7 +3021,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-freetype",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype/wine",
             "wine_sha256": "e41e5d4de332d01bb5b544e499bc111cac60b8673adc5345a0666cc30416288c",
             "wine_version": "wine-11.0"
           },
@@ -3050,7 +3050,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-0.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-0.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 12.084712957999997,
@@ -3064,7 +3064,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-0-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-0-normalized.png",
                 "on_screen": true,
                 "pid": 20221,
                 "point_pixel_scale": 2,
@@ -3123,7 +3123,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-1.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-1.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 16.268973541999998,
@@ -3137,7 +3137,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-1-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-1-normalized.png",
                 "on_screen": true,
                 "pid": 20221,
                 "point_pixel_scale": 2,
@@ -3196,7 +3196,7 @@
               {
                 "capture_available": true,
                 "capture_hash": "2f584571506ccaa97a8a7726f42e14f67b7a03fa563c3f63a09a2aaa72005639",
-                "capture_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-2.png",
+                "capture_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-2.png",
                 "colorspace": "sRGB",
                 "cursor": false,
                 "elapsed_seconds": 20.112884332999997,
@@ -3210,7 +3210,7 @@
                   "score": 1.0,
                   "whole_image_score": 0.99815499
                 },
-                "normalized_path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-2-normalized.png",
+                "normalized_path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/capture-2-normalized.png",
                 "on_screen": true,
                 "pid": 20221,
                 "point_pixel_scale": 2,
@@ -3299,7 +3299,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S04/retry-1/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S04/retry-1/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -3360,7 +3360,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-ft-vulkan",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
             "wine_sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6",
             "wine_version": "wine-11.0"
           },
@@ -3371,24 +3371,24 @@
     {
       "case": "S05",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S05/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S05/prefix/drive_c/benchmark-app/neverball-1.6.0/neverball.exe",
         "--source-prefix",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S05/prefix",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S05/prefix",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05",
         "--",
         "--level",
         "map-easy/bumps.sol"
       ],
       "duration_seconds": 35.612,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05/report.json",
         "sha256": "f22dd74ad205a0e2cd944338c60306b2f840ca307db62622f4ff701ad3457ee4",
         "size": 116112
       },
@@ -3648,7 +3648,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log:605",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log:605",
             "id": "i4",
             "module": "xaudio2_7.dll",
             "order": 605,
@@ -3658,7 +3658,7 @@
             "raw_message": "wine: Unhandled page fault on read access to 00000084 at address 78441C64 (thread 0024), starting debugger...",
             "required_capability": "AUDIO_ENDPOINTS",
             "rva": "0x11c64",
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log",
             "stage": "audio-voice",
             "symbol": "FAudio_INTERNAL_VoiceOutputFrequency",
             "terminal": true,
@@ -3680,7 +3680,7 @@
           },
           "effective_capabilities": {
             "AUDIO_ENDPOINTS": {
-              "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log:442",
+              "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05/baseline/wine.log:442",
               "scope": "no usable endpoint observed in this run",
               "state": "MISSING"
             },
@@ -3689,7 +3689,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S05/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S05/baseline/prefix/drive_c/windows/syswow64/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -3750,7 +3750,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -3763,17 +3763,17 @@
     {
       "case": "S06",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S06/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S06/prefix/drive_c/benchmark-app/openttd-15.3-windows-win64/openttd.exe",
         "--source-prefix",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S06/prefix",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S06/prefix",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06",
         "--",
         "-g",
         "-G",
@@ -3783,7 +3783,7 @@
       ],
       "duration_seconds": 16.368,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06/report.json",
         "sha256": "5bca2c5cb494d2d4d805029215476781261362462b8a8d45dd08e27c992a25b2",
         "size": 40725
       },
@@ -4043,7 +4043,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925152531.json.log#/stacktrace/0",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925152531.json.log#/stacktrace/0",
             "id": "json0",
             "module": "xaudio2_8",
             "order": 0,
@@ -4053,7 +4053,7 @@
             "raw_message": "xaudio2_8            6FFFFC575A85 FAudio_INTERNAL_VoiceOutputFrequency + 37",
             "required_capability": "AUDIO_ENDPOINTS",
             "rva": null,
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/users/alibi/Documents/OpenTTD/crash20260925152531.json.log",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/users/developer/Documents/OpenTTD/crash20260925152531.json.log",
             "stage": "audio-voice",
             "symbol": "FAudio_INTERNAL_VoiceOutputFrequency + 37",
             "terminal": true,
@@ -4075,7 +4075,7 @@
           },
           "effective_capabilities": {
             "AUDIO_ENDPOINTS": {
-              "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06/baseline/wine.log:255",
+              "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06/baseline/wine.log:255",
               "scope": "no usable endpoint observed in this run",
               "state": "MISSING"
             },
@@ -4084,7 +4084,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S06/baseline/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -4145,7 +4145,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -4158,17 +4158,17 @@
     {
       "case": "S07",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S07/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S07/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/GpuTest.exe",
         "--source-prefix",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S07/prefix",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S07/prefix",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S07",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S07",
         "--",
         "/test=pixmark_piano",
         "/width=640",
@@ -4178,7 +4178,7 @@
       ],
       "duration_seconds": 11.66,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S07/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S07/report.json",
         "sha256": "d9e2b692b2f4845b858459ca83d14c4dccb6f7965ad6496e31d8856d75363cc2",
         "size": 38939
       },
@@ -4438,7 +4438,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt:17",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt:17",
             "id": "i1",
             "module": null,
             "order": 17,
@@ -4448,7 +4448,7 @@
             "raw_message": "2026/9/25@20:25:45(0000000017) <!> GPU program node_14 - Pixel shader: ERROR: 0:2: '>' does not operate on 'vec3' and 'float'",
             "required_capability": "SHADER_COMPILER",
             "rva": null,
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/benchmark-app/GpuTest_Windows_x64_0.7.0/_geeks3d_gputest_log.txt",
             "stage": "shader",
             "symbol": null,
             "terminal": true,
@@ -4482,7 +4482,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S07/baseline/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -4543,7 +4543,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -4556,22 +4556,22 @@
     {
       "case": "S09",
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S09/prefix/drive_c/benchmark-app/KeePass.exe",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S09/prefix/drive_c/benchmark-app/KeePass.exe",
         "--source-prefix",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S09/prefix",
+        "${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/inputs/S09/prefix",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wine-11.0-rosetta",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S09",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S09",
         "--"
       ],
       "duration_seconds": 11.041,
       "report": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S09/report.json",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S09/report.json",
         "sha256": "091378b27b36547bbb21528dddc70ea085c857578d582f2529b5c8ab9c2b9d3f",
         "size": 36311
       },
@@ -4831,7 +4831,7 @@
             "causal_role": "PRIMARY",
             "confidence": "DIRECT",
             "contradictions": [],
-            "evidence_ref": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S09/baseline/wine.log:185",
+            "evidence_ref": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S09/baseline/wine.log:185",
             "id": "i1",
             "module": null,
             "order": 185,
@@ -4841,7 +4841,7 @@
             "raw_message": "0020:0024:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L\"KeePass.exe\" cannot be loaded",
             "required_capability": "CLR_BOOTSTRAP",
             "rva": null,
-            "source": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S09/baseline/wine.log",
+            "source": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S09/baseline/wine.log",
             "stage": "loader",
             "symbol": null,
             "terminal": true,
@@ -4875,7 +4875,7 @@
               "effective_override": "",
               "environment_override": "",
               "file_present": true,
-              "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/verified2/S09/baseline/prefix/drive_c/windows/system32/mscoree.dll",
+              "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/verified2/S09/baseline/prefix/drive_c/windows/system32/mscoree.dll",
               "registry_override": null,
               "state": "DISABLED"
             },
@@ -4936,7 +4936,7 @@
               "x86": true
             },
             "runtime_id": "wine-11.0-rosetta",
-            "wine_path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/wine",
+            "wine_path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/wine",
             "wine_sha256": "f8d9938046f437b2c216947d64fc3bfb3cfa39e1d0fd5b8b548efad2e72ffa95",
             "wine_version": "wine-11.0"
           },
@@ -4950,17 +4950,17 @@
   "checks": {
     "cancellation-check": {
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v2/seed/prefix/drive_c/subject/subject.exe",
         "--catalog",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json",
         "--baseline",
         "wined3d-opengl",
         "--oracle",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/oracle-triangle.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-v2/oracle-triangle.json",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/cancellation"
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/cancellation"
       ],
       "exit_code": 143,
       "outcome": "UNKNOWN",
@@ -4972,11 +4972,11 @@
     },
     "ordinary-check": {
       "command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "run",
         "--bottle",
         "doctor-vnext-ordinary-check",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/state/bottles/doctor-vnext-ordinary-check/prefix/drive_c/ordinary-test/probe.exe",
+        "${AWILINE_ROOT}/.awiline-dev/state/bottles/doctor-vnext-ordinary-check/prefix/drive_c/ordinary-test/probe.exe",
         "--",
         "exit0"
       ],
@@ -4994,28 +4994,28 @@
     },
     "harness-check": {
       "freeze": {
-        "lock": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/harness-lock.json",
+        "lock": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/harness-lock.json",
         "seal": "83190a3eae935e6e3fab171351e248349dbc79b116b838b73d8b694b059b13ca",
         "programs_run": 0
       },
       "registration": {
-        "registration": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/harness-registration.json",
+        "registration": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/harness-registration.json",
         "seal": "fcbb84576fa73b8daeee6614bf1736694ffe8dbff815b21d9bb067cbba2709e9",
         "programs_run": 0
       },
       "registration_command": [
-        "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+        "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
         "doctor",
         "benchmark",
         "register",
         "--lock",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/harness-lock.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/harness-lock.json",
         "--seal",
         "83190a3eae935e6e3fab171351e248349dbc79b116b838b73d8b694b059b13ca",
         "--suite",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/harness-suite.json",
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/harness-suite.json",
         "--output",
-        "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/harness-registration.json"
+        "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/harness-registration.json"
       ],
       "window_reference_in_inventory": true,
       "programs_run": 0,
@@ -5081,15 +5081,15 @@
     "Pillow": "11.3.0",
     "numpy": "2.0.2",
     "cli": {
-      "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline",
+      "path": "${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline",
       "sha256": "6c8f6643aaecc47a5355a72fe11db0f5200fad2a92d8d9ffd146cbd8cd6fbd5d"
     },
     "packaged_cli": {
-      "path": "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline",
+      "path": "${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline",
       "sha256": "6c8f6643aaecc47a5355a72fe11db0f5200fad2a92d8d9ffd146cbd8cd6fbd5d"
     },
     "gui": {
-      "path": "/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/MacOS/Awiline",
+      "path": "${AWILINE_ROOT}/dist/Awiline.app/Contents/MacOS/Awiline",
       "sha256": "6635580dd345f6a29784bdc9556efe41f32777391f85fccb9249cc7a0d0fb0f2"
     }
   },
@@ -5097,7 +5097,7 @@
     "python": {
       "passed": 83,
       "log": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/python-tests-final.log",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/python-tests-final.log",
         "sha256": "87fce7a634335c49ddcc21496c9557eebeded609dd86e9f221d1b12acbdbb2f1",
         "size": 182
       }
@@ -5105,7 +5105,7 @@
     "ctest": {
       "passed": 1,
       "log": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/ctest-final.log",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/ctest-final.log",
         "sha256": "eb7390eb38d289918b6ff209d2f29c398f7363a84b220f87b2e9a95e6b1592dc",
         "size": 241
       }
@@ -5115,12 +5115,12 @@
       "command": {
         "command": [
           "/bin/bash",
-          "/Users/alibi/Documents/Awiline/scripts/trackmania-preflight.sh"
+          "${AWILINE_ROOT}/scripts/trackmania-preflight.sh"
         ],
         "exit_code": 0
       },
       "log": {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/trackmania-preflight.stdout",
+        "path": "${AWILINE_ROOT}/.awiline-dev/doctor-vnext/trackmania-preflight.stdout",
         "sha256": "f096f3c245ed19fc0fbd6afc9a97b6416901887a269fbbbfe0f0ef2c490c5f14",
         "size": 207
       }
@@ -5132,19 +5132,19 @@
     "runtimes": [
       {
         "id": "wine-11.0-rosetta",
-        "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta",
+        "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta",
         "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz",
         "license": "LGPL-2.1-or-later"
       },
       {
         "id": "wine-11.0-freetype",
-        "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-freetype",
+        "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-freetype",
         "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz",
         "license": "LGPL-2.1-or-later; FreeType license"
       },
       {
         "id": "wine-11.0-ft-vulkan",
-        "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+        "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
         "source": "https://dl.winehq.org/wine/source/11.x/wine-11.0.tar.xz",
         "license": "LGPL-2.1-or-later; FreeType license"
       }
@@ -5161,16 +5161,16 @@
       "graphics_interval_seconds": 1,
       "graphics_pixel_tolerance": 8
     },
-    "providers_root": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v1/providers",
-    "graphics_catalog": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/catalog.json",
-    "capture_tool": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/capture-window"
+    "providers_root": "${AWILINE_ROOT}/.awiline-dev/doctor-v1/providers",
+    "graphics_catalog": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/catalog.json",
+    "capture_tool": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/capture-window"
   },
   "pdf_oracle": {
     "schema_version": 1,
     "kind": "window_image",
     "fixed_scene": true,
     "source": "ACTIVE-001 E1-B verified PDF reference; existing one-page BENCH-001 training scenario",
-    "reference": "/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/capture-12s-pid11703.png",
+    "reference": "${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/runs/E1-B/capture-12s-pid11703.png",
     "reference_sha256": "a22b14e1c6393b4d7e16399d930ffb6a747540ec5cd492d28c6cfc3502bdcca4",
     "dimensions": [
       1296,

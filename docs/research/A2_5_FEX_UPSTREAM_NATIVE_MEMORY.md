@@ -621,16 +621,16 @@ git submodule update --init --depth 1 \
   External/fmt External/range-v3 External/rpmalloc \
   External/unordered_dense External/xxhash Source/Common/cpp-optparse
 
-PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+PATH="${AWILINE_ROOT}/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
 /opt/homebrew/bin/cmake --fresh \
-  -S /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX-2607 \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-f2607-arm64ec \
+  -S ${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX-2607 \
+  -B ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-f2607-arm64ec \
   -G "Unix Makefiles" \
   -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX-2607/Data/CMake/toolchain_mingw.cmake \
+  -DCMAKE_TOOLCHAIN_FILE=${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX-2607/Data/CMake/toolchain_mingw.cmake \
   -DMINGW_TRIPLE=arm64ec-w64-mingw32 \
-  -DCMAKE_INSTALL_PREFIX=/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/install-f2607-arm64ec \
+  -DCMAKE_INSTALL_PREFIX=${AWILINE_ROOT}/.awiline-dev/research/a2.5/install-f2607-arm64ec \
   -DCMAKE_INSTALL_LIBDIR=lib/wine/aarch64-windows \
   -DCMAKE_DISABLE_FIND_PACKAGE_fmt=TRUE \
   -DENABLE_LTO=False \
@@ -643,9 +643,9 @@ PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-
   -DTUNE_ARCH=generic \
   -DTUNE_CPU=none
 
-PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+PATH="${AWILINE_ROOT}/.awiline-dev/research/a2.5/toolchains/llvm-mingw-20250920-ucrt-macos-universal/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
 /opt/homebrew/bin/cmake \
-  --build /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-f2607-arm64ec \
+  --build ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-f2607-arm64ec \
   --target arm64ecfex \
   --parallel 8
 
@@ -654,15 +654,15 @@ PATH="/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/toolchains/llvm-
 #   build:  .awiline-dev/research/a2.5/build-fmain-arm64ec
 
 /opt/homebrew/bin/cmake --fresh \
-  -S /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/FEX-2607/Source/Windows/UnixLib \
-  -B /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-f2607-unixlib-darwin \
+  -S ${AWILINE_ROOT}/.awiline-dev/research/a2.5/FEX-2607/Source/Windows/UnixLib \
+  -B ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-f2607-unixlib-darwin \
   -G "Unix Makefiles" \
   -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
   -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
   -DCMAKE_BUILD_TYPE=Release
 
 /opt/homebrew/bin/cmake \
-  --build /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/build-f2607-unixlib-darwin \
+  --build ${AWILINE_ROOT}/.awiline-dev/research/a2.5/build-f2607-unixlib-darwin \
   --target arm64ecfex_unixlib \
   --clean-first \
   --parallel 8

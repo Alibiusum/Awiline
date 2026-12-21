@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from .legacy import engine
 from .models import EnvironmentFingerprint
+from launcher.layout import Layout
 
 
 def contains(root, path):
@@ -30,6 +31,8 @@ def sanitize(prefix, source=None):
     prefix = prefix.resolve()
     source = (source or prefix).resolve()
     excluded = []
+    layout = Layout()
+    bundle_runtime = layout.runtime_root.resolve() if layout.packaged else None
     external = source.parent / 'external'
     owned = prefix / 'drive_c' / '.doctor-external'
     links = []
@@ -45,6 +48,9 @@ def sanitize(prefix, source=None):
         if contains(source, resolved):
             destination = prefix / resolved.relative_to(source)
         elif contains(prefix, resolved):
+            destination = resolved
+        elif bundle_runtime and contains(bundle_runtime,resolved):
+            # Installed Wine module links are immutable, attested app resources.
             destination = resolved
         elif external.is_dir() and not external.is_symlink() and contains(external, resolved) and source != prefix:
             destination = owned / 'retained' / resolved.relative_to(external)
@@ -66,7 +72,8 @@ def sanitize(prefix, source=None):
     for directory, dirs, files in os.walk(prefix, followlinks=False):
         for name in dirs + files:
             link = Path(directory) / name
-            if link.is_symlink() and not contains(prefix, link.resolve()):
+            if (link.is_symlink() and not contains(prefix, link.resolve())
+                    and not (bundle_runtime and contains(bundle_runtime,link.resolve()))):
                 raise ValueError('nested outgoing symlink in staged seed: ' + str(link))
     return excluded
 

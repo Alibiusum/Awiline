@@ -1,0 +1,62 @@
+{
+  "kit": "0.1.0-test2",
+  "app_version": "0.1.0 (1)",
+  "archive": "${AWILINE_ROOT}/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+  "size_bytes": 554176460,
+  "sha256": "a2bda7cb581075f77b73a8365e874945b149bb6cdb2a10facbe407bfe37412ea",
+  "notarized": false,
+  "separate_clean_mac_verified": false,
+  "checks": [
+    {
+      "command": [
+        "/usr/bin/ditto",
+        "-x",
+        "-k",
+        "${AWILINE_ROOT}/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--deep",
+        "--strict",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "-I",
+        "-B",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "--repository-root",
+        "${AWILINE_ROOT}/.awiline-dev/test2-manifest-check",
+        "runtime-check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"status\": \"runtime_ready\", \"runtime_id\": \"wine-11.0-rosetta\", \"versions\": {\"Wine\": \"11.0\", \"GnuTLS\": \"3.8.13\", \"nettle\": \"3.10.2\", \"GMP\": \"6.3.0\", \"DXVK\": \"1.10.3-20230507-async\", \"MoltenVK\": \"1.4.2\", \"FreeType\": \"2.14.3\", \"included_minitasn1\": \"4.20.0\", \"included_unistring\": \"subset in GnuTLS3.8.13 archive\", \"Python\": \"3.13.18\", \"Pillow\": \"13.0.0\", \"NumPy\": \"2.5.5\"}}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/sbin/spctl",
+        "--assess",
+        "--type",
+        "execute",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app: rejected\n"
+    }
+  ],
+  "known_limit": "Earlier intermittent reopening not conclusively attributed; no-client shutdown race guarded with -ifrunning."
+}

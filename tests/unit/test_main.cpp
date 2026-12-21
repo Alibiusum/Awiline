@@ -3,6 +3,7 @@
 #include <vector>
 
 void RunStatusTests(std::vector<std::string>& failures);
+void RunStandalonePathsTests(std::vector<std::string>& failures);
 void RunPathsTests(std::vector<std::string>& failures);
 void RunEnvironmentTests(std::vector<std::string>& failures);
 void RunBottleIdTests(std::vector<std::string>& failures);
@@ -21,6 +22,7 @@ int main()
     std::vector<std::string> failures;
     RunStatusTests(failures);
     RunPathsTests(failures);
+    RunStandalonePathsTests(failures);
     RunEnvironmentTests(failures);
     RunBottleIdTests(failures);
     RunRuntimeIdTests(failures);

@@ -1,0 +1,6 @@
+{
+  "explicit_disposable_prefix": true,
+  "exit_code": 0,
+  "stdout": "PASS case 0: Dock end-session requests client shutdown\nPASS case 1: crash preserves client and exit code\nPASS case 2: worker exit preserves client\nPASS case 3: wrong client identity is rejected\nPASS case 4: planned clean helper restart preserves client\n",
+  "stderr_tail": "M2\n\ttype: Integrated\n\tvendorID: 0x106b\n\tdeviceID: 0x1a060208\n\tpipelineCacheUUID: DB660224-1A06-0208-0000-000100000000\n\tGPU memory available: 12124 MB\n\tGPU memory used: 0 MB\n\tMetal Shading Language 3.2\n\tsupports the following GPU Features:\n\t\tGPU Family Metal 3\n\t\tGPU Family Apple 8\n\t\tGPU Family Mac 1\n\t\tGPU Family Mac 2\n\t\tRead-Write Texture Tier 2\n[mvk-info] Created VkInstance for Vulkan version 1.0.357, as requested by app, with the following 3 Vulkan extensions enabled:\n\tVK_KHR_external_memory_capabilities v1\n\tVK_KHR_external_semaphore_capabilities v1\n\tVK_KHR_get_physical_device_properties2 v2\n"
+}

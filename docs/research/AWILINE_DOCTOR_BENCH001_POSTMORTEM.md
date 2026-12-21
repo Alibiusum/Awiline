@@ -22,7 +22,7 @@ Read: original reports and RunRecords, stdout/Wine logs, application logs, minid
 
 No sample was relaunched. No Wine invocation, build, package installation, runtime probe, provider change, threshold adjustment or UI interaction was performed. Only this document and its companion [JSON](doctor-bench001-postmortem.json) are new deliverables. All BENCH-001 artifacts remain immutable. The JSON records exact evidence hashes, source locations, original seals, and the final integrity result.
 
-Evidence root on the study host: `/Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/`. Paths below beginning with `runs/` or `observations/` are relative to that root. The original [benchmark report](AWILINE_DOCTOR_BLIND_BENCH_001.md), [machine report](doctor-blind-bench-001.json) and [evidence archive](doctor-blind-bench-001-evidence.zip) remain the historical record.
+Evidence root on the study host: `${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/`. Paths below beginning with `runs/` or `observations/` are relative to that root. The original [benchmark report](AWILINE_DOCTOR_BLIND_BENCH_001.md), [machine report](doctor-blind-bench-001.json) and [evidence archive](doctor-blind-bench-001-evidence.zip) remain the historical record.
 
 Confidence distinguishes **observed incident/locus** from **causal trigger** and **proposed remedy**. HIGH confidence in a crash address does not establish that changing one capability will make the whole application work.
 

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "inputs": [
+    {
+      "name": "CPython",
+      "version": "3.13.18+20261208",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.13.18%2B20261208-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "filename": "cpython-3.13.18+20261208-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "sha256": "84822e190b61355cb221ae0f376a29e386f0017e908876914c6bc0a15886b45a",
+      "source": "https://github.com/astral-sh/python-build-standalone/tree/20261208",
+      "license": "CPython PSF/Python licenses plus included component notices; publisher build tooling MPL-2.0"
+    },
+    {
+      "name": "Pillow",
+      "version": "13.0.0",
+      "url": "https://files.pythonhosted.org/packages/98/c8/ccede3dcc4f274b80fb49199eed1ef34ba05566c8b71976b9d1f111da2e3/pillow-13.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "filename": "pillow-13.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "f11a3c1358bb3c68012a7b1f41b223c3db9f7bfde90b481df028cfe1c3363313",
+      "source": "https://github.com/python-pillow/Pillow/tree/13.0.0",
+      "license": "MIT-CMU and wheel third-party notices"
+    },
+    {
+      "name": "NumPy",
+      "version": "2.5.5",
+      "url": "https://files.pythonhosted.org/packages/03/bd/a1a721ab8da5632c811caf56b7735646a440eddbbf6e57817ae1a900c9c9/numpy-2.5.5-cp313-cp313-macosx_14_0_arm64.whl",
+      "filename": "numpy-2.5.5-cp313-cp313-macosx_14_0_arm64.whl",
+      "sha256": "e0cf407a83118faf0463ade48a4533982f1737c7c58aac29e08855f7d9ad2977",
+      "source": "https://github.com/numpy/numpy/tree/v2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0; wheel notices retained"
+    }
+  ],
+  "native_source_inputs": [
+    {
+      "name": "gmp",
+      "version": "6.3.0",
+      "source": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "license_source": "https://gmplib.org/manual/Copying",
+      "archive_sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+    },
+    {
+      "name": "nettle",
+      "version": "3.10.2",
+      "source": "https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "license_source": "https://www.lysator.liu.se/~nisse/nettle/",
+      "archive_sha256": "fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
+    },
+    {
+      "name": "gnutls",
+      "version": "3.8.13",
+      "source": "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz",
+      "license": "LGPL-2.1-or-later library; GPL-3.0-or-later tools",
+      "license_source": "https://www.gnutls.org/manual/html_node/License.html",
+      "archive_sha256": "ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
+    },
+    {
+      "name": "freetype",
+      "version": "2.14.3",
+      "source": "https://downloads.sourceforge.net/project/freetype/freetype2/2.14.3/freetype-2.14.3.tar.xz",
+      "license": "FTL OR GPL-2.0-or-later",
+      "archive_sha256": "36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
+    }
+  ],
+  "runtime": {
+    "name": "Wine",
+    "version": "11.0",
+    "source": "https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz",
+    "sha256": "c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701",
+    "license": "LGPL-2.1-or-later",
+    "patches": [
+      "patches/wine/11.0/20760-wow64cpu-rosetta2-thunks.patch",
+      "runtime/patches/wine-11-enable-mouse-in-pointer.patch"
+    ]
+  },
+  "graphics_provider_receipt": "doctor/graphics-provider.json",
+  "notes": [
+    "Developer-only acquisition lock. Never copy an installed commercial compatibility product or authenticated Steam prefix.",
+    "Graphics and Steam helper licenses remain recorded by their existing provider/source receipts.",
+    "A prepared dependency stage is currently required by the application assembler; full from-source dependency automation remains separate."
+  ]
+}

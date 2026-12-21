@@ -1,0 +1,12 @@
+{
+  "status": "launched",
+  "exit_code": 0,
+  "session_reached_running": true,
+  "observations": {
+    "steam_init_failure": 0,
+    "steam_uninitialized": 0,
+    "auth_ticket_failure": 0,
+    "unhandled_exception": 0
+  },
+  "steam_alive_after_game": true
+}

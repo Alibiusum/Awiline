@@ -2,7 +2,7 @@
   {
     "available": true,
     "availability_evidence": {
-      "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
+      "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/baseline/run.json",
       "exit_code": 0,
       "frames": 810,
       "visible_window": true
@@ -16,18 +16,18 @@
     "host_architectures": [
       "arm64"
     ],
-    "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+    "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
     "required_files": [
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
         "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
         "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+        "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
         "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
       }
     ],
@@ -47,7 +47,7 @@
   {
     "available": true,
     "availability_evidence": {
-      "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
+      "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-1/run.json",
       "exit_code": 0,
       "frames": 690,
       "visible_window": true
@@ -61,18 +61,18 @@
     "host_architectures": [
       "arm64"
     ],
-    "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+    "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
     "required_files": [
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
         "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
         "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+        "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
         "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
       }
     ],
@@ -92,7 +92,7 @@
   {
     "available": true,
     "availability_evidence": {
-      "run": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
+      "run": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/triangle-discovery-3/candidate-0/run.json",
       "exit_code": 0,
       "frames": 810,
       "visible_window": true
@@ -106,18 +106,18 @@
     "host_architectures": [
       "arm64"
     ],
-    "build": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan",
+    "build": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan",
     "required_files": [
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/wine",
         "sha256": "9ad2e48e91ccf19b51205efff923975cc5d15470caafcd23ab1b74310f0600f6"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
+        "path": "${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-ft-vulkan/config.log",
         "sha256": "b34754a694e3b82655e5c4decf203c4f2901053dd74d1c2a482ce550f6dd470c"
       },
       {
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
+        "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/libMoltenVK.dylib",
         "sha256": "38090584b3021d098212d9ca95268dbc05292943ed63ad4be198962b644556c5"
       }
     ],
@@ -133,7 +133,7 @@
     "install_files": [
       {
         "name": "d3d9.dll",
-        "path": "/Users/alibi/Documents/Awiline/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
+        "path": "${AWILINE_ROOT}/.awiline-dev/reference-tmnf/support/runtime/0.3.0/lib/d9vk/d3d9.dll",
         "sha256": "6e6231f605bf651bba3c7a145af2e9f1719bffa49b6924ec3c504de12e737128"
       }
     ]

@@ -6,7 +6,7 @@
 
 Development started at `4d890f2` on `codex/doctor-v2-graphics`. The existing v0/v1/v2 adapters, catalogs and thresholds were retained. This commit also records the two previously completed, uncommitted ACTIVE_EXPERIMENTS_001 report files without rewriting their contents.
 
-The [machine-readable evidence report](doctor-vnext-evidence.json) contains exact commands, code hashes, per-run diagnoses/results, candidate decisions, versions, source-isolation checks and the diagnostic evidence seal. Raw artifacts are under `/Users/alibi/Documents/Awiline/.awiline-dev/doctor-vnext/`; the final complete pass is `verified2/`. Every final report's code identity matches the committed production files.
+The [machine-readable evidence report](doctor-vnext-evidence.json) contains exact commands, code hashes, per-run diagnoses/results, candidate decisions, versions, source-isolation checks and the diagnostic evidence seal. Raw artifacts are under `${AWILINE_ROOT}/.awiline-dev/doctor-vnext/`; the final complete pass is `verified2/`. Every final report's code identity matches the committed production files.
 
 ## CLI and architecture
 
@@ -107,7 +107,7 @@ All important Wine launches had explicit isolated prefixes. The runner first ver
 
 ### Commands actually executed
 
-From `/Users/alibi/Documents/Awiline`:
+From `${AWILINE_ROOT}`:
 
 ```sh
 python3 -B -m unittest discover -s tests/scripts -p 'test_*.py'

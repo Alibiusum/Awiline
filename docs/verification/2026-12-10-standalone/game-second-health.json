@@ -1,0 +1,10 @@
+{
+  "running_seconds": 60,
+  "game_rss_bytes": 149581824,
+  "observations": {
+    "steam_init_failure": 0,
+    "steam_uninitialized": 0,
+    "auth_ticket_failure": 0,
+    "unhandled_exception": 0
+  }
+}

@@ -4,6 +4,7 @@ Only small, bounded local metadata is read. Snapshot never runs Wine, creates a
 prefix, probes authentication, imports a game, or silently substitutes a copy.
 """
 from datetime import datetime, timezone
+from launcher.layout import Layout, dev_root, code_root
 import json
 import os
 from pathlib import Path
@@ -218,18 +219,19 @@ def _report_history(metadata, report_path, root):
 
 
 def _steam(metadata, root):
-    state = root / '.awiline-dev/state/steam'
+    state = dev_root(root) / 'state/steam'
     config = metadata.json(state / 'environment.json')
     # Construct from bounded metadata rather than letting __init__ reread it.
     try:
         for key in ('prefix','runtime','home','temp','library_path','wrapper','status_probe'):
-            if key in config and (not isinstance(config[key],str) or not Path(config[key]).is_absolute() or '\0' in config[key]):
+            relative_resource = Layout(root).packaged and key in ('runtime','library_path','wrapper','status_probe')
+            if key in config and (not isinstance(config[key],str) or (not relative_resource and not Path(config[key]).is_absolute()) or '\0' in config[key]):
                 raise ValueError(f'invalid {key} path')
         steam = SteamEnvironment(root, config)
     except (TypeError, ValueError) as error:
         metadata.warn(state / 'environment.json', f'invalid Steam configuration: {error}')
         steam = SteamEnvironment(root, {})
-    if not within(steam.prefix, state) or not within(steam.runtime, root / '.awiline-dev'):
+    if not within(steam.prefix, state) or not Layout(root).accepts_runtime(steam.runtime):
         metadata.warn(state / 'environment.json', 'Steam paths escape the managed environment; using local defaults')
         steam = SteamEnvironment(root, {})
     versions = steam.config.get('versions', {})
@@ -259,7 +261,7 @@ def _steam(metadata, root):
 
 def snapshot(root, *, native_steam_root=None):
     root = Path(root).resolve()
-    state = root / '.awiline-dev/state'
+    state = dev_root(root) / 'state'
     metadata = Metadata()
     steam, steam_summary = _steam(metadata, root)
     native = Path(native_steam_root) if native_steam_root is not None else Path.home() / 'Library/Application Support/Steam'
@@ -322,7 +324,7 @@ def snapshot(root, *, native_steam_root=None):
             libraries.append(Path(item['library_root']))
 
     receipts = {}
-    for directory in metadata.children(root / '.awiline-dev/product/runs'):
+    for directory in metadata.children(dev_root(root) / 'product/runs'):
         if not directory.is_dir() or directory.is_symlink():
             continue
         path = directory / 'launch.json'
@@ -353,7 +355,7 @@ def snapshot(root, *, native_steam_root=None):
         if registration:
             source = registration['source_executable']
         custom_source = steam.steam.parent / 'steamapps/common/Fart Together Demo/Fart Together.exe'
-        custom_script = root / '.awiline-dev/run_fart_together.py'
+        custom_script = dev_root(root) / 'run_fart_together.py'
         receipt = receipts.get(view.name,{})
         custom = (view.name == LOCAL_GAME and canonical(source) == canonical(custom_source)
                   and receipt.get('appID') == LOCAL_APPID and custom_script.is_file() and not custom_script.is_symlink()
@@ -413,8 +415,12 @@ def snapshot(root, *, native_steam_root=None):
     environments.append({'id':'steam', 'name':'Windows Steam', 'runtime':steam.runtime.name,
                          'state':'running' if steam_summary['running'] else 'available' if steam_summary['installed'] else 'missing',
                          'prefixPath':str(steam.prefix), 'components':steam_summary['components']})
-    return {'repositoryRoot':str(root), 'games':sorted(games,key=lambda g:g['name'].casefold()),
+    result = {'repositoryRoot':str(root), 'games':sorted(games,key=lambda g:g['name'].casefold()),
             'environments':environments, 'steam':steam_summary, 'warnings':metadata.warnings}
+    if Layout(root).packaged:
+        from .setup import setup_snapshot
+        result['setup'] = setup_snapshot(root)
+    return result
 
 
 def find_steam_api(prefix):
@@ -442,10 +448,13 @@ def steam_action(root, action, emit):
     metadata = Metadata()
     root = Path(root).resolve()
     steam, _ = _steam(metadata, root)
-    if not within(steam.state,root) or not within(steam.prefix,root) or not within(steam.runtime,root):
+    if not within(steam.state,root) or not within(steam.prefix,root) or not Layout(root).accepts_runtime(steam.runtime):
         raise ValueError('Steam actions require a repository-local managed environment')
     if action == 'steam-stop':
         return steam.stop()
+    if Layout(root).packaged:
+        failure = steam.start_client(emit)
+        return failure or {'status':'steam_ready'}
     api = find_steam_api(steam.prefix)
     if api is None:
         return {'status':'steam_setup_required', 'reason':'No installed game steam_api64.dll was found in the managed Steam prefix'}
@@ -478,7 +487,7 @@ def launch_local(root, game_id, emit):
     game = next((g for g in catalog['games'] if g['id'] == game_id), None)
     if not game or game['launchKind'] != 'local' or game['bottleID'] != LOCAL_GAME or not game['available']:
         raise ValueError('The selected game has no available validated local launch route')
-    script = root / '.awiline-dev/run_fart_together.py'
+    script = dev_root(root) / 'run_fart_together.py'
     if script.is_symlink() or not within(script,root):
         raise ValueError('Local launcher must be a repository-local regular file')
     metadata = Metadata()
@@ -567,7 +576,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository-root',type=Path,required=True)
     commands = parser.add_subparsers(dest='action',required=True)
-    for command in ('snapshot','steam-start','steam-stop'):
+    for command in ('snapshot','runtime-check','steam-start','steam-stop','prepare-steam','install-verified-game','launch-verified-game'):
         commands.add_parser(command)
     local = commands.add_parser('launch-local')
     local.add_argument('--game-id',required=True)
@@ -580,18 +589,31 @@ def main(argv=None):
         output({'event':phase})
 
     try:
+        if args.action == 'runtime-check':
+            from .setup import load_manifest
+            manifest=load_manifest(Layout(args.repository_root))
+            output({'status':'runtime_ready','runtime_id':manifest['runtime_id'],'versions':manifest.get('versions',{})})
+            return 0
         if args.action == 'snapshot':
             output(snapshot(args.repository_root))
             return 0
-        if args.action == 'launch-local':
+        if args.action in ('prepare-steam','install-verified-game','launch-verified-game'):
+            from . import setup
+            action = getattr(setup,args.action.replace('-','_'))
+            result = action(args.repository_root,emit)
+            result['snapshot'] = snapshot(args.repository_root)
+        elif args.action == 'launch-local':
             result = launch_local(args.repository_root,args.game_id,emit)
         else:
             result = steam_action(args.repository_root,args.action,emit)
             result['snapshot'] = snapshot(args.repository_root)
         output({'event':'finished',**result})
-        return {'steam_ready':0,'steam_stopped':0,'launched':0,'repaired_launched':0,
+        return {'ready':0,'game_installing':0,'steam_installing':0,'steam_ready':0,'steam_stopped':0,'launched':0,'repaired_launched':0,
                 'cancelled':130,'compatibility_problem':20,'steam_setup_required':22,
                 'steam_sign_in_required':22,'steam_startup_failed':22}.get(result.get('status'),21)
+    except KeyboardInterrupt:
+        output({'event':'finished','status':'cancelled','message':'Действие отменено.'})
+        return 130
     except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as error:
         output({'event':'finished','status':'internal_failure','reason':str(error)})
         return 21

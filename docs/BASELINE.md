@@ -7,8 +7,8 @@ Verification date: 2026-07-25
 - Wine version: 11.0
 - Official WineHQ source URL: <https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz>
 - Verified source archive SHA-256: `c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701`
-- Source path: `/Users/alibi/Documents/Awiline/.awiline-dev/sources/wine-11.0`
-- Build path: `/Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-minimal`
+- Source path: `${AWILINE_ROOT}/.awiline-dev/sources/wine-11.0`
+- Build path: `${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-minimal`
 - macOS-side build architecture: `x86_64` through Rosetta 2 on Apple Silicon
 - Configured PE architectures: `i386,x86_64`
 - Build result: `make -j4` completed successfully (exit status 0).
@@ -27,7 +27,7 @@ PATH=/opt/homebrew/opt/bison/bin:/opt/homebrew/opt/pkgconf/bin:/opt/homebrew/opt
 
 ## Runtime verification
 
-- Successful external-test prefix: `/Users/alibi/Documents/Awiline/.awiline-dev/prefixes/terminal-baseline`
+- Successful external-test prefix: `${AWILINE_ROOT}/.awiline-dev/prefixes/terminal-baseline`
 - Command: `wine cmd /c ver`
 - Exact command output: `Microsoft Windows 10.0.19045`
 

@@ -1,0 +1,28 @@
+{
+  "source": "steam_webhelper.c",
+  "source_sha256": "eec344be591db7105acb259c48ed6b40d05e0a9de050c13ff4f306137706ce44",
+  "binary_sha256": "8b857dbfa9575fc78c5af5529ad041daff2fbf76e39b4a32fb6413eb78bcb164",
+  "hook_source_sha256": "f9d1f37883dfa0f29e2304c609963addde686d5565cc3c0a51091a0f913bf52b",
+  "hook_binary_sha256": "e4fe42f50786308c3afff82e11246af27935a1d9ff01c37a392b481f5a3d612a",
+  "license": "MIT",
+  "target": "x86_64-w64-mingw32",
+  "compiler_version": "16.1.0",
+  "flags": [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-municode",
+    "-lshell32",
+    "-luser32"
+  ],
+  "hook_flags": [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-shared",
+    "-luser32"
+  ],
+  "behavior": "Targeted WM_ENDSESSION observation; graceful Steam IPC shutdown on Dock Quit"
+}
