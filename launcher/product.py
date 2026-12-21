@@ -475,6 +475,16 @@ def confirm_graphics_repair(root, bottle_id, run_id, executable, *, quiesce=stop
 
 
 def main(argv=None):
+    """Keep cancellation handlers scoped to this invocation, including errors."""
+    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        return _main(argv)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
+def _main(argv=None):
     parser = argparse.ArgumentParser(prog='awiline launch')
     parser.add_argument('--repository-root', required=True, type=Path)
     parser.add_argument('--cli', required=True, type=Path)

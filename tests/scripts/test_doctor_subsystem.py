@@ -257,7 +257,7 @@ class ReviewRegressionTests(unittest.TestCase):
         calls=[]
         with patch('doctor.cli.signal.signal',side_effect=lambda *a:calls.append(a)), patch('doctor.benchmark.main',return_value=0) as dispatch:
             self.assertEqual(main(['--repository-root',str(ROOT),'benchmark','--help']),0)
-        self.assertEqual([c[0] for c in calls],[signal.SIGTERM,signal.SIGINT])
+        self.assertEqual([c[0] for c in calls],[signal.SIGTERM,signal.SIGINT,signal.SIGINT,signal.SIGTERM])
         dispatch.assert_called_once()
 
 class TimeoutComparisonTests(unittest.TestCase):

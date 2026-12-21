@@ -10,6 +10,16 @@ from .engine import run_program
 
 
 def main(argv=None):
+    """Keep cancellation handlers scoped to this invocation, including errors."""
+    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        return _main(argv)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
+def _main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     root_parser = argparse.ArgumentParser(add_help=False)
     root_parser.add_argument('--repository-root', type=Path, required=True)
