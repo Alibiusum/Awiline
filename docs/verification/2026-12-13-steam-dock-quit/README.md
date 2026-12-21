@@ -79,7 +79,7 @@ Embedded-runtime check, exit 0 / `runtime_ready`:
 ```
 dist/standalone/Awiline.app/Contents/Frameworks/Python/bin/python3 -I -B \
   dist/standalone/Awiline.app/Contents/Resources/app/scripts/awiline-library.py \
-  --repository-root '/Users/alibi/Library/Application Support/Awiline' runtime-check
+  --repository-root '${HOME}/Library/Application Support/Awiline' runtime-check
 ```
 
 The initial attempt to use `Awiline --runtime-check` was not a valid check: the GUI

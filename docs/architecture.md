@@ -59,3 +59,7 @@ Two patch files are tracked: public Rosetta thunk integration under [patches/win
 ## Performance scope
 
 Caching verified dependency payloads avoids repeated downloads. This is an implemented operational optimization, not measured game performance. No general FPS, latency, or native-speed claim is supported by the current review.
+
+## Standalone layout
+
+The integrated standalone implementation adds `launcher/layout.py`, `launcher/setup.py`, relocatable C++ paths, embedded runtime assembly, and Swift first-run setup. Mutable state lives under Application Support. The checkout-path discussion above applies to development mode. See [standalone build details](standalone-build.md).

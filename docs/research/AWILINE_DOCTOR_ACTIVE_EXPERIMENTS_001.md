@@ -14,7 +14,7 @@ This is post-hoc research using known training fixtures. It is not a blind bench
 - Historical results commit: `9a35cb5`.
 - The completed postmortem was committed first as **`4d890f2`**, `Document BENCH-001 diagnostic root-cause postmortem`; git status was then clean.
 - Original evaluator, registration, raw-result and assessment seals were verified and saved before the first launch, then verified again after all launches.
-- Workspace: `/Users/alibi/Documents/Awiline/.awiline-dev/experiments/AWILINE-ACTIVE-001/`.
+- Workspace: `${AWILINE_ROOT}/.awiline-dev/experiments/AWILINE-ACTIVE-001/`.
 - Every launch used a new sanitized clone with explicit `WINEPREFIX`, isolated `HOME`/temporary directory and no outgoing host drive mappings. Original registered bottles and inputs were read only. APFS clones were created through the existing isolation helpers.
 - Production `doctor/`, scripts, CLI/GUI, candidate catalogs, providers, thresholds, ranking and historical benchmark artifacts were unchanged. BENCH-002 was neither selected nor run.
 

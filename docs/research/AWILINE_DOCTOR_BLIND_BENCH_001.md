@@ -258,19 +258,19 @@ Additional limitations:
 The following are records of commands already executed, **not instructions to rerun this study**. The registered harness invoked the integrated Doctor runner once for each S01–S10 baseline; no standalone repair loop or alternative evaluator was substituted. The command vector for each Windows process is retained in its original run evidence. The observer wrapper and all preparation scripts are in the archive.
 
 ```sh
-/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline doctor benchmark freeze --catalog /Users/alibi/Documents/Awiline/.awiline-dev/doctor-integration/catalog.json --output /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json
+${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline doctor benchmark freeze --catalog ${AWILINE_ROOT}/.awiline-dev/doctor-integration/catalog.json --output ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json
 ```
 
 ```sh
-/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline doctor benchmark verify --lock /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2
+${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline doctor benchmark verify --lock ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2
 ```
 
 ```sh
-/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline doctor benchmark register --lock /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2 --suite /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/suite.json --output /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/registration.json
+${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline doctor benchmark register --lock ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2 --suite ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/suite.json --output ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/registration.json
 ```
 
 ```sh
-/Users/alibi/Documents/Awiline/dist/Awiline.app/Contents/Resources/awiline doctor benchmark run --lock /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2 --registration /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/registration.json --registration-seal bdd1f9db72d8487d347f90c44059655743792403da439ceeb939572d959e0c7f --output /Users/alibi/Documents/Awiline/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs
+${AWILINE_ROOT}/dist/Awiline.app/Contents/Resources/awiline doctor benchmark run --lock ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/lock.json --seal 844384bba0a423a0a8738af9020481471e200b62d5de5339ec96534f36952fd2 --registration ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/registration.json --registration-seal bdd1f9db72d8487d347f90c44059655743792403da439ceeb939572d959e0c7f --output ${AWILINE_ROOT}/.awiline-dev/benchmarks/AWILINE-BENCH-001/runs
 ```
 
 The actual suite command was wrapped by the preregistered `protocol/observe.py suite -- ...`, using the frozen Python environment. `seal_raw_results.py` ran once after all ten cases; `assess_results.py` then wrote/sealed the registered external judgments and metric calculations. The package helper only copied evidence and generated research artifacts.
@@ -278,15 +278,15 @@ The actual suite command was wrapped by the preregistered `protocol/observe.py s
 Post-hoc read-only symbolication commands:
 
 ```sh
-/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/gdi32/x86_64-windows/gdi32.dll 0x18003bc39
+/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e ${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/gdi32/x86_64-windows/gdi32.dll 0x18003bc39
 ```
 
 ```sh
-/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_7/i386-windows/xaudio2_7.dll 0x10011c64
+/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e ${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_7/i386-windows/xaudio2_7.dll 0x10011c64
 ```
 
 ```sh
-/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e /Users/alibi/Documents/Awiline/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_8/x86_64-windows/xaudio2_8.dll 0x180015a85
+/opt/homebrew/bin/x86_64-w64-mingw32-addr2line -f -C -e ${AWILINE_ROOT}/.awiline-dev/build/wine-11.0-rosetta/dlls/xaudio2_8/x86_64-windows/xaudio2_8.dll 0x180015a85
 ```
 
 Verification performed:

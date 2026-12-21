@@ -57,3 +57,9 @@ The documentation checker validates file targets, PNG headers/dimensions and JPE
 The selected CI Python suites passed locally: built-in profiles 21 tests, baseline launch 10, and product launch 44. They do not include the full-suite Steam failure. Screenshot files were also decoded and verified with Pillow (JPEG, 1762 × 1726 each).
 
 Both inline architecture diagrams parsed successfully with Mermaid 13.0.0. Mermaid and jsdom 31.3.0 were installed only under ignored `.awiline-dev/public-doc-tools` for validation, with install scripts disabled. Sources/licenses: [Mermaid](https://github.com/mermaid-js/mermaid) (MIT), [jsdom](https://github.com/jsdom/jsdom) (MIT). They are not application dependencies.
+
+## Follow-up verification
+
+The standalone implementation history has been integrated. Fresh full discovery passed **399 tests** after fixing leaked CLI signal handlers. Both CLI entry points now restore the caller's SIGINT/SIGTERM dispositions in a finally block. Two new regression tests first failed, then passed; the original slow-health failure assertion is unchanged. The original failure was caused by cancellation leaving SIGTERM ignored across in-process invocations, inherited by later child processes.
+
+C++ build/CTest, SwiftUI typecheck, Swift model/CLI checks, standalone Swift checks and builder safety checks were rerun. CI now installs the already-used Pillow/NumPy test dependencies with explicit versions and runs full Python discovery on Python 3.11 rather than only the selected launch suites. Prior tables are historical observations from the initial review. See [privacy sanitization](privacy-audit.md) and [alpha readiness](alpha-readiness.md).

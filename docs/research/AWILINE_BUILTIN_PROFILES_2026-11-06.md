@@ -112,7 +112,7 @@ swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/Awiline
 /tmp/awiline-builtin-profile-model-tests
 swiftc -swift-version 5 -parse-as-library -O -framework AppKit -framework SwiftUI -framework UniformTypeIdentifiers macos/AwilineModel.swift macos/AwilineCLI.swift macos/AwilineTheme.swift macos/LibraryViewModel.swift macos/GameDetailView.swift macos/EnvironmentsView.swift macos/ContentView.swift macos/AwilineApp.swift -o /tmp/awiline-builtin-profile-app
 cmake --build /tmp/awiline-autolaunch-audit-build -j 4
-python3 -B tests/scripts/builtin_profile_smoke.py --repository-root /Users/alibi/Documents/Awiline --cli /tmp/awiline-autolaunch-audit-build/awiline --output /Users/alibi/Documents/Awiline/.awiline-dev/doctor/builtin-profile-final-20261106
+python3 -B tests/scripts/builtin_profile_smoke.py --repository-root ${AWILINE_ROOT} --cli /tmp/awiline-autolaunch-audit-build/awiline --output ${AWILINE_ROOT}/.awiline-dev/doctor/builtin-profile-final-20261106
 ```
 
 Interpreter **Python 3.9.6**, CMake **4.4.0**, AppleClang

@@ -1,7 +1,7 @@
 {
   "kit": "0.1.0-test2",
   "app_version": "0.1.0 (1)",
-  "archive": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+  "archive": "${AWILINE_ROOT}/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
   "size_bytes": 554176460,
   "sha256": "a2bda7cb581075f77b73a8365e874945b149bb6cdb2a10facbe407bfe37412ea",
   "notarized": false,
@@ -12,8 +12,8 @@
         "/usr/bin/ditto",
         "-x",
         "-k",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217"
+        "${AWILINE_ROOT}/dist/testers/Awiline-0.1.0-test2-AppleSilicon.zip",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -25,7 +25,7 @@
         "--verify",
         "--deep",
         "--strict",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -33,12 +33,12 @@
     },
     {
       "command": [
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-manifest-check",
+        "${AWILINE_ROOT}/.awiline-dev/test2-manifest-check",
         "runtime-check"
       ],
       "exit_code": 0,
@@ -51,11 +51,11 @@
         "--assess",
         "--type",
         "execute",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
+        "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app"
       ],
       "exit_code": 3,
       "stdout": "",
-      "stderr": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app: rejected\n"
+      "stderr": "${AWILINE_ROOT}/.awiline-dev/test2-unpacked-20261217/Awiline Test 0.1.0-test2/Awiline.app: rejected\n"
     }
   ],
   "known_limit": "Earlier intermittent reopening not conclusively attributed; no-client shutdown race guarded with -ifrunning."

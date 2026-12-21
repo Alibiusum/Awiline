@@ -293,7 +293,7 @@ are retained there. No unrelated or user-game data was removed.
 
 ## Commands and reproducibility
 
-Commands below ran from `/Users/alibi/Documents/Awiline`. Output directories
+Commands below ran from `${AWILINE_ROOT}`. Output directories
 must be new; the scripts refuse to overwrite a trial. Source downloads were
 explicit HTTPS file downloads from Microsoft's official repository, never
 executed remote scripts. Exact compiler argument arrays are in the two setup

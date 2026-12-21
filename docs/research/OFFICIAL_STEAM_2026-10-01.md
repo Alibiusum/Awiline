@@ -70,7 +70,7 @@ sharing a runtime executable alone does not.
 
 All new state lives under this ignored, mode-0700 directory:
 
-`/Users/alibi/Documents/Awiline/.awiline-dev/state/steam-experiments/official-20261001/`
+`${AWILINE_ROOT}/.awiline-dev/state/steam-experiments/official-20261001/`
 
 The layout contains:
 
@@ -196,13 +196,13 @@ without testing the real client's behavior.
   because Steam reached the required authentication handoff first. It supplies
   no compatibility evidence.
 
-Commands executed from `/Users/alibi/Documents/Awiline`:
+Commands executed from `${AWILINE_ROOT}`:
 
 ```text
 cmake --build .awiline-dev/build/awiline-mvp -j 4
 ctest --test-dir .awiline-dev/build/awiline-mvp --output-on-failure
 PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3.11 -m unittest discover -s tests/scripts -p 'test_*.py'
-PYTHONDONTWRITEBYTECODE=1 /Users/alibi/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests/scripts -p 'test_*.py'
+PYTHONDONTWRITEBYTECODE=1 ${HOME}/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests/scripts -p 'test_*.py'
 swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/AwilineCLI.swift tests/macos/AwilineModelTests.swift -o .awiline-dev/state/steam-experiments/official-20261001/AwilineModelTests
 .awiline-dev/state/steam-experiments/official-20261001/AwilineModelTests
 .awiline-dev/build/wine-11.0-ft-vulkan/wine --version
@@ -281,7 +281,7 @@ Steam session operation cannot be verified without the user's sign-in.
 
 In Finder, use **Go → Go to Folder** and open:
 
-`/Users/alibi/Documents/Awiline/.awiline-dev/state/steam-experiments/official-20261001/`
+`${AWILINE_ROOT}/.awiline-dev/state/steam-experiments/official-20261001/`
 
 Double-click **Launch Windows Steam.command**. Sign in directly in the official
 Windows Steam client, completing Steam Guard if requested. Do not send the

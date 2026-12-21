@@ -1,14 +1,14 @@
 {
   "status": "passed",
   "bundle_unchanged": true,
-  "app": "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app",
-  "data_root": "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+  "app": "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app",
+  "data_root": "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
   "commands": [
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
         "/usr/bin/python3",
         "--version"
       ],
@@ -20,32 +20,32 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
         "/bin/cat",
-        "/Users/alibi/Documents/Awiline/CMakeLists.txt"
+        "${AWILINE_ROOT}/CMakeLists.txt"
       ],
       "exit_code": 1,
       "stdout": "",
-      "stderr": "cat: /Users/alibi/Documents/Awiline/CMakeLists.txt: Operation not permitted\n"
+      "stderr": "cat: ${AWILINE_ROOT}/CMakeLists.txt: Operation not permitted\n"
     },
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
         "/bin/cat",
-        "/Users/alibi/.codex/worktrees/standalone-app/Awiline/CMakeLists.txt"
+        "${AWILINE_ROOT}/CMakeLists.txt"
       ],
       "exit_code": 1,
       "stdout": "",
-      "stderr": "cat: /Users/alibi/.codex/worktrees/standalone-app/Awiline/CMakeLists.txt: Operation not permitted\n"
+      "stderr": "cat: ${AWILINE_ROOT}/CMakeLists.txt: Operation not permitted\n"
     },
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
@@ -59,8 +59,8 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Helpers/awiline",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Helpers/awiline",
         "--version"
       ],
       "exit_code": 0,
@@ -71,13 +71,13 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "runtime-check"
       ],
       "exit_code": 0,
@@ -88,14 +88,14 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys;sys.path.insert(0,sys.argv[1]);from doctor.graphics_provider import load;p=load(sys.argv[2]);print(p[\"provider_id\"],p[\"moltenvk_version\"])",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/graphics/graphics-provider.json"
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/graphics/graphics-provider.json"
       ],
       "exit_code": 0,
       "stdout": "graphics:dxvk-macos-moltenvk 1.4.2\n",
@@ -105,48 +105,48 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "snapshot"
       ],
       "exit_code": 0,
-      "stdout": "{\"repositoryRoot\": \"/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3\", \"games\": [], \"environments\": [{\"id\": \"steam\", \"name\": \"Windows Steam\", \"runtime\": \"Wine\", \"state\": \"missing\", \"prefixPath\": \"/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\", \"components\": {}}], \"steam\": {\"installed\": false, \"running\": false, \"prefixPath\": \"/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\", \"version\": null, \"components\": {}}, \"warnings\": [], \"setup\": {\"mode\": \"standalone\", \"status\": \"steam_not_installed\", \"runtime_ready\": true, \"rosetta_available\": true, \"game\": {\"appid\": 5165210, \"name\": \"Find The Needle Demo\", \"installed\": false, \"verified_build\": false}}}\n",
+      "stdout": "{\"repositoryRoot\": \"${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3\", \"games\": [], \"environments\": [{\"id\": \"steam\", \"name\": \"Windows Steam\", \"runtime\": \"Wine\", \"state\": \"missing\", \"prefixPath\": \"${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\", \"components\": {}}], \"steam\": {\"installed\": false, \"running\": false, \"prefixPath\": \"${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\", \"version\": null, \"components\": {}}, \"warnings\": [], \"setup\": {\"mode\": \"standalone\", \"status\": \"steam_not_installed\", \"runtime_ready\": true, \"rosetta_available\": true, \"game\": {\"appid\": 5165210, \"name\": \"Find The Needle Demo\", \"installed\": false, \"verified_build\": false}}}\n",
       "stderr": ""
     },
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);print(s.prefix)",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3"
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3"
       ],
       "exit_code": 0,
-      "stdout": "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\n",
+      "stdout": "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3/state/steam/prefix\n",
       "stderr": ""
     },
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);raise SystemExit(subprocess.call([str(s.runtime/\"wine\"),sys.argv[3]],env=s.environment(),cwd=s.state))",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "--version"
       ],
       "exit_code": 0,
@@ -157,14 +157,14 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);raise SystemExit(subprocess.call([str(s.runtime/\"wine\"),sys.argv[3]],env=s.environment(),cwd=s.state))",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "C:\\awiline-smoke\\hello-x64.exe"
       ],
       "exit_code": 0,
@@ -175,19 +175,19 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);raise SystemExit(subprocess.call([str(s.runtime/\"wine\"),sys.argv[3]],env=s.environment(),cwd=s.state))",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "C:\\awiline-smoke\\hello-x86.exe"
       ],
       "exit_code": 0,
       "stdout": "Hello from Awiline Windows PE!\nCompile-time target: i386 / PE32\n",
-      "stderr": "wine: could not open working directory L\"unix\\\\Users\\\\alibi\\\\Library\\\\Caches\\\\Awiline Standalone Validation\\\\Runtime State 3\\\\state\\\\steam\\\\\", starting in the Windows directory.\nwine: could not open working directory L\"unix\\\\Users\\\\alibi\\\\Library\\\\Caches\\\\Awiline Standalone Validation\\\\Runtime State 3\\\\state\\\\steam\\\\\", starting in the Windows directory.\n"
+      "stderr": "wine: could not open working directory L\"unix\\\\Users\\\\developer\\\\Library\\\\Caches\\\\Awiline Standalone Validation\\\\Runtime State 3\\\\state\\\\steam\\\\\", starting in the Windows directory.\nwine: could not open working directory L\"unix\\\\Users\\\\developer\\\\Library\\\\Caches\\\\Awiline Standalone Validation\\\\Runtime State 3\\\\state\\\\steam\\\\\", starting in the Windows directory.\n"
     }
   ],
   "physical_clean_mac": false

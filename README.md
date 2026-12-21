@@ -8,7 +8,7 @@
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 ![Stack](https://img.shields.io/badge/stack-Swift%20%7C%20C%2B%2B20%20%7C%20Python-555555)
 
-Awiline is an experimental compatibility platform that manages Wine environments, launches Windows executables, and investigates compatibility failures. The project combines a SwiftUI application, a C++ CLI, and Python diagnostic and repair pipelines. It is a development checkout, not a portable, generally supported game distribution.
+Awiline is an experimental compatibility platform that manages Wine environments, launches Windows executables, and investigates compatibility failures. The project combines a SwiftUI application, a C++ CLI, and Python diagnostic and repair pipelines. It includes a checkout-based development app and an experimental standalone packaging path. Public distribution is not yet certified.
 
 **Evidence so far:** recorded x86 and x64 PE execution, synthetic D3D9 rendering, a playable TrackMania race, and visually confirmed One-armed cook graphics repair. These are scoped results on specific local runtimes, not a general compatibility guarantee. See [compatibility](docs/compatibility.md) and [validation](docs/testing.md).
 
@@ -95,7 +95,7 @@ These commands build and check the CLI; they do not install Wine or game assets.
 
 ## Known limitations
 
-- Runtime builds, game files, and populated bottles are local development assets. The app still depends on its checkout.
+- The development app depends on its checkout. The standalone builder bundles runtimes and uses Application Support for state; clean-machine distribution remains unverified.
 - Compatibility is specific to the game, runtime, prefix, host, and dependencies. Audio and graphics capabilities differ between builds.
 - A running process, exit code zero, or a successful dependency installation does not prove gameplay.
 - Wine prefixes separate configuration; they are not a security sandbox for untrusted software.
@@ -114,3 +114,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [development setup](docs/developm
 Awiline builds on Wine, Apple Rosetta 2, DXVK-macOS, MoltenVK, FreeType, Wine Mono, and the Swift/Python/C++ ecosystems. Existing [runtime provenance](runtime/patches/README.md), [Wine patch attribution](docs/WINE_RUNTIME.md), and [provider licenses](doctor/licenses) remain authoritative for their components.
 
 No repository-wide license is currently declared. Public source availability does not grant a general reuse license. Third-party components retain their own licenses; this documentation does not relicense any code or asset.
+
+## Standalone alpha work
+
+The integrated standalone branch adds bundled Python/Wine runtime layout, first-run setup, official Steam installation, and relocation checks. Historical local testing includes repeated Find The Needle Demo launches and Steam shutdown fixes. See [standalone build instructions](docs/standalone-build.md) and the [public alpha readiness assessment](docs/alpha-readiness.md). No release has been published by this review.

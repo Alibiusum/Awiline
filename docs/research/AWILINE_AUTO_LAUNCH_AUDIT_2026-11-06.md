@@ -170,9 +170,9 @@ After the correction the actual CLI was exercised again:
 
 ```sh
 python3 -B tests/scripts/baseline_launch_smoke.py \
-  --repository-root /Users/alibi/Documents/Awiline \
+  --repository-root ${AWILINE_ROOT} \
   --cli /tmp/awiline-autolaunch-audit-build/awiline \
-  --output /Users/alibi/Documents/Awiline/.awiline-dev/doctor/auto-launch-baseline-runtime-final-20261106
+  --output ${AWILINE_ROOT}/.awiline-dev/doctor/auto-launch-baseline-runtime-final-20261106
 ```
 
 | Final-source runtime case | Observed result |

@@ -108,9 +108,9 @@ Exact D1/D2 compile command:
 ```bash
 /usr/bin/clang++ -std=c++20 -arch arm64 -O2 \
   -Wall -Wextra -Wpedantic \
-  -o /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test \
-  /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test.cpp \
-  /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_helpers.S
+  -o ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test \
+  ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test.cpp \
+  ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_helpers.S
 ```
 
 Exact D3 compile command:
@@ -118,8 +118,8 @@ Exact D3 compile command:
 ```bash
 /usr/bin/clang++ -std=c++20 -arch arm64 -O2 \
   -Wall -Wextra -Wpedantic \
-  -o /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test \
-  /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test.cpp
+  -o ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test \
+  ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test.cpp
 ```
 
 Both compile commands completed with exit code 0 and no compiler diagnostics.
@@ -578,18 +578,18 @@ sysctl -n hw.pagesize
 Static inspection:
 
 ```bash
-file /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
-file /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test
-codesign -d --verbose=4 /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
-codesign -d --entitlements - /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
-otool -tvV /Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
+file ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
+file ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test
+codesign -d --verbose=4 ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
+codesign -d --entitlements - ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
+otool -tvV ${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
 ```
 
 Permitted standalone native execution:
 
 ```bash
-/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
-/Users/alibi/Documents/Awiline/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test
+${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/jit_x18_test
+${AWILINE_ROOT}/.awiline-dev/research/a2.5/darwin-primitives/page_protection_test
 ```
 
 The programs resolve no project path from the current working directory. They

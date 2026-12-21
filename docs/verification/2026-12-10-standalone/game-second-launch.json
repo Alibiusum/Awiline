@@ -1,10 +1,10 @@
 {
   "game_id": "game-dabdc4b4-1400-5c8e-958b-6843e222e7d3",
   "appid": 5165210,
-  "prefix": "/Users/alibi/Library/Application Support/Awiline/state/steam/prefix",
-  "view": "/Users/alibi/Library/Application Support/Awiline/state/steam/prefix/drive_c/awiline-games/game-dabdc4b4-1400-5c8e-958b-6843e222e7d3",
+  "prefix": "${HOME}/Library/Application Support/Awiline/state/steam/prefix",
+  "view": "${HOME}/Library/Application Support/Awiline/state/steam/prefix/drive_c/awiline-games/game-dabdc4b4-1400-5c8e-958b-6843e222e7d3",
   "command": [
-    "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/standalone/Awiline.app/Contents/Frameworks/Wine.framework/wine",
+    "${AWILINE_ROOT}/dist/standalone/Awiline.app/Contents/Frameworks/Wine.framework/wine",
     "C:\\awiline-games\\game-dabdc4b4-1400-5c8e-958b-6843e222e7d3\\FindTheNeedle.exe",
     "--rendering-driver",
     "vulkan"

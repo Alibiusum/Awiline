@@ -13,9 +13,9 @@ configuration, or system setting was changed during the investigation.
 - Prefix mode: new WoW64 (`i386,x86_64` PE layers)
 - Bottle: `trackmania-test`
 - Wine prefix:
-  `/Users/alibi/Documents/Awiline/.awiline-dev/state/bottles/trackmania-test/prefix`
+  `${AWILINE_ROOT}/.awiline-dev/state/bottles/trackmania-test/prefix`
 - Game directory:
-  `/Users/alibi/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever`
+  `${HOME}/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever`
 
 The runtime is the intentionally minimal A1 build. Its configure command
 disabled optional components including FreeType, Fontconfig, Vulkan, and the
@@ -158,7 +158,7 @@ investigation, not the cause of the game exit.
 None were performed.
 
 The generated graphics configuration is the binary GBX file
-`/Users/alibi/Documents/TrackMania/Config/Default.SystemConfig.Gbx`. It was
+`${HOME}/Documents/TrackMania/Config/Default.SystemConfig.Gbx`. It was
 read and hashed but not modified. Its fullscreen flag and final game device
 parameters could not be decoded reliably from strings alone.
 
@@ -268,10 +268,10 @@ after the primary thunk fault and is not identified as its cause.
 ## Exact reproduction command
 
 ```sh
-/Users/alibi/Documents/Awiline/.awiline-dev/build/awiline-mvp/awiline run \
+${AWILINE_ROOT}/.awiline-dev/build/awiline-mvp/awiline run \
   --bottle trackmania-test \
-  --cwd "/Users/alibi/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever" \
-  "/Users/alibi/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever/TmForever.exe"
+  --cwd "${HOME}/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever" \
+  "${HOME}/Library/Application Support/Steam/steamapps/common/TrackMania Nations Forever/TmForever.exe"
 ```
 
 Use `Ctrl+C` if WineDbg or the launcher remains alive. Awiline's managed

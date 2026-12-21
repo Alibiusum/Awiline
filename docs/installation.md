@@ -2,7 +2,7 @@
 
 ## End users
 
-There is no verified self-contained end-user installation path in this checkout. A locally signed `Awiline.app` still references this repository and external runtime/bottle data. Do not move the bundle to another Mac and assume those assets are included. No notarization claim is made.
+The checkout-based app and the experimental standalone app are separate build modes. See [standalone packaging](standalone-build.md) for the bundled runtime path and its recorded relocation tests. No clean-second-Mac installation has been verified in this review. A locally signed `Awiline.app` still references this repository and external runtime/bottle data. Do not move the bundle to another Mac and assume those assets are included. No notarization claim is made.
 
 ## Developer prerequisites
 

@@ -20,7 +20,7 @@
   "max_score_spread": 0.01,
   "pixel_tolerance": 8,
   "progress_delta": 0.02,
-  "reference": "/Users/alibi/Documents/Awiline/.awiline-dev/doctor-v2/reference-clear.png",
+  "reference": "${AWILINE_ROOT}/.awiline-dev/doctor-v2/reference-clear.png",
   "reference_sha256": "3274f166858b0104fd453f1a3e6117e093f0e44b0377ec59ae2a57baaf5a2921",
   "schema_version": 1,
   "source": "D3D9 Clear(0,0,255) from Microsoft Tutorial01; constant mathematical framebuffer",

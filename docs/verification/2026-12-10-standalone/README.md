@@ -62,13 +62,13 @@ The reproducible smoke invocation was:
 
 ```sh
 python3 scripts/verify-standalone-runtime.py \
-  --app '/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app' \
-  --data-root '/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3' \
-  --pe-x64 '/Users/alibi/Library/Caches/Awiline Standalone Validation/hello-x64.exe' \
-  --pe-x86 '/Users/alibi/Library/Caches/Awiline Standalone Validation/hello-x86.exe' \
-  --report '/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.json' \
-  --deny-source /Users/alibi/Documents/Awiline \
-  --deny-source /Users/alibi/.codex/worktrees/standalone-app/Awiline
+  --app '${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app' \
+  --data-root '${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3' \
+  --pe-x64 '${HOME}/Library/Caches/Awiline Standalone Validation/hello-x64.exe' \
+  --pe-x86 '${HOME}/Library/Caches/Awiline Standalone Validation/hello-x86.exe' \
+  --report '${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.json' \
+  --deny-source ${AWILINE_ROOT} \
+  --deny-source ${AWILINE_ROOT}
 ```
 
 The test app was subsequently moved to `Awiline Moved After Setup.app`. Disposable

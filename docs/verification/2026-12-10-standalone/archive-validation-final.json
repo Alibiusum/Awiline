@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "archive": "/Users/alibi/.codex/worktrees/standalone-app/Awiline/dist/standalone/Awiline-0.1.0-local-validation.zip",
+  "archive": "${AWILINE_ROOT}/dist/standalone/Awiline-0.1.0-local-validation.zip",
   "size_bytes": 553583901,
   "sha256": "d614ac7d3182a17b591c4290728d7f2493c18be579db76c6acfde1c93b84084a",
   "commands": [
@@ -10,7 +10,7 @@
         "--verify",
         "--deep",
         "--strict",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app"
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -18,12 +18,12 @@
     },
     {
       "command": [
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Final Archive Check/Awiline.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/Library/Application Support/Awiline",
+        "${HOME}/Library/Application Support/Awiline",
         "runtime-check"
       ],
       "exit_code": 0,

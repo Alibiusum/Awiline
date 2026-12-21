@@ -1,19 +1,19 @@
 {
   "status": "passed",
-  "app": "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app",
+  "app": "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app",
   "commands": [
     {
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);e=s.environment();p=str(s.runtime/\"server/wineserver\");subprocess.run([p,\"-k\"],env=e);subprocess.run([p,\"-w\"],env=e,check=True)",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3"
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3"
       ],
       "exit_code": 0,
       "stdout": "",
@@ -23,13 +23,13 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app/scripts/awiline-library.py",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app/scripts/awiline-library.py",
         "--repository-root",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "runtime-check"
       ],
       "exit_code": 0,
@@ -40,14 +40,14 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);raise SystemExit(subprocess.call([str(s.runtime/\"wine\"),sys.argv[3]],env=s.environment(),cwd=s.prefix/\"drive_c\"))",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "C:\\awiline-smoke\\hello-x64.exe"
       ],
       "exit_code": 0,
@@ -58,14 +58,14 @@
       "command": [
         "/usr/bin/sandbox-exec",
         "-f",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/runtime-smoke-v3.sb",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Frameworks/Python/bin/python3",
         "-I",
         "-B",
         "-c",
         "import sys,subprocess;sys.path.insert(0,sys.argv[1]);from launcher.setup import bootstrap;s=bootstrap(sys.argv[2]);raise SystemExit(subprocess.call([str(s.runtime/\"wine\"),sys.argv[3]],env=s.environment(),cwd=s.prefix/\"drive_c\"))",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app",
-        "/Users/alibi/Library/Caches/Awiline Standalone Validation/Runtime State 3",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Awiline Moved After Setup.app/Contents/Resources/app",
+        "${HOME}/Library/Caches/Awiline Standalone Validation/Runtime State 3",
         "C:\\awiline-smoke\\hello-x86.exe"
       ],
       "exit_code": 0,

@@ -32,11 +32,18 @@ jobs:
         run: |
           swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/AwilineCLI.swift tests/macos/AwilineModelTests.swift -o .awiline-dev/build/ci/model-tests
           .awiline-dev/build/ci/model-tests
-      - name: Python profile and launch policy regression checks
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Existing image test dependencies
+        run: python -m pip install Pillow==11.3.0 numpy==2.0.2
+      - name: Python full regression suite
         run: |
-          python3 -m unittest discover -s tests/scripts -p test_builtin_profiles.py
-          python3 -m unittest discover -s tests/scripts -p test_baseline_launch.py
-          python3 -m unittest discover -s tests/scripts -p test_product_launch.py
+          python3 -m unittest discover -s tests/scripts -p "test_*.py"
           python3 tests/macos/build_macos_app_safety_test.py
+      - name: Standalone Swift checks
+        run: |
+          swiftc -swift-version 5 -parse-as-library macos/AwilineModel.swift macos/AwilineCLI.swift tests/macos/AwilineStandaloneTests.swift -o .awiline-dev/build/ci/standalone-tests
+          .awiline-dev/build/ci/standalone-tests
       - name: Public documentation links and images
         run: python3 scripts/check-public-docs.py
