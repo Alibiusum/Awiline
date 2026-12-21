@@ -113,7 +113,9 @@ deadline = time.monotonic() + 16.5
 payload = b"game network state " + b"x" * 4076 + b"\\n"
 longest = 0.0
 writes = 0
-while time.monotonic() < deadline:
+# macOS timer coalescing can make a 2 ms sleep last much longer.
+# Keep the health overlap AND a fixed minimum workload on slower hosts.
+while time.monotonic() < deadline or writes < 2000:
     start = time.monotonic()
     os.write(1, payload)
     longest = max(longest, time.monotonic() - start)
