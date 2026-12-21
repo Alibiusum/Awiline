@@ -1,0 +1,12 @@
+flowchart TD
+    UI[SwiftUI application] --> CLI[C++ CLI]
+    CLI --> Launch[Python launch orchestration]
+    CLI --> Doctor[Python Doctor]
+    CLI --> Bottles[Bottle and runtime manager]
+    Launch --> Doctor
+    Launch --> Bottles
+    Doctor --> Retry[Disposable diagnostic prefixes]
+    Bottles --> Wine[Wine 11.0 via Rosetta 2]
+    Retry --> Wine
+    Wine --> PE[Windows x86 or x64 executable]
+    PE --> Graphics[WineD3D OpenGL or DXVK MoltenVK]

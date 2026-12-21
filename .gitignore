@@ -23,3 +23,11 @@ __pycache__/
 /output/pdf/
 /website-awiline-landing/.openai/
 /website-awiline-landing/outputs/
+
+# Local agent settings, browser state, and unpublished work products.
+/.agents/
+/.codex/
+/.impeccable/
+/.playwright-cli/
+/output/
+/tmp/
